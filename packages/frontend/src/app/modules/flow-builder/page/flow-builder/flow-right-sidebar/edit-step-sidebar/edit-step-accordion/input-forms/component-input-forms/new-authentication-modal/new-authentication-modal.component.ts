@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { Observable, take } from 'rxjs';
 import { Config, ConfigType, OAuth2Config } from 'shared';
 import { fadeInUp400ms } from 'src/app/modules/common/animation/fade-in-up.animation';
-import { CollectionConfig } from 'src/app/modules/common/components/configs-form/connector-action-or-config';
+import { PieceConfig } from 'src/app/modules/common/components/configs-form/connector-action-or-config';
 import { ConfigKeyValidator } from 'src/app/modules/flow-builder/page/flow-builder/validators/configKeyValidator';
 import { CollectionActions } from 'src/app/modules/flow-builder/store/action/collection.action';
 import { BuilderSelectors } from 'src/app/modules/flow-builder/store/selector/flow-builder.selector';
@@ -31,8 +31,8 @@ interface AuthConfigSettings {
 	animations: [fadeInUp400ms],
 })
 export class NewAuthenticationModalComponent implements OnInit {
-	@Input() connectorAuthConfig: CollectionConfig;
-	@Input() appName: string;
+	@Input() pieceAuthConfig: PieceConfig;
+	@Input() pieceName: string;
 	@Input() configToUpdateWithIndex: { config: OAuth2Config; indexInList: number } | undefined;
 	settingsForm: FormGroup<AuthConfigSettings>;
 	collectionId$: Observable<string>;
@@ -51,37 +51,40 @@ export class NewAuthenticationModalComponent implements OnInit {
 		public dialogRef: MatDialogRef<NewAuthenticationModalComponent>,
 		@Inject(MAT_DIALOG_DATA)
 		dialogData: {
-			connectorAuthConfig: CollectionConfig;
-			appName: string;
+			pieceAuthConfig: PieceConfig;
+			pieceName: string;
 			configToUpdateWithIndex: { config: OAuth2Config; indexInList: number } | undefined;
 		}
 	) {
-		this.appName = dialogData.appName;
-		this.connectorAuthConfig = dialogData.connectorAuthConfig;
+		this.pieceName = dialogData.pieceName;
+		this.pieceAuthConfig = dialogData.pieceAuthConfig;
 		this.configToUpdateWithIndex = dialogData.configToUpdateWithIndex;
 	}
 
 	ngOnInit(): void {
 		this.collectionId$ = this.store.select(BuilderSelectors.selectCurrentCollectionId);
 		this.settingsForm = this.fb.group({
-			extraParams: new FormControl<Record<string, unknown>>(this.connectorAuthConfig.extra??{}, { nonNullable: true, validators: [Validators.required] }),
-			pieceName: new FormControl<string | null>(null, { nonNullable: false, validators: [] }),
+			extraParams: new FormControl<Record<string, unknown>>(this.pieceAuthConfig.extra ?? {}, {
+				nonNullable: true,
+				validators: [Validators.required],
+			}),
+			pieceName: new FormControl<string | null>(this.pieceName, { nonNullable: false, validators: [] }),
 			redirectUrl: new FormControl(environment.redirectUrl, { nonNullable: true, validators: [Validators.required] }),
 			clientSecret: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
 			clientId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-			authUrl: new FormControl(this.connectorAuthConfig.authUrl || '', {
+			authUrl: new FormControl(this.pieceAuthConfig.authUrl || '', {
 				nonNullable: true,
 				validators: [Validators.required],
 			}),
-			tokenUrl: new FormControl(this.connectorAuthConfig.tokenUrl || '', {
+			tokenUrl: new FormControl(this.pieceAuthConfig.tokenUrl || '', {
 				nonNullable: true,
 				validators: [Validators.required],
 			}),
-			scope: new FormControl(this.connectorAuthConfig.scope?.join(' ') || '', {
+			scope: new FormControl(this.pieceAuthConfig.scope?.join(' ') || '', {
 				nonNullable: true,
 				validators: [Validators.required],
 			}),
-			key: new FormControl(this.appName.replace(/[^A-Za-z0-9_]/g, '_'), {
+			key: new FormControl(this.pieceName.replace(/[^A-Za-z0-9_]/g, '_'), {
 				nonNullable: true,
 				validators: [Validators.required, Validators.pattern('[A-Za-z0-9_]*')],
 				asyncValidators: [
@@ -121,7 +124,7 @@ export class NewAuthenticationModalComponent implements OnInit {
 		const value = settingsFormValue['value'];
 		delete settingsFormValue['value'];
 		delete settingsFormValue.key;
-		const newConfig: Config  = {
+		const newConfig: Config = {
 			key: configKey,
 			type: ConfigType.OAUTH2,
 			settings: {
@@ -144,7 +147,7 @@ export class NewAuthenticationModalComponent implements OnInit {
 	}
 	get authenticationSettingsControlsValid() {
 		return Object.keys(this.settingsForm.controls)
-			.filter(k => k !== 'value')
+			.filter(k => k !== 'value' && !this.settingsForm.controls[k].disabled)
 			.map(key => {
 				return this.settingsForm.controls[key].valid;
 			})
