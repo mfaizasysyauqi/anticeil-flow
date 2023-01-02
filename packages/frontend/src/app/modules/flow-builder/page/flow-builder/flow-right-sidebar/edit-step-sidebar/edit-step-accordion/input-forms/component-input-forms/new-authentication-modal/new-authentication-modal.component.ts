@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { Observable, take } from 'rxjs';
 import { Config, ConfigType, OAuth2Config } from 'shared';
 import { fadeInUp400ms } from 'src/app/modules/common/animation/fade-in-up.animation';
-import { CollectionConfig } from 'src/app/modules/common/components/configs-form/connector-action-or-config';
+import { PieceConfig } from 'src/app/modules/common/components/configs-form/connector-action-or-config';
 import { ConfigKeyValidator } from 'src/app/modules/flow-builder/page/flow-builder/validators/configKeyValidator';
 import { CollectionActions } from 'src/app/modules/flow-builder/store/action/collection.action';
 import { BuilderSelectors } from 'src/app/modules/flow-builder/store/selector/flow-builder.selector';
@@ -31,7 +31,7 @@ interface AuthConfigSettings {
 	animations: [fadeInUp400ms],
 })
 export class NewAuthenticationModalComponent implements OnInit {
-	@Input() pieceAuthConfig: CollectionConfig;
+	@Input() pieceAuthConfig: PieceConfig;
 	@Input() pieceName: string;
 	@Input() configToUpdateWithIndex: { config: OAuth2Config; indexInList: number } | undefined;
 	settingsForm: FormGroup<AuthConfigSettings>;
@@ -51,7 +51,7 @@ export class NewAuthenticationModalComponent implements OnInit {
 		public dialogRef: MatDialogRef<NewAuthenticationModalComponent>,
 		@Inject(MAT_DIALOG_DATA)
 		dialogData: {
-			pieceAuthConfig: CollectionConfig;
+			pieceAuthConfig: PieceConfig;
 			pieceName: string;
 			configToUpdateWithIndex: { config: OAuth2Config; indexInList: number } | undefined;
 		}
