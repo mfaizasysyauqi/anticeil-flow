@@ -3,7 +3,6 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { Point } from '../../common/model/helper/point';
 import { AddButtonAndFlowItemNameContainer } from '../../common/model/flow-builder/flow-add-button';
 import { FlowRenderUtil } from './flowRenderUtil';
-
 import { FlowItem } from '../../common/model/flow-builder/flow-item';
 
 @Injectable({
