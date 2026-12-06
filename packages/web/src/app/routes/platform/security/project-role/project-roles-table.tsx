@@ -113,7 +113,7 @@ export const ProjectRolesTable = ({
                 <span className="text-xs">
                   {role.userCount === 1
                     ? t('1 user')
-                    : t(`${role.userCount} users`)}
+                    : t('{count} users', { count: role.userCount })}
                 </span>
               </Button>
               <ProjectRoleDialog

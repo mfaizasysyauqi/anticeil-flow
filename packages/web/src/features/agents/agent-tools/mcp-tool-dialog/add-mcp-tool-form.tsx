@@ -146,8 +146,8 @@ export const AddMcpToolForm = ({
           control={form.control}
           name="toolName"
           rules={{
-            required: 'Tool name is required',
-            minLength: { value: 1, message: 'Tool name is required' },
+            required: t('Tool name is required'),
+            minLength: { value: 1, message: t('Tool name is required') },
             validate: (value) =>
               isToolNameUnique(value) ||
               t('An MCP server with this name already exists'),
@@ -156,7 +156,7 @@ export const AddMcpToolForm = ({
             <FormItem>
               <FormLabel>{t('MCP Name')} *</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., my-mcp-server" {...field} />
+                <Input placeholder={t('e.g., my-mcp-server')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -167,10 +167,10 @@ export const AddMcpToolForm = ({
           control={form.control}
           name="serverUrl"
           rules={{
-            required: 'Server URL is required',
+            required: t('Server URL is required'),
             pattern: {
               value: /^https?:\/\/.+/,
-              message: 'Must be a valid URL',
+              message: t('Must be a valid URL'),
             },
           }}
           render={({ field }) => (
@@ -250,7 +250,7 @@ export const AddMcpToolForm = ({
                 <FormItem>
                   <FormLabel>{t('Access Token')} *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter access token" {...field} />
+                    <Input placeholder={t('Enter access token')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -282,7 +282,7 @@ export const AddMcpToolForm = ({
                 <FormItem>
                   <FormLabel>{t('Api Key')} *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter API Key" {...field} />
+                    <Input placeholder={t('Enter API Key')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -314,7 +314,7 @@ export const AddMcpToolForm = ({
                   render={({ field }) => (
                     <FormItem className="flex-1">
                       <FormControl>
-                        <Input placeholder="Bearer token..." {...field} />
+                        <Input placeholder={t('Bearer token...')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

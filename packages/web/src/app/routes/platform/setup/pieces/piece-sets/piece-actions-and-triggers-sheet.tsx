@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormField } from '@/components/ui/form';
+import { SHEET_SIZES } from '@/hooks/use-responsive';
 import {
   Sheet,
   SheetContent,
@@ -51,7 +52,7 @@ export const PieceActionsAndTriggersSheet = ({
 }: PieceActionsAndTriggersSheetProps) => {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[600px] sm:max-w-[600px] flex flex-col p-0">
+      <SheetContent className={cn(SHEET_SIZES.lg, 'flex flex-col p-0')}>
         <PieceActionsAndTriggersSheetBody
           key={pieceName}
           pieceName={pieceName}

@@ -59,7 +59,7 @@ export const AIPieceActionsList: React.FC<AIPieceActionsListProps> = ({
 
   return (
     <ScrollArea className="h-full" viewPortClassName="h-full">
-      <div className="grid grid-cols-3 p-2 gap-3 min-w-[350px]">
+      <div className="grid grid-cols-2 sm:grid-cols-3 p-2 gap-3 w-full">
         {aiActions.map((item, index) => {
           const actionIcon =
             item.type === FlowActionType.PIECE
@@ -76,12 +76,12 @@ export const AIPieceActionsList: React.FC<AIPieceActionsListProps> = ({
               }}
               onClick={() => {
                 if (!isAgentsConfigured) {
-                  toast('Connect to OpenAI', {
+                  toast(t('Connect to OpenAI'), {
                     description: t(
                       "To create an agent, you'll first need to connect to OpenAI in platform settings.",
                     ),
                     action: {
-                      label: 'Set Up',
+                      label: t('Set Up'),
                       onClick: () => {
                         navigate('/platform/setup/ai');
                       },

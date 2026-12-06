@@ -492,24 +492,39 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
   if (isLoading && isNil(plans)) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-5 gap-0">
-          <div />
+        {/* Mobile & Tablet loading skeleton */}
+        <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex flex-col gap-3 p-4 border-l border-border/60">
-              <Skeleton className="h-5 w-20" />
-              <Skeleton className="h-8 w-24" />
+            <div key={i} className="flex flex-col gap-3 p-4 rounded-xl border border-border/60">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-8 w-32" />
               <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
             </div>
           ))}
         </div>
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="grid grid-cols-5 gap-0 border-t border-border/40 py-2">
-            <Skeleton className="h-4 w-32" />
-            {Array.from({ length: 4 }).map((_, j) => (
-              <Skeleton key={j} className="h-4 w-8 mx-auto" />
+        {/* Desktop loading skeleton */}
+        <div className="hidden lg:flex flex-col gap-4">
+          <div className="grid grid-cols-5 gap-0">
+            <div />
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex flex-col gap-3 p-4 border-l border-border/60">
+                <Skeleton className="h-5 w-20" />
+                <Skeleton className="h-8 w-24" />
+                <Skeleton className="h-9 w-full" />
+              </div>
             ))}
           </div>
-        ))}
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="grid grid-cols-5 gap-0 border-t border-border/40 py-2">
+              <Skeleton className="h-4 w-32" />
+              {Array.from({ length: 4 }).map((_, j) => (
+                <Skeleton key={j} className="h-4 w-8 mx-auto" />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

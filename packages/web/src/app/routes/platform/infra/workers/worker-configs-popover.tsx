@@ -26,7 +26,8 @@ export const WorkerConfigsPopover: React.FC<Props> = ({ workerProps }) => {
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="end">
-        <table className="text-xs">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full text-xs">
           <thead>
             <tr className="border-b">
               <th className="px-3 py-2 text-left font-medium text-muted-foreground">
@@ -48,6 +49,7 @@ export const WorkerConfigsPopover: React.FC<Props> = ({ workerProps }) => {
             ))}
           </tbody>
         </table>
+        </div>
       </PopoverContent>
     </Popover>
   );

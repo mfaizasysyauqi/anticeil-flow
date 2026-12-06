@@ -89,7 +89,7 @@ const SSOPage = () => {
 
           <Item variant="outline">
             <ItemMedia variant="icon">
-              <img className="size-6" src={GoogleIcon} alt="icon" />
+              <img className="size-6" src={GoogleIcon} alt={t('icon')} />
             </ItemMedia>
             <ItemContent>
               <ItemTitle>Google</ItemTitle>

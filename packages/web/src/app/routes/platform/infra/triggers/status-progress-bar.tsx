@@ -1,3 +1,5 @@
+import { t } from 'i18next';
+
 import {
   Tooltip,
   TooltipTrigger,
@@ -40,8 +42,15 @@ export function StatusProgressBar({ days, className }: StatusProgressBarProps) {
             </TooltipTrigger>
             <TooltipContent side="top" align="center" className="text-xs">
               <div>
-                On {day.date}, there were {totalRuns} total runs: {day.success}{' '}
-                succeeded and {day.failure} failed.
+                {t(
+                  'On {date}, there were {totalRuns} total runs: {succeeded} succeeded and {failed} failed.',
+                  {
+                    date: day.date,
+                    totalRuns,
+                    succeeded: day.success,
+                    failed: day.failure,
+                  },
+                )}
               </div>
             </TooltipContent>
           </Tooltip>

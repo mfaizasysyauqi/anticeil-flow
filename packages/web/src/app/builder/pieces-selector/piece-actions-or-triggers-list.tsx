@@ -91,7 +91,7 @@ export const PieceActionsOrTriggersList: React.FC<
   );
   return (
     <ScrollArea className="h-full" viewPortClassName="h-full">
-      <CardList className="min-w-[350px] h-full gap-0" listClassName="gap-0">
+      <CardList className="w-full h-full gap-0" listClassName="gap-0">
         {actionsOrTriggers &&
           actionsOrTriggers.map((item, index) => {
             return (

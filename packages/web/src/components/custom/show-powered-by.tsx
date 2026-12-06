@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { AnticeilIcon } from '@/components/icons/anticeil-icon';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { cn } from '@/lib/utils';
@@ -8,6 +10,7 @@ type ShowPoweredByProps = {
 };
 
 const ShowPoweredBy = ({ show, position = 'sticky' }: ShowPoweredByProps) => {
+  const { t } = useTranslation();
   const branding = flagsHooks.useWebsiteBranding();
 
   if (!show) {
@@ -30,7 +33,7 @@ const ShowPoweredBy = ({ show, position = 'sticky' }: ShowPoweredByProps) => {
           },
         )}
       >
-        <span className="text-sm transition">Built with</span>
+        <span className="text-sm transition">{t('Built with')}</span>
         <div className="flex items-center gap-1.5">
           <AnticeilIcon className="size-3.5 shrink-0" />
           <span className="font-semibold">{branding.websiteName}</span>

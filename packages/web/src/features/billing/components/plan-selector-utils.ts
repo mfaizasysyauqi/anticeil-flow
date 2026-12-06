@@ -4,9 +4,14 @@ import i18next, { t } from 'i18next';
 
 const FREE_PLAN_ID = 'free';
 const ANNUAL_INTERVAL = 'year';
-const SALES_URL =
-  'https://wa.me/62882000221551?text=' +
-  encodeURIComponent('Halo Anticeil, saya tertarik untuk beralih ke paket Enterprise.');
+function getEnterpriseSalesUrl(): string {
+  return (
+    'https://wa.me/62882000221551?text=' +
+    encodeURIComponent(
+      t('Halo Anticeil, saya tertarik untuk beralih ke paket Enterprise.'),
+    )
+  );
+}
 
 function stripPlanInterval(name: string): string {
   return name.replace(/\s*\((annual|monthly|yearly)\)\s*/i, '').trim();
@@ -299,7 +304,7 @@ const PLAN_CATALOG: PlanCatalogEntry[] = [
       {
         label: 'Embedding',
         tooltip:
-          'Embed Activepieces (flows/chat/connections/tables..etc) directly inside your own product.',
+          'Embed Anticeil (flows/chat/connections/tables..etc) directly inside your own product.',
       },
       {
         label: 'Piece management',
@@ -329,7 +334,10 @@ export const planSelectorUtils = {
   PLAN_CATALOG,
   FREE_PLAN_ID,
   ANNUAL_INTERVAL,
-  SALES_URL,
+  get SALES_URL() {
+    return getEnterpriseSalesUrl();
+  },
+  getSalesUrl: getEnterpriseSalesUrl,
   formatIdr,
   localizePriceDisplay,
 };

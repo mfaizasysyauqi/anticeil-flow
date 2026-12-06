@@ -8,11 +8,13 @@ import {
   ActivepiecesNewConnectionDialogClosed,
   NEW_CONNECTION_QUERY_PARAMS,
 } from '@anticeil/embed-sdk';
+import { t } from 'i18next';
 import { useEffect, useRef, useState } from 'react';
 
 import { memoryRouter } from '@/app/guards';
 import { LoadingSpinner } from '@/components/custom/spinner';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { DIALOG_SIZES } from '@/hooks/use-responsive';
 import { oauthAppsQueries } from '@/features/connections';
 import { piecesHooks } from '@/features/pieces';
 import { parentWindow } from '@/lib/dom-utils';
@@ -129,7 +131,8 @@ const EmbeddedConnectionDialogContent = ({
         showOverlay={false}
         onInteractOutside={(e) => e.preventDefault()}
         className={cn(
-          'max-h-[70vh]  min-w-[450px] max-w-[450px] lg:min-w-[650px] lg:max-w-[650px] overflow-y-auto',
+          DIALOG_SIZES.mdLg,
+          'max-h-[85svh] overflow-y-auto',
           {
             'bg-transparent! border-none! focus:outline-hidden border-transparent! shadow-none!':
               isLoadingPiece,
@@ -137,7 +140,7 @@ const EmbeddedConnectionDialogContent = ({
         )}
         showCloseButton={!isLoadingPiece}
       >
-        <DialogTitle className="sr-only">Connect</DialogTitle>
+        <DialogTitle className="sr-only">{t('Connect')}</DialogTitle>
         {isLoadingPiece ||
           (loadingPiecesOAuth2AppsMap && (
             <div className="flex justify-center items-center">
