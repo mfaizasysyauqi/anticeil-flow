@@ -3,6 +3,7 @@ import {
   RunEnvironment,
   WebsocketClientEvent,
 } from '@activepieces/shared';
+import { t } from 'i18next';
 import { ArrowRight } from 'lucide-react';
 import { useRef } from 'react';
 
@@ -10,6 +11,8 @@ import { useBuilderStateContext } from '@/app/builder/builder-hooks';
 import { ChatDrawerSource } from '@/app/builder/types';
 import { useSocket } from '@/components/providers/socket-provider';
 import { Button } from '@/components/ui/button';
+import { DRAWER_SIZES } from '@/hooks/use-responsive';
+import { cn } from '@/lib/utils';
 import {
   Drawer,
   DrawerContent,
@@ -68,7 +71,7 @@ export const ChatDrawer = () => {
       dismissible={false}
       modal={false}
     >
-      <DrawerContent className="w-[500px] overflow-x-hidden">
+      <DrawerContent className={cn(DRAWER_SIZES.lg, 'overflow-x-hidden')}>
         <DrawerHeader>
           <div className="p-4">
             <div className="flex items-center gap-1">
@@ -80,7 +83,7 @@ export const ChatDrawer = () => {
               >
                 <ArrowRight className="h-5 w-5" />
               </Button>
-              <DrawerTitle>Chat</DrawerTitle>
+              <DrawerTitle>{t('Chat')}</DrawerTitle>
             </div>
           </div>
         </DrawerHeader>

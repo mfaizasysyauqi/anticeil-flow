@@ -86,7 +86,7 @@ export const MultiSelectFilter = ({
                   variant="outline"
                   className="px-1.5 py-0 text-xs font-normal rounded-sm bg-muted"
                 >
-                  {selectedValues.length} selected
+                  {t('{count} selected', { count: selectedValues.length })}
                 </Badge>
               )}
             </div>

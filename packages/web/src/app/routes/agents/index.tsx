@@ -231,7 +231,7 @@ const AgentsPageContent = () => {
             <>
               <div
                 aria-hidden
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[520px] -translate-x-1/2 -translate-y-[230px]"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[520px] max-w-full -translate-x-1/2 -translate-y-[230px]"
                 style={{
                   backgroundImage:
                     'radial-gradient(ellipse at center, hsl(var(--primary) / 0.1) 0%, hsl(var(--primary) / 0) 70%)',

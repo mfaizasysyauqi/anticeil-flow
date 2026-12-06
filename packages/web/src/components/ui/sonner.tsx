@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from 'i18next';
 import {
   CircleCheckIcon,
   InfoIcon,
@@ -16,17 +17,22 @@ export const INTERNAL_ERROR_MESSAGE =
 
 export function internalErrorToast() {
   console.error('internalErrorToast', INTERNAL_ERROR_MESSAGE);
-  toast.error('Something went wrong', {
-    description: INTERNAL_ERROR_MESSAGE,
+  toast.error(t('Something went wrong'), {
+    description: t(INTERNAL_ERROR_MESSAGE),
     duration: 3000,
   });
 }
 
 export const UNSAVED_CHANGES_TOAST = {
   id: 'unsaved-changes',
-  title: 'Unsaved Changes',
-  description:
-    'Something went wrong and there are unsaved changes, please refresh and contact support if the problem persists.',
+  get title() {
+    return t('Unsaved Changes');
+  },
+  get description() {
+    return t(
+      'Something went wrong and there are unsaved changes, please refresh and contact support if the problem persists.',
+    );
+  },
   variant: 'destructive',
   duration: Infinity,
 };

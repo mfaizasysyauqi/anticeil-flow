@@ -59,7 +59,7 @@ const TemplateViewer = ({ template }: { template: Template }) => {
   };
 
   return (
-    <Card className="min-w-[500px] shadow-lg border-2">
+    <Card className="w-full max-w-[500px] mx-auto shadow-lg border-2">
       <>
         <CardHeader className="space-y-3 pb-4">
           <h2 className="text-2xl font-bold tracking-tight">{template.name}</h2>

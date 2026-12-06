@@ -12,6 +12,8 @@ import { useManagePlanDialogStore } from '../stores/manage-plan-dialog-state';
 
 
 import { authenticationSession } from '@/lib/authentication-session';
+import { DIALOG_SIZES } from '@/hooks/use-responsive';
+import { cn } from '@/lib/utils';
 
 import { PlanSelector } from './plan-selector';
 import { PlanSwitchSuccessDialog } from './plan-switch-success-dialog';
@@ -27,7 +29,7 @@ export function ManagePlanDialog() {
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && closeDialog()}>
-        <DialogContent className="w-[calc(100vw-1.5rem)] sm:w-[95vw] max-w-[1140px] max-h-[90vh] overflow-y-auto p-4 sm:p-6 rounded-2xl">
+        <DialogContent className={cn(DIALOG_SIZES.xl, 'max-h-[90vh] overflow-y-auto p-4 sm:p-6 rounded-2xl')}>
           <DialogHeader className="pb-2 pr-8 text-left items-start">
             <DialogTitle className="text-xl sm:text-2xl font-bold tracking-tight text-left">{t('Explore plans')}</DialogTitle>
             <DialogDescription className="sr-only">

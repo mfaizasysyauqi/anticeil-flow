@@ -206,7 +206,7 @@ function WorkerCard({ worker, index }: WorkerCardProps) {
             />
             <div className="flex flex-col min-w-0">
               <span className="text-sm font-medium truncate">
-                Machine #{index + 1}
+                {t('Machine #{index}', { index: index + 1 })}
               </span>
               <span className="text-xs text-muted-foreground font-mono">
                 {ip}
@@ -293,7 +293,7 @@ function WorkerCard({ worker, index }: WorkerCardProps) {
           label={
             <>
               <HardDrive className="size-3" />
-              <span>Disk</span>
+              <span>{t('Disk')}</span>
             </>
           }
           value={diskInfo.percentage}

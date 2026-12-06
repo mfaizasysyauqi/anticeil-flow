@@ -13,8 +13,12 @@ type ValidationRule = {
 };
 
 const validationMessages = {
-  minLength: t(`Password must be at least ${MIN_LENGTH} characters long`),
-  maxLength: t(`Password can't be more than ${MAX_LENGTH} characters long`),
+  minLength: t('Password must be at least {count} characters long', {
+    count: MIN_LENGTH,
+  }),
+  maxLength: t('Password can’t be more than {count} characters long', {
+    count: MAX_LENGTH,
+  }),
   specialCharacter: t('Password must contain at least one special character'),
   lowercase: t('Password must contain at least one lowercase letter'),
   uppercase: t('Password must contain at least one uppercase letter'),

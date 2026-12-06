@@ -77,12 +77,15 @@ const ConnectGitDialog = ({ open, setOpen, showButton }: ConnectGitProps) => {
       });
     },
     onError: (error) => {
-      let message = INTERNAL_ERROR_MESSAGE;
+      let message = t(INTERNAL_ERROR_MESSAGE);
 
       if (api.isError(error)) {
         const responseData = error.response?.data as ApErrorParams;
         if (responseData.code === ErrorCode.INVALID_GIT_CREDENTIALS) {
-          message = `Invalid git credentials, please check the credentials, \n ${responseData.params.message}`;
+          message = t(
+            'Invalid git credentials, please check the credentials, \n {message}',
+            { message: responseData.params.message },
+          );
         }
       }
       form.setError('root.serverError', {

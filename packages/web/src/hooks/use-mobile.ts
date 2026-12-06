@@ -1,1 +1,1 @@
-export { useIsMobile, useResponsive, useIsSmallScreen, BREAKPOINTS } from './use-responsive';
+export * from './use-responsive';

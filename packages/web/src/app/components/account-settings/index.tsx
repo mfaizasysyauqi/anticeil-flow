@@ -90,7 +90,11 @@ export function AccountSettingsDialog({
   const updateUsernameMutation = userMutations.useUpdateUsername({
     onSuccess: (data) => {
       userHooks.invalidateCurrentUser(queryClient);
-      toast.success(t(`Username berhasil diubah menjadi @${data.username}`));
+      toast.success(
+        t('Username berhasil diubah menjadi @{username}', {
+          username: data.username,
+        }),
+      );
     },
     onError: (error: any) => {
       toast.error(error.message || t('Gagal memperbarui username'));
@@ -257,7 +261,7 @@ export function AccountSettingsDialog({
                       e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '')
                     )
                   }
-                  placeholder="username"
+                  placeholder={t('username')}
                   maxLength={32}
                   disabled={isUsernameCooldownActive}
                   className="pl-7 text-xs font-mono h-9"

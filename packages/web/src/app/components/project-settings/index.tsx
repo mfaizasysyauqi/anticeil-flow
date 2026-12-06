@@ -94,7 +94,9 @@ export function ProjectSettingsDialog({
     });
     const { error } = await tryCatch(() => transaction.isPersisted.promise);
     if (!isNil(error)) {
-      toast.error(api.extractServerErrorMessage(error, INTERNAL_ERROR_MESSAGE));
+      toast.error(
+        api.extractServerErrorMessage(error, t(INTERNAL_ERROR_MESSAGE)),
+      );
       return;
     }
     toast.success(t('Your changes have been saved.'), {

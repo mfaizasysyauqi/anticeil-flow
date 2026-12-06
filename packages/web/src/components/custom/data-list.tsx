@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 type DataListProps = {
   data?: Record<string, any>;
@@ -16,6 +17,7 @@ export const DataList: React.FC<DataListProps> = ({
   data = {},
   className = '',
 }) => {
+  const { t } = useTranslation();
   const entries = Object.entries(data).filter(
     ([_, value]) => value !== null && value !== undefined,
   );
@@ -23,7 +25,7 @@ export const DataList: React.FC<DataListProps> = ({
   if (entries.length === 0) {
     return (
       <div className={`text-sm text-muted-foreground italic ${className}`}>
-        No data available
+        {t('No data available')}
       </div>
     );
   }

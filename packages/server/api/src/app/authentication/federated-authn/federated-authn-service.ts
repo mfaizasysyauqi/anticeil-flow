@@ -14,7 +14,6 @@ import { userInvitationsService } from '../../user-invitations/user-invitation.s
 import { domainHelper } from '../../helper/domain-helper'
 import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
-import { communityService } from '../../community/community.service'
 import { googleAuthnProvider } from './google-authn-provider'
 import { githubAuthnProvider } from './github-authn-provider'
 import { microsoftAuthnProvider } from './microsoft-authn-provider'
@@ -159,48 +158,6 @@ export const federatedAuthnService = (log: FastifyBaseLogger) => ({
             await userInvitationSvc.provisionUserInvitation({ email })
         } catch (e) {
             log.warn({ email, err: e }, '[federatedAuthn] Failed to provision invitations')
-        }
-
-        // 2b. Auto-provision Colony membership via Domain Capture (Enterprise SSO)
-        try {
-            const domain = email.includes('@') ? email.split('@')[1]?.toLowerCase().trim() : null
-            if (domain) {
-                const storedColonies = await communityService.get<any[]>('community_colonies', [])
-                let coloniesModified = false
-                for (const col of storedColonies) {
-                    const allowedDomains: string[] = Array.isArray(col.allowedEmailDomains)
-                        ? col.allowedEmailDomains.map((d: string) => String(d).toLowerCase().trim().replace(/^@/, ''))
-                        : []
-                    if (col.ssoEnabled !== false && allowedDomains.includes(domain)) {
-                        const members = await communityService.get<any[]>(`community_colony_members_${col.id}`, [])
-                        const isAlreadyMember = members.some(
-                            (m) => (m.email && m.email.toLowerCase() === email.toLowerCase()) || m.id === identity.id
-                        )
-                        if (!isAlreadyMember) {
-                            members.push({
-                                id: identity.id,
-                                name: `${firstName || ''} ${lastName || ''}`.trim() || identity.username || email.split('@')[0],
-                                username: identity.username || email.split('@')[0],
-                                email,
-                                avatar: imageUrl || identity.imageUrl || null,
-                                role: 'member',
-                                status: 'online',
-                                isSsoUser: true,
-                                joinedAt: new Date().toISOString(),
-                            })
-                            await communityService.set(`community_colony_members_${col.id}`, members)
-                            col.membersCount = members.length
-                            col.onlineCount = members.filter((m: any) => m.status !== 'offline').length || 1
-                            coloniesModified = true
-                        }
-                    }
-                }
-                if (coloniesModified) {
-                    await communityService.set('community_colonies', storedColonies)
-                }
-            }
-        } catch (e) {
-            log.warn({ email, err: e }, '[federatedAuthn] Failed to auto-provision domain capture colonies')
         }
 
         // 3. Find platforms this identity belongs to
