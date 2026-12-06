@@ -17,6 +17,52 @@ import { midtransService } from './midtrans.service'
 const FORCE_REFRESH_DEDUP_SECONDS = 60
 const DEFAULT_USAGE_PAGE_SIZE = 10
 
+function buildPlanEntitlementPatch(planKey: string) {
+    const lower = planKey.toLowerCase()
+    const isEnterprise = lower.includes('enterprise')
+    const isTeam = lower.includes('team') || isEnterprise
+    const isPlus = lower.includes('plus') || isTeam
+    const planName = isEnterprise ? 'enterprise' : (isTeam ? 'team' : (isPlus ? 'plus' : 'free'))
+    const includedCredits = isEnterprise ? 1000000 : (isTeam ? 50000 : (isPlus ? 10000 : 1000))
+
+    return {
+        planName,
+        includedCredits,
+        patch: {
+            plan: planName,
+            includedCredits,
+            usersLimit: isEnterprise ? null : (isTeam ? 25 : (isPlus ? 5 : 1)),
+            activeFlowsLimit: isEnterprise ? null : (isTeam ? null : (isPlus ? 100 : 5)),
+            projectsLimit: isEnterprise ? null : (isTeam ? null : (isPlus ? null : 1)),
+            billedTeamProjectsLimit: isTeam ? null : (isPlus ? 1 : 0),
+            agentsEnabled: true,
+            aiProvidersEnabled: true,
+            chatEnabled: true,
+            tablesEnabled: true,
+            analyticsEnabled: true,
+            customAppearanceEnabled: isPlus,
+            showPoweredBy: !isPlus,
+            globalConnectionsEnabled: isTeam,
+            ssoEnabled: isTeam,
+            customRolesEnabled: isTeam,
+            projectRolesEnabled: isTeam,
+            auditLogEnabled: isPlus,
+            environmentsEnabled: isTeam,
+            embeddingEnabled: isTeam,
+            apiKeysEnabled: isPlus,
+            secretManagersEnabled: isTeam,
+            managePiecesEnabled: isTeam,
+            manageTemplatesEnabled: isTeam,
+            scimEnabled: isEnterprise,
+            eventStreamingEnabled: isEnterprise,
+            workerGroupsEnabled: isEnterprise,
+            customDomainsEnabled: isEnterprise,
+            dedicatedWorkers: null,
+            canary: false,
+        },
+    }
+}
+
 export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
 
     app.get('/info', InfoRequest, async (request) => {
@@ -211,53 +257,11 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
         }
 
         const body = request.body as { plan?: string }
-        const rawPlan = (body?.plan || 'enterprise').toLowerCase()
-        const isEnterprise = rawPlan.includes('enterprise')
-        const isTeam = rawPlan.includes('team') || isEnterprise
-        const isPlus = rawPlan.includes('plus') || isTeam
-
-        const planName = isEnterprise ? 'enterprise' : (isTeam ? 'team' : (isPlus ? 'plus' : 'free'))
-        const includedCredits = isEnterprise ? 1000000 : (isTeam ? 50000 : (isPlus ? 10000 : 1000))
+        const { planName, includedCredits, patch } = buildPlanEntitlementPatch(body?.plan || 'enterprise')
 
         await platformPlanService(request.log).getOrCreateForPlatform(platformId)
 
-        await platformPlanRepo().update({ platformId }, {
-            plan: planName,
-            includedCredits: isEnterprise ? 1000000 : (isTeam ? 50000 : (isPlus ? 10000 : 1000)),
-            usersLimit: isEnterprise ? null : (isTeam ? 25 : (isPlus ? 5 : 1)),
-            activeFlowsLimit: isEnterprise ? null : (isTeam ? null : (isPlus ? 100 : 5)),
-            projectsLimit: isEnterprise ? null : (isTeam ? null : (isPlus ? null : 1)),
-            billedTeamProjectsLimit: isTeam ? null : (isPlus ? 1 : 0),
-
-            agentsEnabled: true,
-            aiProvidersEnabled: true,
-            chatEnabled: true,
-            tablesEnabled: true,
-            analyticsEnabled: true,
-
-            customAppearanceEnabled: isPlus,
-            showPoweredBy: !isPlus,
-
-            globalConnectionsEnabled: isTeam,
-            ssoEnabled: isTeam,
-            customRolesEnabled: isTeam,
-            projectRolesEnabled: isTeam,
-            auditLogEnabled: isPlus,
-            environmentsEnabled: isTeam,
-            embeddingEnabled: isTeam,
-            apiKeysEnabled: isPlus,
-            secretManagersEnabled: isTeam,
-            managePiecesEnabled: isTeam,
-            manageTemplatesEnabled: isTeam,
-
-            scimEnabled: isEnterprise,
-            eventStreamingEnabled: isEnterprise,
-            workerGroupsEnabled: isEnterprise,
-            customDomainsEnabled: isEnterprise,
-            dedicatedWorkers: null,
-            canary: false,
-
-        })
+        await platformPlanRepo().update({ platformId }, patch)
         await distributedStore.delete(getBillingOverviewKey(platformId))
         await distributedStore.delete(getPlatformPlanNameKey(platformId))
         await distributedStore.delete(getCreditsBalanceKey(platformId))
@@ -408,44 +412,10 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
             return { received: true }
         }
 
-        const isEnterprise = planKey === 'enterprise'
-        const isTeam = planKey === 'team' || isEnterprise
-        const isPlus = planKey === 'plus' || isTeam
-        const includedCredits = isEnterprise ? 1000000 : (isTeam ? 50000 : (isPlus ? 10000 : 1000))
+        const { patch } = buildPlanEntitlementPatch(planKey)
 
         await platformPlanService(request.log).getOrCreateForPlatform(platformId)
-        await platformPlanRepo().update({ platformId }, {
-            plan: planKey,
-            includedCredits,
-            usersLimit: isEnterprise ? null : (isTeam ? 25 : (isPlus ? 5 : 1)),
-            activeFlowsLimit: isEnterprise ? null : (isTeam ? null : (isPlus ? 100 : 5)),
-            projectsLimit: isEnterprise ? null : (isTeam ? null : (isPlus ? null : 1)),
-            billedTeamProjectsLimit: isTeam ? null : (isPlus ? 1 : 0),
-            agentsEnabled: true,
-            aiProvidersEnabled: true,
-            chatEnabled: true,
-            tablesEnabled: true,
-            analyticsEnabled: true,
-            customAppearanceEnabled: isPlus,
-            showPoweredBy: !isPlus,
-            globalConnectionsEnabled: isTeam,
-            ssoEnabled: isTeam,
-            customRolesEnabled: isTeam,
-            projectRolesEnabled: isTeam,
-            auditLogEnabled: isPlus,
-            environmentsEnabled: isTeam,
-            embeddingEnabled: isTeam,
-            apiKeysEnabled: isTeam,
-            secretManagersEnabled: isTeam,
-            managePiecesEnabled: isTeam,
-            manageTemplatesEnabled: isTeam,
-            scimEnabled: isEnterprise,
-            eventStreamingEnabled: isEnterprise,
-            workerGroupsEnabled: isEnterprise,
-            customDomainsEnabled: isEnterprise,
-            dedicatedWorkers: null,
-            canary: false,
-        })
+        await platformPlanRepo().update({ platformId }, patch)
 
         // Bust all billing caches so the next /info call reflects the new plan
         await Promise.all([
@@ -571,44 +541,10 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
                 }
             }
 
-            const isEnterprise = planName === 'enterprise'
-            const isTeam = planName === 'team' || isEnterprise
-            const isPlus = planName === 'plus' || isTeam
-            const includedCredits = isEnterprise ? 1000000 : (isTeam ? 50000 : (isPlus ? 10000 : 1000))
+            const { patch } = buildPlanEntitlementPatch(planName)
 
             if (platformId) {
-                await platformPlanRepo().update({ platformId }, {
-                    plan: planName,
-                    includedCredits,
-                    usersLimit: isEnterprise ? null : (isTeam ? 25 : (isPlus ? 5 : 1)),
-                    activeFlowsLimit: isEnterprise ? null : (isTeam ? null : (isPlus ? 100 : 5)),
-                    projectsLimit: isEnterprise ? null : (isTeam ? null : (isPlus ? null : 1)),
-                    billedTeamProjectsLimit: isTeam ? null : (isPlus ? 1 : 0),
-                    agentsEnabled: true,
-                    aiProvidersEnabled: true,
-                    chatEnabled: true,
-                    tablesEnabled: true,
-                    analyticsEnabled: true,
-                    customAppearanceEnabled: isPlus,
-                    showPoweredBy: !isPlus,
-                    globalConnectionsEnabled: isTeam,
-                    ssoEnabled: isTeam,
-                    customRolesEnabled: isTeam,
-                    projectRolesEnabled: isTeam,
-                    auditLogEnabled: isPlus,
-                    environmentsEnabled: isTeam,
-                    embeddingEnabled: isTeam,
-                    apiKeysEnabled: isTeam,
-                    secretManagersEnabled: isTeam,
-                    managePiecesEnabled: isTeam,
-                    manageTemplatesEnabled: isTeam,
-                    scimEnabled: isEnterprise,
-                    eventStreamingEnabled: isEnterprise,
-                    workerGroupsEnabled: isEnterprise,
-                    customDomainsEnabled: isEnterprise,
-                    dedicatedWorkers: null,
-                    canary: false,
-                })
+                await platformPlanRepo().update({ platformId }, patch)
 
                 await Promise.all([
                     distributedStore.delete(getBillingOverviewKey(platformId)),

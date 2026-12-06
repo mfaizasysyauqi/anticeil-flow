@@ -40,7 +40,7 @@ import {
   type PlanPricing,
 } from './plan-selector-utils';
 
-// Anticeil Native feature comparison table: feature rows with ✓ / — per plan
+// Anticeil Native feature comparison table: synchronized 1:1 with backend platform-plan.controller entitlement flags
 const COMPARISON_ROWS: {
   label: string;
   tooltip?: string;
@@ -69,8 +69,17 @@ const COMPARISON_ROWS: {
   { label: 'Custom Appearance & Branding', values: [false, true, true, true] },
   { label: 'Anticeil Audit Logs', values: [false, true, true, true] },
   { label: 'API Keys & Developers', values: [false, true, true, true] },
+  { label: 'Global Connections', values: [false, false, true, true] },
+  { label: 'SSO (SAML / OIDC)', values: [false, false, true, true] },
+  { label: 'Custom Roles & RBAC', values: [false, false, true, true] },
+  { label: 'Staging Environments', values: [false, false, true, true] },
+  { label: 'White-label Embedding', values: [false, false, true, true] },
+  { label: 'Piece & Template Management', values: [false, false, true, true] },
   { label: 'Secret Managers (Vault / AWS / 1Password)', values: [false, false, true, true] },
   { label: 'Priority Queue Execution', values: [false, false, true, true] },
+  { label: 'SCIM Provisioning', values: [false, false, false, true] },
+  { label: 'Event Streaming & Custom Domains', values: [false, false, false, true] },
+  { label: 'Dedicated Worker Groups', values: [false, false, false, true] },
   { label: 'Custom Invoicing & Corporate PO', values: [false, false, false, true] },
   {
     label: 'Support & SLA',
