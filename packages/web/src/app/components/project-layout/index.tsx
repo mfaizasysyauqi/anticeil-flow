@@ -163,6 +163,7 @@ function ProjectDashboardLayoutInner({
   currentProjectId: string;
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   const { open: searchOpen, setOpen: setSearchOpen } = useGlobalSearch();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const branding = flagsHooks.useWebsiteBranding();
@@ -195,7 +196,7 @@ function ProjectDashboardLayoutInner({
               variant="ghost"
               size="icon"
               onClick={handleBurgerClick}
-              aria-label="Toggle navigation menu"
+              aria-label={t('Toggle navigation menu')}
               className="size-9 shrink-0 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent cursor-pointer"
             >
               <Menu className="size-5" />
@@ -218,7 +219,7 @@ function ProjectDashboardLayoutInner({
               variant="ghost"
               size="icon"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search"
+              aria-label={t('Search')}
               className="size-8 rounded-full text-sidebar-foreground/80 hover:bg-sidebar-accent cursor-pointer"
             >
               <Search className="size-4" />

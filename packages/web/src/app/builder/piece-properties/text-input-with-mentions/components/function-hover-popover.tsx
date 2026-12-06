@@ -308,7 +308,7 @@ export function FunctionTooltipCard({
       )}
       <div className="space-y-1">
         <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">
-          Example
+          {t('Example')}
         </p>
         <code className="block bg-gray-800 rounded px-2 py-1.5 text-[11px] font-mono text-gray-100 break-all leading-relaxed">
           {t(fnDef.example)}

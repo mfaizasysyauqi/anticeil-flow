@@ -242,7 +242,7 @@ export const selectGenericFormComponentForProperty = ({
           dynamicInputModeToggled={dynamicInputModeToggled}
         >
           {isNil(dynamicPropsInfo) ? (
-            <div>Error: dynamicPropsInfo is required</div>
+            <div>{t('Error: dynamicPropsInfo is required')}</div>
           ) : (
             <DynamicDropdownPieceProperty
               refreshers={property.refreshers}
@@ -400,7 +400,7 @@ export const selectGenericFormComponentForProperty = ({
           }
         ></DynamicProperties>
       ) : (
-        <div>Error: dynamicPropsInfo is required</div>
+        <div>{t('Error: dynamicPropsInfo is required')}</div>
       );
     case PropertyType.CUSTOM_AUTH:
     case PropertyType.BASIC_AUTH:

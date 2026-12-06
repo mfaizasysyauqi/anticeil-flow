@@ -1,9 +1,12 @@
 import { Lock } from 'lucide-react';
 
+import { useTranslation } from 'react-i18next';
+
 import { Button } from '@/components/ui/button';
 import { useManagePlanDialogStore } from '@/features/billing';
 
 export function FeatureBanner({ message }: { message: string }) {
+  const { t } = useTranslation();
   const { openDialog } = useManagePlanDialogStore();
 
   return (
@@ -18,7 +21,7 @@ export function FeatureBanner({ message }: { message: string }) {
         onClick={() => openDialog()}
         className="h-8 shrink-0"
       >
-        Upgrade
+        {t('Upgrade')}
       </Button>
     </div>
   );

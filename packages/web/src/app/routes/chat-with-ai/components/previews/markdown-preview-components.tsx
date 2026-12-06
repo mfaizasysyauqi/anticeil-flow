@@ -67,7 +67,11 @@ function PreviewTable(props: MarkdownTableProps) {
     return <SpreadsheetPreview table={table} />;
   }
   if (!DefaultTable) {
-    return <table>{props.children}</table>;
+    return (
+      <div className="w-full overflow-x-auto">
+        <table>{props.children}</table>
+      </div>
+    );
   }
   return <DefaultTable {...props} />;
 }

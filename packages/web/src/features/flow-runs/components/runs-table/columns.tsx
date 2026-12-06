@@ -322,11 +322,9 @@ export const runsTableColumns = ({
         <Tooltip>
           <TooltipTrigger>{durationValue}</TooltipTrigger>
           <TooltipContent side="bottom">
-            {t(
-              `Time waited before first execution attempt: ${formatUtils.formatDuration(
-                waitDuration,
-              )}`,
-            )}
+            {t('Time waited before first execution attempt: {duration}', {
+              duration: formatUtils.formatDuration(waitDuration),
+            })}
           </TooltipContent>
         </Tooltip>
       );

@@ -1,33 +1,35 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, FileText, CheckCircle2 } from 'lucide-react';
 import { FullLogo } from '@/components/custom/full-logo';
 import { Button } from '@/components/ui/button';
 
 export function TermsPage() {
+  const { t } = useTranslation();
+  const year = new Date().getFullYear();
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20">
       {/* Header */}
       <header className="border-b bg-background/80 backdrop-blur sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2">
             <FullLogo />
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link to="/privacy">
               <Button variant="ghost" size="sm">
-                Kebijakan Privasi
+                {t('Privacy Policy')}
               </Button>
             </Link>
             <Link to="/docs">
               <Button variant="ghost" size="sm">
-                Dokumentasi
+                {t('Docs')}
               </Button>
             </Link>
             <Link to="/sign-in">
-              <Button size="sm">
-                Masuk
-              </Button>
+              <Button size="sm">{t('Sign in')}</Button>
             </Link>
           </div>
         </div>
@@ -36,171 +38,255 @@ export function TermsPage() {
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12">
         <div className="mb-8">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-4 transition-colors">
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-4 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> {t('Back to Home')}
           </Link>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary mb-3">
-            <FileText className="w-3.5 h-3.5" /> Dokumen Resmi Merchant
+            <FileText className="w-3.5 h-3.5" /> {t('legal.terms.badge')}
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Syarat dan Ketentuan Layanan (Terms of Service)
+            {t('legal.terms.title')}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Terakhir diperbarui: Oktober 2026 • Berlaku efektif untuk seluruh pengguna platform Anticeil
+            {t('legal.terms.updated')}
           </p>
         </div>
 
         <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8 text-sm leading-relaxed">
-          {/* Ringkasan */}
+          {/* Summary */}
           <div className="p-4 rounded-xl border bg-muted/40 flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
             <div className="text-xs sm:text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">Ringkasan Utama: </span>
-              Syarat dan Ketentuan ini mengatur penggunaan platform otomasi alur kerja dan AI Anticeil (<a href="https://anticeil.com" className="text-primary underline">anticeil.com</a>). Pembayaran tagihan langganan resmi diproses secara aman melalui gerbang pembayaran terlisensi <strong>Midtrans</strong> dalam mata uang Rupiah (IDR).
+              <span className="font-semibold text-foreground">
+                {t('legal.terms.summary_label')}{' '}
+              </span>
+              {t('legal.terms.summary_pre')}{' '}
+              (
+              <a href="https://anticeil.com" className="text-primary underline">
+                anticeil.com
+              </a>
+              ). {t('legal.terms.summary_mid')}{' '}
+              <strong>Midtrans</strong> {t('legal.terms.summary_post')}
             </div>
           </div>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              1. Definisi dan Identitas Penyelenggara
+              {t('legal.terms.s1_title')}
             </h2>
             <p>
-              Platform <strong>Anticeil</strong> (&quot;Layanan&quot;, &quot;Kami&quot;) adalah platform otomasi alur kerja (workflow automation), integrasi aplikasi tanpa kode, dan orkestrasi agen AI yang disediakan melalui situs web resmi <strong>anticeil.com</strong>.
+              {t('legal.terms.s1_p1_pre')} <strong>Anticeil</strong>{' '}
+              {t('legal.terms.s1_p1_mid')} <strong>anticeil.com</strong>.
             </p>
-            <p>
-              Dengan mendaftar, mengakses, atau menggunakan Layanan, Pengguna (&quot;Anda&quot;) menyetujui untuk terikat secara hukum oleh Syarat dan Ketentuan ini serta Kebijakan Privasi Kami. Apabila Anda tidak menyetujui salah satu ketentuan, Anda dipersilakan untuk tidak menggunakan Layanan Kami.
-            </p>
+            <p>{t('legal.terms.s1_p2')}</p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              2. Ketentuan Akun dan Pendaftaran
+              {t('legal.terms.s2_title')}
             </h2>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li>Pengguna wajib berusia sekurang-kurangnya 18 tahun atau memiliki persetujuan orang tua/wali yang sah menurut hukum Republik Indonesia.</li>
-              <li>Pengguna wajib memberikan informasi identitas (nama, alamat email aktif) yang akurat dan terkini saat proses pendaftaran.</li>
-              <li>Pengguna bertanggung jawab penuh atas keamanan kredensial akun, kata sandi, dan kunci API (API Key) miliknya.</li>
-              <li>Satu akun hanya boleh digunakan oleh satu entitas atau tim sesuai kuota paket langganan yang dipilih.</li>
+              <li>{t('legal.terms.s2_li1')}</li>
+              <li>{t('legal.terms.s2_li2')}</li>
+              <li>{t('legal.terms.s2_li3')}</li>
+              <li>{t('legal.terms.s2_li4')}</li>
             </ul>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              3. Paket Berlangganan, Harga, dan Mata Uang
+              {t('legal.terms.s3_title')}
             </h2>
             <p>
-              Anticeil menyediakan pilihan paket langganan dengan harga resmi dalam satuan mata uang <strong>Rupiah (IDR)</strong> sebagai berikut:
+              {t('legal.terms.s3_intro_pre')}{' '}
+              <strong>{t('legal.terms.s3_currency')}</strong>{' '}
+              {t('legal.terms.s3_intro_post')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-3 not-prose">
               <div className="p-4 rounded-xl border bg-card">
-                <div className="font-bold text-base">Paket Free</div>
+                <div className="font-bold text-base">
+                  {t('legal.terms.plan_free_name')}
+                </div>
                 <div className="text-2xl font-extrabold mt-1">Rp 0</div>
-                <div className="text-xs text-muted-foreground">/ bulan</div>
+                <div className="text-xs text-muted-foreground">
+                  {t('legal.terms.plan_free_period')}
+                </div>
                 <ul className="mt-3 text-xs space-y-1 text-muted-foreground">
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> 1.000 kredit otomasi</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> 1 Anggota tim</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> Alur kerja standar</li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_free_f1')}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_free_f2')}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_free_f3')}
+                  </li>
                 </ul>
               </div>
               <div className="p-4 rounded-xl border-2 border-primary bg-card relative">
-                <div className="font-bold text-base text-primary">Paket Plus</div>
+                <div className="font-bold text-base text-primary">
+                  {t('legal.terms.plan_plus_name')}
+                </div>
                 <div className="text-2xl font-extrabold mt-1">Rp 299.000</div>
-                <div className="text-xs text-muted-foreground">/ bulan (atau Rp 2.990.000/thn)</div>
+                <div className="text-xs text-muted-foreground">
+                  {t('legal.terms.plan_plus_period')}
+                </div>
                 <ul className="mt-3 text-xs space-y-1 text-muted-foreground">
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> 10.000 kredit otomasi</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> 5 Anggota tim</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> AI Agents & Kustomisasi</li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_plus_f1')}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_plus_f2')}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_plus_f3')}
+                  </li>
                 </ul>
               </div>
               <div className="p-4 rounded-xl border bg-card">
-                <div className="font-bold text-base">Paket Team</div>
+                <div className="font-bold text-base">
+                  {t('legal.terms.plan_team_name')}
+                </div>
                 <div className="text-2xl font-extrabold mt-1">Rp 2.990.000</div>
-                <div className="text-xs text-muted-foreground">/ bulan (atau Rp 29.900.000/thn)</div>
+                <div className="text-xs text-muted-foreground">
+                  {t('legal.terms.plan_team_period')}
+                </div>
                 <ul className="mt-3 text-xs space-y-1 text-muted-foreground">
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> 50.000 kredit otomasi</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> 25 Anggota tim</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> SSO, Audit Log & Prioritas</li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_team_f1')}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_team_f2')}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />{' '}
+                    {t('legal.terms.plan_team_f3')}
+                  </li>
                 </ul>
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              * Harga di atas belum termasuk Pajak Pertambahan Nilai (PPN) apabila diwajibkan oleh ketentuan perpajakan Republik Indonesia.
+              {t('legal.terms.s3_tax_note')}
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              4. Metode Pembayaran & Verifikasi Midtrans
+              {t('legal.terms.s4_title')}
             </h2>
             <p>
-              Semua transaksi pembayaran paket berbayar di Anticeil diproses secara langsung melalui mitra resmi Payment Gateway <strong>Midtrans (PT Midtrans)</strong> yang telah berizin dan diawasi oleh Bank Indonesia:
+              {t('legal.terms.s4_intro_pre')}{' '}
+              <strong>Midtrans (PT Midtrans)</strong>{' '}
+              {t('legal.terms.s4_intro_post')}
             </p>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li><strong>QRIS & E-Wallet:</strong> GoPay, OVO, ShopeePay, DANA, LinkAja.</li>
-              <li><strong>Virtual Account (Transfer Bank):</strong> BCA, Mandiri, BNI, BRI, Permata Bank, dan bank lainnya.</li>
-              <li><strong>Kartu Kredit / Debit:</strong> Visa, MasterCard, JCB, American Express dengan autentikasi 3D Secure (3DS).</li>
+              <li>
+                <strong>{t('legal.terms.s4_li1_label')}</strong>{' '}
+                {t('legal.terms.s4_li1_val')}
+              </li>
+              <li>
+                <strong>{t('legal.terms.s4_li2_label')}</strong>{' '}
+                {t('legal.terms.s4_li2_val')}
+              </li>
+              <li>
+                <strong>{t('legal.terms.s4_li3_label')}</strong>{' '}
+                {t('legal.terms.s4_li3_val')}
+              </li>
             </ul>
-            <p>
-              Anticeil tidak pernah menyimpan data nomor kartu kredit atau informasi finansial sensitif Pengguna di server Kami. Seluruh pemrosesan pembayaran tunduk pada standar keamanan perbankan global PCI-DSS Level 1 yang dikelola oleh Midtrans.
-            </p>
+            <p>{t('legal.terms.s4_p2')}</p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              5. Kebijakan Pembatalan dan Pengembalian Dana (Cancellation & Refund Policy)
+              {t('legal.terms.s5_title')}
             </h2>
-            <p>
-              Kami mengutamakan kepuasan dan kepastian bagi setiap pelanggan Anticeil:
-            </p>
+            <p>{t('legal.terms.s5_intro')}</p>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li><strong>Pembatalan Langganan:</strong> Pengguna dapat membatalkan perpanjangan langganan kapan saja melalui menu Pengaturan Billing di akun Anticeil tanpa dikenakan biaya denda atau penalti pembatalan. Akses paket berbayar tetap aktif hingga akhir periode penagihan yang sedang berjalan.</li>
-              <li><strong>Garansi Pengembalian Dana 7 Hari:</strong> Pengguna paket berbayar baru berhak mengajukan permohonan pengembalian dana (refund) penuh dalam kurun waktu <strong>7 (tujuh) hari kalender</strong> sejak tanggal transaksi pertama jika mengalami kendala teknis layanan yang tidak dapat diselesaikan oleh tim dukungan Kami.</li>
-              <li><strong>Prosedur Klaim Refund:</strong> Untuk mengajukan pengembalian dana, kirimkan email ke <a href="mailto:anticeil.official@gmail.com" className="text-primary underline">anticeil.official@gmail.com</a> dengan menyertakan Nomor Pesanan (Order ID) dari bukti transaksi Midtrans dan alasan pengajuan. Pengembalian akan diproses dalam waktu 3-7 hari kerja melalui metode pembayaran awal.</li>
+              <li>
+                <strong>{t('legal.terms.s5_li1_label')}</strong>{' '}
+                {t('legal.terms.s5_li1_val')}
+              </li>
+              <li>
+                <strong>{t('legal.terms.s5_li2_label')}</strong>{' '}
+                {t('legal.terms.s5_li2_pre')}{' '}
+                <strong>{t('legal.terms.s5_li2_days')}</strong>{' '}
+                {t('legal.terms.s5_li2_post')}
+              </li>
+              <li>
+                <strong>{t('legal.terms.s5_li3_label')}</strong>{' '}
+                {t('legal.terms.s5_li3_pre')}{' '}
+                <a
+                  href="mailto:anticeil.official@gmail.com"
+                  className="text-primary underline"
+                >
+                  anticeil.official@gmail.com
+                </a>{' '}
+                {t('legal.terms.s5_li3_post')}
+              </li>
             </ul>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              6. Kepemilikan Data dan Hak Kekayaan Intelektual
+              {t('legal.terms.s6_title')}
             </h2>
-            <p>
-              Seluruh data bisnis, kredensial integrasi, konfigurasi alur kerja (flows), dan konten yang Anda buat pada platform Anticeil tetap merupakan hak milik penuh Anda. Kami tidak mengklaim kepemilikan apapun atas data Anda.
-            </p>
-            <p>
-              Merek dagang, logo Anticeil, desain antarmuka, dan kode sumber dasar perangkat lunak dilindungi oleh hukum hak cipta dan lisensi perangkat lunak yang berlaku.
-            </p>
+            <p>{t('legal.terms.s6_p1')}</p>
+            <p>{t('legal.terms.s6_p2')}</p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              7. Ketersediaan Layanan (Service Availability) & Batasan Tanggung Jawab
+              {t('legal.terms.s7_title')}
             </h2>
-            <p>
-              Kami berkomitmen untuk menyediakan uptime layanan hingga 99,9%. Namun, Layanan disediakan dengan basis &quot;sebagaimana adanya&quot; (as is) tanpa jaminan mutlak atas ketiadaan gangguan akibat kegagalan pihak ketiga (seperti penyedia API pihak ketiga, jaringan internet global, atau pemadaman cloud provider).
-            </p>
+            <p>{t('legal.terms.s7_p1')}</p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              8. Hukum yang Berlaku dan Penyelesaian Sengketa
+              {t('legal.terms.s8_title')}
             </h2>
-            <p>
-              Syarat dan Ketentuan ini diatur dan ditafsirkan sesuai dengan hukum Republik Indonesia. Setiap perselisihan yang timbul akan diupayakan diselesaikan terlebih dahulu melalui musyawarah untuk mufakat, atau melalui yurisdiksi Pengadilan Negeri di Indonesia.
-            </p>
+            <p>{t('legal.terms.s8_p1')}</p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold tracking-tight text-foreground border-b pb-2">
-              9. Informasi Kontak Dukungan Pelanggan
+              {t('legal.terms.s9_title')}
             </h2>
-            <p>
-              Apabila Anda memiliki pertanyaan, klarifikasi, atau memerlukan bantuan terkait Syarat dan Ketentuan Layanan maupun transaksi Midtrans, silakan hubungi Kami:
-            </p>
+            <p>{t('legal.terms.s9_p1')}</p>
             <div className="p-4 rounded-xl border bg-muted/20 text-xs sm:text-sm space-y-1">
-              <div><strong>Layanan Pelanggan Anticeil:</strong></div>
-              <div>Email: <a href="mailto:anticeil.official@gmail.com" className="text-primary underline">anticeil.official@gmail.com</a></div>
-              <div>Situs Web: <a href="https://anticeil.com" className="text-primary underline">https://anticeil.com</a></div>
-              <div>Lokasi: Jakarta, Republik Indonesia</div>
+              <div>
+                <strong>{t('legal.terms.contact_org')}</strong>
+              </div>
+              <div>
+                {t('Email')}:{' '}
+                <a
+                  href="mailto:anticeil.official@gmail.com"
+                  className="text-primary underline"
+                >
+                  anticeil.official@gmail.com
+                </a>
+              </div>
+              <div>
+                {t('legal.common.website')}:{' '}
+                <a
+                  href="https://anticeil.com"
+                  className="text-primary underline"
+                >
+                  https://anticeil.com
+                </a>
+              </div>
+              <div>{t('legal.common.location')}</div>
             </div>
           </section>
         </div>
@@ -209,13 +295,17 @@ export function TermsPage() {
       {/* Footer */}
       <footer className="border-t py-6 bg-muted/30">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <div>
-            © {new Date().getFullYear()} Anticeil. Hak cipta dilindungi undang-undang.
-          </div>
+          <div>{t('legal.common.copyright', { year })}</div>
           <div className="flex items-center gap-4">
-            <Link to="/terms" className="hover:text-foreground underline">Syarat & Ketentuan</Link>
-            <Link to="/privacy" className="hover:text-foreground underline">Kebijakan Privasi</Link>
-            <Link to="/docs" className="hover:text-foreground underline">Dokumentasi</Link>
+            <Link to="/terms" className="hover:text-foreground underline">
+              {t('Terms of Service')}
+            </Link>
+            <Link to="/privacy" className="hover:text-foreground underline">
+              {t('Privacy Policy')}
+            </Link>
+            <Link to="/docs" className="hover:text-foreground underline">
+              {t('Docs')}
+            </Link>
           </div>
         </div>
       </footer>

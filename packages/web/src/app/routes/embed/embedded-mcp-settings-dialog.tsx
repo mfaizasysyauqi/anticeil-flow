@@ -3,10 +3,13 @@ import {
   ActivepiecesClientMcpSettingsDialogClosed,
   ActivepiecesClientShowMcpIframe,
 } from '@anticeil/embed-sdk';
+import { t } from 'i18next';
 import { useEffect, useState } from 'react';
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { DIALOG_SIZES } from '@/hooks/use-responsive';
 import { parentWindow } from '@/lib/dom-utils';
+import { cn } from '@/lib/utils';
 
 import { McpServerSettings } from '../../components/project-settings/mcp-server';
 
@@ -49,9 +52,9 @@ export const EmbeddedMcpSettingsDialog = () => {
       <DialogContent
         showOverlay={false}
         onInteractOutside={(e) => e.preventDefault()}
-        className="max-h-[80vh] min-w-[450px] max-w-[450px] lg:min-w-[700px] lg:max-w-[700px] overflow-y-auto"
+        className={cn(DIALOG_SIZES.wide, 'max-h-[85svh] overflow-y-auto')}
       >
-        <DialogTitle className="sr-only">MCP Settings</DialogTitle>
+        <DialogTitle className="sr-only">{t('MCP Settings')}</DialogTitle>
         <McpServerSettings />
       </DialogContent>
     </Dialog>

@@ -28,6 +28,7 @@ import { useMemo, useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { PageHeader } from '@/components/custom/page-header';
+import { isMobileViewport } from '@/hooks/use-responsive';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -136,9 +137,9 @@ export default function AutomationCalendarPage() {
   const projectId = authenticationSession.getProjectId()!;
   const [currentDate, setCurrentDate] = useState<Dayjs>(dayjs());
   
-  // Responsive default view: on mobile screen (< 768px), default to 'day' or 'agenda'
+  // Responsive default view: on mobile screen, default to 'day'
   const [view, setView] = useState<CalendarViewType>(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+    if (isMobileViewport()) {
       return 'day';
     }
     return 'week';

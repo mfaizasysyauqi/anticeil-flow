@@ -389,7 +389,7 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
           <div className="flex flex-col gap-3 py-2">
             <div className="text-sm font-medium">{t('Nomor Order ID')}</div>
             <Input
-              placeholder="AC-xxx / anticeil-xxx (opsional jika otomatis)"
+              placeholder={t('AC-xxx / anticeil-xxx (opsional jika otomatis)')}
               value={verifyOrderId}
               onChange={(e) => setVerifyOrderId(e.target.value)}
             />

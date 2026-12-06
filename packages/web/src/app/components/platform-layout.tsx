@@ -1,5 +1,6 @@
 import { ApEdition, ApFlagId } from '@activepieces/shared';
 import { Menu, Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 
@@ -41,6 +42,7 @@ function PlatformLayoutInner({
 }) {
   const isPlatformAdmin = useIsPlatformAdmin();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const { t } = useTranslation();
   const { setOpen: setSearchOpen } = useGlobalSearch();
   const branding = flagsHooks.useWebsiteBranding();
 
@@ -68,7 +70,7 @@ function PlatformLayoutInner({
             variant="ghost"
             size="icon"
             onClick={() => setMobileNavOpen(true)}
-            aria-label="Toggle navigation menu"
+            aria-label={t('Toggle navigation menu')}
             className="size-9 shrink-0 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent cursor-pointer"
           >
             <Menu className="size-5" />
@@ -89,7 +91,7 @@ function PlatformLayoutInner({
           variant="ghost"
           size="icon"
           onClick={() => setSearchOpen(true)}
-          aria-label="Search"
+          aria-label={t('Search')}
           className="size-8 rounded-full text-sidebar-foreground/80 hover:bg-sidebar-accent cursor-pointer"
         >
           <Search className="size-4" />

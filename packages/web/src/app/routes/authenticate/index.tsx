@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 import { authenticationSession } from '@/lib/authentication-session';
 
 const AuthenticatePage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -18,7 +20,7 @@ const AuthenticatePage = () => {
     }
   }, [response]);
 
-  return <>Please wait...</>;
+  return <>{t('Please wait...')}</>;
 };
 
 export default AuthenticatePage;

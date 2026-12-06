@@ -1,4 +1,5 @@
 import { FieldType } from '@activepieces/shared';
+import { t } from 'i18next';
 import { useEffect, useRef, useState } from 'react';
 import { CalculatedColumn } from 'react-data-grid';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -148,7 +149,7 @@ export function EditableCell({
       }}
       onKeyDown={handleKeyDown}
     >
-      <ErrorBoundary fallback={<div>Error</div>}>
+      <ErrorBoundary fallback={<div>{t('Error')}</div>}>
         <CellProvider
           rowIdx={rowIdx}
           columnIdx={column.idx - 1}

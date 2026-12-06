@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useDebounce } from 'use-debounce';
 
 import { Button } from '@/components/ui/button';
+import { DIALOG_SIZES } from '@/hooks/use-responsive';
 import {
   Dialog,
   DialogContent,
@@ -118,10 +119,10 @@ export function AgentPieceDialog({
         tool.toolName === editingPieceTool.toolName ? newTool : tool,
       );
       onToolsUpdate(updatedTools);
-      toast('Piece tool updated');
+      toast(t('Piece tool updated'));
     } else {
       onToolsUpdate([...tools, newTool]);
-      toast('Piece tool added');
+      toast(t('Piece tool added'));
     }
 
     closePieceDialog();
@@ -204,7 +205,7 @@ export function AgentPieceDialog({
 
   return (
     <Dialog open={showAddPieceDialog} onOpenChange={handleDialogClose}>
-      <DialogContent className="w-[90vw] max-w-[750px] h-[80vh] max-h-[800px] flex flex-col overflow-hidden p-0">
+      <DialogContent className={`${DIALOG_SIZES.lg} h-[80vh] max-h-[800px] flex flex-col overflow-hidden p-0`}>
         <DialogHeader className="min-h-16 flex px-4 items-start justify-center mb-0 border-b">
           <DialogTitle>{renderDialogHeaderContent()}</DialogTitle>
         </DialogHeader>

@@ -59,7 +59,7 @@ const AnimatedTab = ({
       {tab.label}
       {tab.beta && (
         <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
-          Beta
+          {t('Beta')}
         </span>
       )}
       {!isNil(tab.badgeCount) && tab.badgeCount > 0 && (

@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { DIALOG_SIZES } from '@/hooks/use-responsive';
 import {
   Dialog,
   DialogContent,
@@ -65,12 +66,12 @@ export function AgentFlowToolDialog({
     const updatedTools = [...noneFlowTools, ...selectedFlows];
     setShowAddFlowDialog(false);
     onToolsUpdate(updatedTools);
-    toast('Changes to flow tools saved');
+    toast(t('Changes to flow tools saved'));
   };
 
   return (
     <Dialog open={showAddFlowDialog} onOpenChange={setShowAddFlowDialog}>
-      <DialogContent className="w-[90vw] max-w-[750px] h-[80vh] max-h-[800px] flex flex-col overflow-hidden p-0">
+      <DialogContent className={`${DIALOG_SIZES.lg} h-[80vh] max-h-[800px] flex flex-col overflow-hidden p-0`}>
         <DialogHeader className="min-h-16 flex px-4 items-start justify-center mb-0 border-b">
           <DialogTitle>{t('Add Flow Tools')}</DialogTitle>
         </DialogHeader>

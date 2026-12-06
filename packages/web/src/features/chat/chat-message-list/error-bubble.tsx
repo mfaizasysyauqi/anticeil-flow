@@ -1,5 +1,6 @@
 import { ApErrorParams, ErrorCode } from '@activepieces/core-utils';
 import { ChatUIResponse } from '@activepieces/shared';
+import { t } from 'i18next';
 import { BotIcon, CircleX, RotateCcw } from 'lucide-react';
 import React from 'react';
 
@@ -19,36 +20,44 @@ const formatError = (
     case ErrorCode.NO_CHAT_RESPONSE:
       return projectId ? (
         <span>
-          No response from the chatbot. Ensure that{' '}
-          <strong>Respond on UI</strong> is in{' '}
+          {t('No response from the chatbot. Ensure that')}{' '}
+          <strong>{t('Respond on UI')}</strong> {t('is in')}{' '}
           <a
             href={`/projects/${projectId}/flows/${flowId}`}
             className="text-primary underline"
             target="_blank"
             rel="noreferrer"
           >
-            your flow
+            {t('your flow')}
           </a>
           .
         </span>
       ) : (
         <span>
-          The chatbot is not responding. It seems there might be an issue with
-          how this chat was set up. Please contact the person who shared this
-          chat link with you for assistance.
+          {t(
+            'The chatbot is not responding. It seems there might be an issue with how this chat was set up. Please contact the person who shared this chat link with you for assistance.',
+          )}
         </span>
       );
     case ErrorCode.ENTITY_NOT_FOUND:
       if (error.params.entityType === 'flow') {
         return (
-          <span>The chat flow you are trying to access no longer exists.</span>
+          <span>
+            {t('The chat flow you are trying to access no longer exists.')}
+          </span>
         );
       }
-      return <span>Something went wrong. Please try again.</span>;
+      return <span>{t('Something went wrong. Please try again.')}</span>;
     case ErrorCode.VALIDATION:
-      return <span>{`Validation error: ${error.params.message}`}</span>;
+      return (
+        <span>
+          {t('Validation error: {message}', {
+            message: error.params.message,
+          })}
+        </span>
+      );
     default:
-      return <span>Something went wrong. Please try again.</span>;
+      return <span>{t('Something went wrong. Please try again.')}</span>;
   }
 };
 

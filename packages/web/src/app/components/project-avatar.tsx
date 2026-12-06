@@ -4,6 +4,8 @@ import {
   ProjectType,
 } from '@activepieces/shared';
 
+import { useTranslation } from 'react-i18next';
+
 import { Avatar } from '@/components/ui/avatar';
 
 interface ProjectAvatarProps {
@@ -25,6 +27,8 @@ export const ProjectAvatar = ({
   showDetails = false,
   createdDate,
 }: ProjectAvatarProps) => {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language?.startsWith('id') ? 'id-ID' : 'en-US';
   const sizeClasses = {
     sm: {
       container: showDetails ? 'min-h-[140px]' : 'h-[60px]',
@@ -79,8 +83,8 @@ export const ProjectAvatar = ({
             </div>
             {createdDate && (
               <div className="text-xs text-muted-foreground mt-1">
-                Created on{' '}
-                {new Intl.DateTimeFormat('en-US', {
+                {t('Created on')}{' '}
+                {new Intl.DateTimeFormat(dateLocale, {
                   month: 'numeric',
                   day: 'numeric',
                   year: 'numeric',
@@ -126,8 +130,8 @@ export const ProjectAvatar = ({
           <div className="font-semibold text-sm text-black">{displayName}</div>
           {createdDate && (
             <div className="text-xs text-muted-foreground mt-1">
-              Created on{' '}
-              {new Intl.DateTimeFormat('en-US', {
+              {t('Created on')}{' '}
+              {new Intl.DateTimeFormat(dateLocale, {
                 month: 'numeric',
                 day: 'numeric',
                 year: 'numeric',

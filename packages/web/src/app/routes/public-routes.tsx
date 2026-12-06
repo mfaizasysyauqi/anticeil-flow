@@ -123,7 +123,7 @@ export const publicRoutes = [
   {
     path: '/docs',
     element: (
-      <PageTitle title="Dokumentasi">
+      <PageTitle title="Docs">
         <SuspenseWrapper>
           <DocsPage />
         </SuspenseWrapper>
@@ -133,7 +133,7 @@ export const publicRoutes = [
   {
     path: '/docs/*',
     element: (
-      <PageTitle title="Dokumentasi">
+      <PageTitle title="Docs">
         <SuspenseWrapper>
           <DocsPage />
         </SuspenseWrapper>

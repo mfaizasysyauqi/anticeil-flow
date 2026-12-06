@@ -28,19 +28,19 @@ export const ThemeToggle = () => {
           <SelectItem value="light" className="text-sm py-2">
             <div className="flex items-center gap-2">
               <Sun className="w-4 h-4" />
-              Light
+              {t('Light')}
             </div>
           </SelectItem>
           <SelectItem value="dark" className="text-sm py-2">
             <div className="flex items-center gap-2">
               <Moon className="w-4 h-4" />
-              Dark
+              {t('Dark')}
             </div>
           </SelectItem>
           <SelectItem value="system" className="text-sm py-2">
             <div className="flex items-center gap-2">
               <Monitor className="w-4 h-4" />
-              System
+              {t('System')}
             </div>
           </SelectItem>
         </SelectContent>

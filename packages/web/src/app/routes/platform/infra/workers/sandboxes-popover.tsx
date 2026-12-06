@@ -31,7 +31,8 @@ export const SandboxesPopover: React.FC<Props> = ({ sandboxes }) => {
             {t('No sandboxes running')}
           </p>
         ) : (
-          <table className="text-xs">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-xs">
             <thead>
               <tr className="border-b">
                 <th className="px-3 py-2 text-left font-medium text-muted-foreground">
@@ -66,6 +67,7 @@ export const SandboxesPopover: React.FC<Props> = ({ sandboxes }) => {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </PopoverContent>
     </Popover>

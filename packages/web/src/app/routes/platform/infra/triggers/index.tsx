@@ -154,7 +154,11 @@ export default function TriggerHealthPage() {
       accessorKey: 'pieceDisplayName',
       size: 220,
       header: ({ column }: any) => (
-        <DataTableColumnHeader column={column} title="Piece" icon={Puzzle} />
+        <DataTableColumnHeader
+          column={column}
+          title={t('Piece')}
+          icon={Puzzle}
+        />
       ),
       cell: ({ row }: any) => {
         const status = row.original.status;
@@ -198,7 +202,7 @@ export default function TriggerHealthPage() {
       header: ({ column }: any) => (
         <DataTableColumnHeader
           column={column}
-          title="Total Runs (14D)"
+          title={t('Total Runs (14D)')}
           icon={Hash}
         />
       ),
@@ -212,7 +216,7 @@ export default function TriggerHealthPage() {
       header: ({ column }: any) => (
         <DataTableColumnHeader
           column={column}
-          title="Last Results"
+          title={t('Last Results')}
           icon={BarChart3}
         />
       ),

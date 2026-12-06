@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { POPOVER_SIZES } from '@/hooks/use-responsive';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useTableState } from '@/features/tables/components/ap-table-state-provider';
 import { tablesUtils } from '@/features/tables/utils/utils';
@@ -106,7 +107,7 @@ export function NewFieldPopup({ children }: NewFieldDialogProps) {
   return (
     <Popover open={open} modal={false} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent className="w-[400px] py-4 px-2 drop-shadow-xl">
+      <PopoverContent className={cn(POPOVER_SIZES.lg, 'py-4 px-2 drop-shadow-xl')}>
         <div className="text-lg font-semibold mb-4 px-3">{t('New Field')}</div>
 
         <Form {...form}>

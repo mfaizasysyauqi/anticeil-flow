@@ -269,11 +269,11 @@ const AgentEditorContent = () => {
         }}
         className={cn(
           SLIDING_ASIDE,
-          'border-l',
-          configureOpen ? 'w-[452px]' : 'w-0',
+          'border-l fixed inset-y-0 right-0 z-40 max-w-full bg-background shadow-2xl lg:static lg:shadow-none',
+          configureOpen ? 'w-full sm:w-[452px]' : 'w-0 border-l-0',
         )}
       >
-        <div className="flex h-full w-[452px] flex-col">
+        <div className="flex h-full w-full sm:w-[452px] flex-col">
           {configureMounted && (
             <AgentConfigurePanel
               key={agent.id}

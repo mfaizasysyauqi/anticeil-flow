@@ -147,7 +147,7 @@ export function EditTimeSavedPopover({
               <input
                 type="text"
                 inputMode="numeric"
-                placeholder="hh"
+                placeholder={t('hh')}
                 value={hms.hours}
                 onChange={(e) =>
                   handleTimeInput(e.target.value, 'hours', 1000, minsRef)
@@ -164,7 +164,7 @@ export function EditTimeSavedPopover({
                 ref={minsRef}
                 type="text"
                 inputMode="numeric"
-                placeholder="mm"
+                placeholder={t('mm')}
                 value={hms.mins}
                 onChange={(e) =>
                   handleTimeInput(e.target.value, 'mins', 59, secsRef)
@@ -181,7 +181,7 @@ export function EditTimeSavedPopover({
                 ref={secsRef}
                 type="text"
                 inputMode="numeric"
-                placeholder="ss"
+                placeholder={t('ss')}
                 value={hms.secs}
                 onChange={(e) =>
                   handleTimeInput(e.target.value, 'secs', 59, null)

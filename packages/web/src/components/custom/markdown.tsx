@@ -191,7 +191,9 @@ const ApMarkdown = React.memo(
             b: ({ node: _node, ref: _ref, ...props }) => <b {...props} />,
             em: ({ node: _node, ref: _ref, ...props }) => <em {...props} />,
             table: ({ node: _node, ref: _ref, ...props }) => (
-              <table className="w-full my-4 border-collapse" {...props} />
+              <div className="w-full overflow-x-auto my-4">
+                <table className="w-full border-collapse" {...props} />
+              </div>
             ),
             thead: ({ node: _node, ref: _ref, ...props }) => (
               <thead className="bg-muted" {...props} />

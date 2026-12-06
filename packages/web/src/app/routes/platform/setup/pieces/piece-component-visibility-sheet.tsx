@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { SHEET_SIZES } from '@/hooks/use-responsive';
 import {
   Collapsible,
   CollapsibleContent,
@@ -47,7 +48,7 @@ export const PieceComponentVisibilitySheet = ({
 }: PieceComponentVisibilitySheetProps) => {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[600px] sm:max-w-[600px] flex flex-col p-0">
+      <SheetContent className={cn(SHEET_SIZES.lg, 'flex flex-col p-0')}>
         <PieceComponentVisibilitySheetContent
           key={`${pieceName}:${open}`}
           pieceName={pieceName}
