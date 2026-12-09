@@ -1,6 +1,6 @@
 <!-- Keep title and favicon in one line, so the github actions remove them correctly -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
   <meta charset="utf-8" />
@@ -33,9 +33,25 @@
   <script>
     (function () {
       var stored = localStorage.getItem('vite-ui-theme');
-      var theme = stored === 'dark' || stored === 'light' ? stored :
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      document.documentElement.classList.add(theme);
+      var preset =
+        stored === 'light' ||
+        stored === 'dark' ||
+        stored === 'darker' ||
+        stored === 'midnight'
+          ? stored
+          : stored === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : 'dark';
+      var base = preset === 'light' ? 'light' : 'dark';
+      document.documentElement.classList.remove(
+        'light',
+        'dark',
+        'theme-light',
+        'theme-dark',
+        'theme-darker',
+        'theme-midnight',
+      );
+      document.documentElement.classList.add(base, 'theme-' + preset);
     })();
   </script>
 </head>

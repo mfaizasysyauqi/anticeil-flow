@@ -35,14 +35,14 @@ function mixColor(
 }
 
 const DEFAULT_TONE_COLORS: Record<ColorTone, string> = {
-  primary: '#0d9488',
+  primary: '#026fe4',
   danger: '#ef4444',
   warning: '#f59e0b',
   success: '#10b981',
 };
 
 export function getColorSteps(colorHex?: string, tone?: ColorTone): string[] {
-  const fallback = tone ? DEFAULT_TONE_COLORS[tone] : '#0d9488';
+  const fallback = tone ? DEFAULT_TONE_COLORS[tone] : '#026fe4';
   const safeHex =
     colorHex && /^#[0-9A-Fa-f]{3,8}$/.test(colorHex) ? colorHex : fallback;
   const rgb = hexToRgb(safeHex);

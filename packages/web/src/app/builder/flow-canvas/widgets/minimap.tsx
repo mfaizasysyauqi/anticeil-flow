@@ -10,8 +10,8 @@ import { useBuilderStateContext } from '../../builder-hooks';
 
 const Minimap = () => {
   const [showMinimap] = useBuilderStateContext((state) => [state.showMinimap]);
-  const { theme } = useTheme();
-  const maskTransparency = theme === 'dark' ? 0.8 : 0.055;
+  const { isDark } = useTheme();
+  const maskTransparency = isDark ? 0.8 : 0.055;
   return (
     <>
       {showMinimap && (
