@@ -44,12 +44,12 @@ const JsonViewer = React.memo(
     hideHeader = false,
     className,
   }: JsonViewerProps) => {
-    const { theme } = useTheme();
+    const { isDark } = useTheme();
     const json = useMemo(() => {
       return removeUndefined(unclearJson);
     }, [unclearJson]);
 
-    const viewerTheme = theme === 'dark' ? 'bright' : 'rjv-default';
+    const viewerTheme = isDark ? 'bright' : 'rjv-default';
     const handleCopy = () => {
       navigator.clipboard.writeText(JSON.stringify(json, null, 2));
       toast.success(t('Copied to clipboard'), {

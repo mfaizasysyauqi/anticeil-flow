@@ -23,7 +23,7 @@ export const SimpleJsonViewer: React.FC<SimpleJsonViewerProps> = ({
   fontSize = '14px',
 }) => {
   const [copied, setCopied] = useState(false);
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
 
   const formattedJson =
     typeof data === 'string' ? data : JSON.stringify(data, null, 2);
@@ -40,7 +40,7 @@ export const SimpleJsonViewer: React.FC<SimpleJsonViewerProps> = ({
     }, 3000);
   };
 
-  const viewerTheme = theme === 'dark' ? 'bright' : 'rjv-default';
+  const viewerTheme = isDark ? 'bright' : 'rjv-default';
 
   return (
     <div
@@ -62,7 +62,7 @@ export const SimpleJsonViewer: React.FC<SimpleJsonViewerProps> = ({
             ) : (
               <Copy
                 className={`w-4 h-4 ${
-                  theme === 'dark' ? 'text-white' : 'text-black'
+                  isDark ? 'text-white' : 'text-black'
                 }`}
               />
             )}

@@ -3630,5 +3630,8 @@
   "Your workers run exclusively for your platform. The execution pool stays warm with no sandboxing overhead, so your automations start instantly.": "Pekerja Anda berjalan secara eksklusif untuk platform Anda. Kumpulan eksekusi tetap hangat tanpa overhead sandbox, sehingga otomatisasi Anda langsung dimulai.",
   "Zoom in": "Perbesar",
   "Zoom out": "Perkecil",
+  "Onyx": "Onyx (Hitam Pekat)",
+  "Darker": "Darker (Gelap)",
+  "Ash": "Ash (Abu Tengah Malam)",
   "{fileTypes} file": "File {fileTypes}"
 }

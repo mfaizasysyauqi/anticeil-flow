@@ -10,6 +10,9 @@ body,
   width: 100%;
   margin: 0;
   padding: 0;
+  color-scheme: var(--color-scheme, dark);
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 /* Sentient Variable Font */
@@ -136,6 +139,9 @@ body,
   --color-success-900: hsl(var(--success-900));
   --color-success-950: hsl(var(--success-950));
   --color-success: hsl(var(--success));
+  --color-success-solid: hsl(var(--success-solid));
+  --color-success-text: hsl(var(--success-text));
+  --color-success-foreground: hsl(var(--success-foreground));
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -152,6 +158,9 @@ body,
   --color-destructive-900: hsl(var(--destructive-900));
   --color-destructive-950: hsl(var(--destructive-950));
   --color-destructive: hsl(var(--destructive));
+  --color-destructive-solid: hsl(var(--destructive-solid));
+  --color-destructive-text: hsl(var(--destructive-text));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
 
   --color-warning-50: hsl(var(--warning-50));
   --color-warning-100: hsl(var(--warning-100));
@@ -165,7 +174,28 @@ body,
   --color-warning-900: hsl(var(--warning-900));
   --color-warning-950: hsl(var(--warning-950));
   --color-warning: hsl(var(--warning));
+  --color-warning-solid: hsl(var(--warning-solid));
+  --color-warning-text: hsl(var(--warning-text));
   --color-warning-foreground: hsl(var(--warning-foreground));
+
+  --color-info-50: hsl(var(--info-50));
+  --color-info-100: hsl(var(--info-100));
+  --color-info-200: hsl(var(--info-200));
+  --color-info-300: hsl(var(--info-300));
+  --color-info-400: hsl(var(--info-400));
+  --color-info-500: hsl(var(--info-500));
+  --color-info-600: hsl(var(--info-600));
+  --color-info-700: hsl(var(--info-700));
+  --color-info-800: hsl(var(--info-800));
+  --color-info-900: hsl(var(--info-900));
+  --color-info-950: hsl(var(--info-950));
+  --color-info: hsl(var(--info));
+  --color-info-solid: hsl(var(--info-solid));
+  --color-info-text: hsl(var(--info-text));
+  --color-info-foreground: hsl(var(--info-foreground));
+
+  --color-surface-elevated: var(--surface-elevated);
+  --color-backdrop: var(--backdrop);
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -174,7 +204,7 @@ body,
   --color-accent-foreground: var(--accent-foreground);
 
   --color-popover: var(--popover);
-  --color-popover-foreground: var(--foreground);
+  --color-popover-foreground: var(--popover-foreground);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -451,7 +481,7 @@ body,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--border);
   }
 
   /* Dark mode: override border default to the theme border token */
@@ -489,30 +519,38 @@ body,
   }
 
   :root {
-    --background: #f7f7f5;
-    --foreground: #1a1a1a;
+    --color-scheme: light;
+    --background: #ffffff;
+    --foreground: #18181b;
     --popover: #ffffff;
+    --popover-foreground: #18181b;
     --card: #ffffff;
-    --card-foreground: #1a1a1a;
+    --card-foreground: #18181b;
+    --surface-elevated: #f8fafc;
 
-    --secondary: #f2f2ef;
-    --secondary-foreground: #1a1a1a;
+    --secondary: #f1f5f9;
+    --secondary-foreground: #0f172a;
 
-    --muted: #f2f2ef;
-    --muted-foreground: #737373;
+    --muted: #f4f4f5;
+    --muted-foreground: #475569;
 
-    --accent: #ebebeb;
-    --accent-foreground: #1a1a1a;
+    --accent: #f4f4f5;
+    --accent-foreground: #18181b;
 
-    --border: rgba(0, 0, 0, 0.08);
-    --input: rgba(0, 0, 0, 0.08);
+    --border: #cbd5e1;
+    --input: #f4f4f5;
 
-    --ring: rgba(13, 148, 136, 0.45);
+    --ring: rgba(2, 111, 228, 0.4);
     --radius: 0.5rem;
 
-    --primary-100: 173 80% 92%;
-    --primary: 175 84% 32%; /* #0d9488 Anticeil Teal */
-    --primary-300: 175 84% 20%;
+    --backdrop: rgba(15, 23, 42, 0.55);
+    --scrollbar-thumb: rgba(71, 85, 105, 0.35);
+    --scrollbar-thumb-hover: rgba(71, 85, 105, 0.65);
+    --scrollbar-thumb-active: rgba(71, 85, 105, 0.85);
+
+    --primary-100: 211 98% 92%;
+    --primary: 211 98% 45%; /* #026fe4 Anticeil Electric Azure Blue */
+    --primary-300: 211 98% 60%;
     --primary-foreground: 0 0% 100%;
 
     /* Success — Emerald */
@@ -528,6 +566,9 @@ body,
     --success-900: 164 86% 17%;
     --success-950: 166 92% 10%;
     --success: var(--success-500);
+    --success-solid: var(--success-600);
+    --success-text: var(--success-700);
+    --success-foreground: 0 0% 100%;
 
     /* Destructive — Rose */
     --destructive-50: 356 100% 97%;
@@ -541,7 +582,10 @@ body,
     --destructive-800: 343 80% 35%;
     --destructive-900: 342 75% 30%;
     --destructive-950: 341 84% 17%;
-    --destructive: var(--destructive-500);
+    --destructive: var(--destructive-600);
+    --destructive-solid: var(--destructive-600);
+    --destructive-text: var(--destructive-700);
+    --destructive-foreground: 0 0% 100%;
 
     /* Warning — Amber */
     --warning-50: 48 100% 96%;
@@ -556,7 +600,26 @@ body,
     --warning-900: 22 78% 26%;
     --warning-950: 21 77% 15%;
     --warning: var(--warning-500);
-    --warning-foreground: 26 90% 25%;
+    --warning-solid: var(--warning-600);
+    --warning-text: var(--warning-700);
+    --warning-foreground: 0 0% 100%;
+
+    /* Info — Sky/Blue */
+    --info-50: 204 100% 97%;
+    --info-100: 204 94% 94%;
+    --info-200: 201 94% 86%;
+    --info-300: 199 95% 74%;
+    --info-400: 198 93% 60%;
+    --info-500: 199 89% 48%;
+    --info-600: 200 98% 39%;
+    --info-700: 201 96% 32%;
+    --info-800: 201 90% 27%;
+    --info-900: 202 80% 24%;
+    --info-950: 204 80% 16%;
+    --info: var(--info-500);
+    --info-solid: var(--info-600);
+    --info-text: var(--info-700);
+    --info-foreground: 0 0% 100%;
 
     --add-button-shadow: 0px 0px 0px 6px hsl(var(--primary-100));
 
@@ -567,41 +630,61 @@ body,
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
 
-    --sidebar-background: #f2f2ef;
-    --sidebar-foreground: #1a1a1a;
-    --sidebar-primary: 175 84% 32%;
+    --sidebar-background: #ffffff;
+    --sidebar-foreground: #18181b;
+    --sidebar-primary: 211 98% 45%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: rgba(0, 0, 0, 0.05);
-    --sidebar-accent-foreground: #1a1a1a;
-    --sidebar-border: rgba(0, 0, 0, 0.08);
-    --sidebar-ring: rgba(13, 148, 136, 0.45);
+    --sidebar-accent: #f4f4f5;
+    --sidebar-accent-foreground: #18181b;
+    --sidebar-border: #cbd5e1;
+    --sidebar-ring: rgba(2, 111, 228, 0.4);
     --sidebar-progress: 0 0% 50%;
-    --builder-background: #fbfbfb;
-    --builder-background-pattern: #b2b2b2;
+    --builder-background: #f8fafc;
+    --builder-background-pattern: #cbd5e1;
   }
 
   .dark {
-    --background: #171717; /* Anticeil neutral charcoal */
-    --foreground: #f0f0f0;
-    --popover: #242424;
-    --card: #1e1e1e;          /* Card bg lifted above background */
-    --card-foreground: #f0f0f0;
-    --muted: #222222;
-    --muted-foreground: #a8a8a8; /* Raised for WCAG AA contrast on dark bg */
+    --color-scheme: dark;
+    --background: #000000; /* Anticeil Onyx AMOLED Pure Black */
+    --foreground: #f4f4f5;
+    --popover: #000000;
+    --popover-foreground: #f4f4f5;
+    --card: #09090b;
+    --card-foreground: #f4f4f5;
+    --surface-elevated: #121215;
+    --muted: #121215;
+    --muted-foreground: #a1a1aa;
 
-    --secondary: #222222;
-    --secondary-foreground: #f0f0f0;
+    --secondary: #18181b;
+    --secondary-foreground: #f4f4f5;
 
-    --accent: rgba(255, 255, 255, 0.08);
-    --accent-foreground: #f0f0f0;
+    --accent: #18181b;
+    --accent-foreground: #ffffff;
 
-    --primary-100: 175 84% 20%;
-    --primary: 173 80% 40%; /* #14b8a6 Anticeil Teal for dark mode */
-    --primary-300: 173 80% 80%;
+    --backdrop: rgba(0, 0, 0, 0.8);
+    --scrollbar-thumb: rgba(148, 155, 164, 0.35);
+    --scrollbar-thumb-hover: rgba(148, 155, 164, 0.72);
+    --scrollbar-thumb-active: rgba(148, 155, 164, 0.9);
+
+    --primary-100: 211 98% 20%;
+    --primary: 211 98% 48%; /* Anticeil Electric Azure Blue */
+    --primary-300: 211 98% 65%;
     --primary-foreground: 0 0% 100%;
 
-    --success: var(--success-400);
-    --destructive: var(--destructive-400);
+    --success: 160 84% 39%;
+    --success-solid: 161 94% 30%;
+    --success-text: var(--success-400);
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 350 89% 60%;
+    --destructive-solid: 347 77% 50%;
+    --destructive-text: var(--destructive-400);
+    --destructive-foreground: 0 0% 100%;
+
+    --info: 199 89% 48%;
+    --info-solid: 200 98% 39%;
+    --info-text: var(--info-400);
+    --info-foreground: 0 0% 100%;
 
     /* Warning — Amber calibrated for dark theme */
     --warning-50: 38 92% 14%;
@@ -616,12 +699,14 @@ body,
     --warning-900: 48 100% 94%;
     --warning-950: 48 100% 97%;
     --warning: var(--warning-500);
-    --warning-foreground: 48 100% 95%;
+    --warning-solid: var(--warning-400);
+    --warning-text: var(--warning-400);
+    --warning-foreground: 0 0% 100%;
 
-    --border: rgba(255, 255, 255, 0.12);
-    --input: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.16);
+    --input: #121215;
 
-    --ring: rgba(20, 184, 166, 0.5);
+    --ring: rgba(2, 111, 228, 0.45);
     --radius: 0.5rem;
 
     --add-button-shadow: 0 0 0 6px hsl(var(--primary-100) / 0.4);
@@ -632,17 +717,73 @@ body,
     --chart-4: 280 75% 70%;
     --chart-5: 340 80% 65%;
 
-    --sidebar-background: #141414; /* Anticeil sidebar panel */
-    --sidebar-foreground: #f0f0f0;
-    --sidebar-primary: 173 80% 40%;
+    --sidebar-background: #000000;
+    --sidebar-foreground: #f4f4f5;
+    --sidebar-primary: 211 98% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: rgba(255, 255, 255, 0.08);
-    --sidebar-accent-foreground: #f0f0f0;
-    --sidebar-border: rgba(255, 255, 255, 0.12);
-    --sidebar-ring: rgba(20, 184, 166, 0.5);
+    --sidebar-accent: #121215;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.14);
+    --sidebar-ring: rgba(2, 111, 228, 0.45);
     --sidebar-progress: 210 15% 55%;
-    --builder-background: #171717;
+    --builder-background: #050507;
     --builder-background-pattern: rgba(255, 255, 255, 0.10);
+  }
+
+  .theme-darker {
+    --background: #18191c;
+    --foreground: #e4e4e7;
+    --popover: #18191c;
+    --popover-foreground: #e4e4e7;
+    --card: #1e1f22;
+    --card-foreground: #f4f4f5;
+    --surface-elevated: #232428;
+    --muted: #232428;
+    --muted-foreground: #a1a1aa;
+    --secondary: #1e1f22;
+    --secondary-foreground: #f4f4f5;
+    --accent: #26272b;
+    --accent-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.14);
+    --input: #232428;
+    --sidebar-background: #141518;
+    --sidebar-foreground: #e4e4e7;
+    --sidebar-accent: #232428;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.12);
+    --builder-background: #18191c;
+    --backdrop: rgba(0, 0, 0, 0.76);
+    --scrollbar-thumb: rgba(161, 161, 170, 0.35);
+    --scrollbar-thumb-hover: rgba(161, 161, 170, 0.7);
+    --scrollbar-thumb-active: rgba(161, 161, 170, 0.9);
+  }
+
+  .theme-midnight {
+    --background: #313338;
+    --foreground: #dbdee1;
+    --popover: #313338;
+    --popover-foreground: #dbdee1;
+    --card: #2b2d31;
+    --card-foreground: #f2f3f5;
+    --surface-elevated: #383a40;
+    --muted: #383a40;
+    --muted-foreground: #949ba4;
+    --secondary: #2b2d31;
+    --secondary-foreground: #f2f3f5;
+    --accent: #35373c;
+    --accent-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.16);
+    --input: #383a40;
+    --sidebar-background: #2b2d31;
+    --sidebar-foreground: #dbdee1;
+    --sidebar-accent: #35373c;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.14);
+    --builder-background: #313338;
+    --backdrop: rgba(0, 0, 0, 0.72);
+    --scrollbar-thumb: rgba(148, 155, 164, 0.35);
+    --scrollbar-thumb-hover: rgba(148, 155, 164, 0.7);
+    --scrollbar-thumb-active: rgba(148, 155, 164, 0.9);
   }
 }
 
@@ -652,44 +793,61 @@ body,
   }
 
   /*
-   * Global sleek scrollbar — 6px pill thumb, hidden at rest, fades in on hover.
-   * Consistent across all overflow containers. scrollbar-none opts out.
+   * Anticeil Sleek Scrollbar — matches Chat scrollbar tokens across Light / Dark / Darker / Midnight.
    */
+  ::-webkit-scrollbar,
   *::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
 
+  ::-webkit-scrollbar-track,
   *::-webkit-scrollbar-track {
     background: transparent;
   }
 
+  ::-webkit-scrollbar-thumb,
   *::-webkit-scrollbar-thumb {
-    background-color: transparent;
+    background-color: var(--scrollbar-thumb);
     border-radius: 9999px;
-    transition: background-color 0.2s;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 0.15s ease;
   }
 
   *:hover::-webkit-scrollbar-thumb {
-    background-color: var(--border);
+    background-color: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
   }
 
+  ::-webkit-scrollbar-thumb:hover,
   *::-webkit-scrollbar-thumb:hover {
-    background-color: var(--ring);
+    background-color: var(--scrollbar-thumb-hover);
   }
 
+  ::-webkit-scrollbar-thumb:active,
+  *::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+  }
+
+  ::-webkit-scrollbar-corner,
   *::-webkit-scrollbar-corner {
     background: transparent;
   }
 
-  /* Firefox — thin track, hidden at rest, visible on hover */
+  ::-webkit-scrollbar-button,
+  *::-webkit-scrollbar-button {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
   * {
     scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 
   *:hover {
-    scrollbar-color: var(--border) transparent;
+    scrollbar-color: var(--scrollbar-thumb-hover) transparent;
   }
 
   /* Restore scrollbar-none for elements that opt out */
@@ -727,10 +885,10 @@ body,
   }
 
   .react-flow {
-    --xy-edge-stroke: rgba(163, 163, 163, 0.65) !important;
-    --node-boxshadow-selected-default: 0 0 0 0 #b1b1b7 !important;
-    --selection-border-default: 0px solid #b1b1b7 !important;
-    --node-border-default: 0px solid #b1b1b7 !important;
+    --xy-edge-stroke: color-mix(in srgb, var(--muted-foreground) 65%, transparent) !important;
+    --node-boxshadow-selected-default: 0 0 0 0 var(--border) !important;
+    --selection-border-default: 0px solid var(--border) !important;
+    --node-border-default: 0px solid var(--border) !important;
     --xy-selection-border-default: 1px dotted hsl(var(--primary-300)) !important;
     --xy-selection-background-color-default: hsl(
       var(--primary-100) / 0.25
@@ -742,7 +900,7 @@ body,
   }
 
   .dark .react-flow {
-    --xy-edge-stroke: rgba(255, 255, 255, 0.35) !important;
+    --xy-edge-stroke: color-mix(in srgb, var(--foreground) 35%, transparent) !important;
   }
 
   .react-flow__pane.selection,
@@ -792,31 +950,26 @@ body,
    All selectors are scoped to .dark so they don't affect light mode.
    -------------------------------------------------------------------------- */
 .dark {
-  /* Raise sidebar icon/label opacity floors */
+  /* Raise sidebar icon/label opacity floors using theme tokens */
   .text-sidebar-foreground\/70,
   [class*='text-sidebar-foreground/70'] {
-    color: rgba(240, 240, 240, 0.82) !important;
+    color: color-mix(in srgb, var(--sidebar-foreground) 85%, transparent) !important;
   }
 
   .text-sidebar-foreground\/80,
   [class*='text-sidebar-foreground/80'] {
-    color: rgba(240, 240, 240, 0.88) !important;
+    color: color-mix(in srgb, var(--sidebar-foreground) 90%, transparent) !important;
   }
 
   .text-sidebar-foreground\/50,
   [class*='text-sidebar-foreground/50'] {
-    color: rgba(240, 240, 240, 0.65) !important;
+    color: color-mix(in srgb, var(--sidebar-foreground) 68%, transparent) !important;
   }
 
   /* Tab inactive state contrast */
   [role='tab']:not([data-state='active']),
   [data-slot='tabs-trigger']:not([data-state='active']) {
-    color: rgba(240, 240, 240, 0.65);
-  }
-
-  /* Subtitle / description text inside cards */
-  .text-muted-foreground {
-    color: #a8a8a8;
+    color: var(--muted-foreground);
   }
 
   /* Template card save badge icon */

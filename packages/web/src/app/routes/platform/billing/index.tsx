@@ -172,10 +172,10 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
             <Button
               variant="outline"
               size="sm"
-              className="shrink-0 text-teal-600 dark:text-teal-400 border-teal-500/30 hover:bg-teal-500/10"
+              className="shrink-0 text-primary border-primary/30 hover:bg-primary/10"
               onClick={() => setIsVerifyOpen(true)}
             >
-              <BadgeCheck className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
+              <BadgeCheck className="size-4 mr-2 text-primary" />
               {t('Verifikasi Pembayaran')}
             </Button>
             <Button
@@ -198,9 +198,9 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
       </div>
       <Separator />
       {!isPaid && (
-        <Alert className="border-teal-500/30 bg-teal-500/5 text-foreground flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <Alert className="border-primary/30 bg-primary/5 text-foreground flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <BadgeCheck className="size-5 text-teal-600 dark:text-teal-400 shrink-0" />
+            <BadgeCheck className="size-5 text-primary shrink-0" />
             <div>
               <div className="font-medium text-sm">
                 {t('Sudah bayar via Midtrans tapi status masih Free?')}
@@ -212,7 +212,7 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
           </div>
           <Button
             size="sm"
-            className="shrink-0 bg-teal-600 hover:bg-teal-700 text-white"
+            className="shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground"
             onClick={() => setIsVerifyOpen(true)}
           >
             <BadgeCheck className="size-4 mr-2" />
@@ -379,7 +379,7 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <BadgeCheck className="size-5 text-teal-600" />
+              <BadgeCheck className="size-5 text-primary" />
               {t('Verifikasi Pembayaran Midtrans')}
             </DialogTitle>
             <DialogDescription>
@@ -406,7 +406,7 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
               {t('Batal')}
             </Button>
             <Button
-              className="bg-teal-600 hover:bg-teal-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
               loading={isVerifying}
               onClick={() => handleVerify()}
             >

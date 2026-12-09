@@ -81,7 +81,7 @@ export function generateTheme({
 }
 
 export const defaultTheme = generateTheme({
-    primaryColor: '#0d9488',
+    primaryColor: '#026fe4',
     websiteName: 'Anticeil',
     fullLogoUrl: '/logo.png',
     favIconUrl: '/logo.png',

@@ -358,15 +358,15 @@ export default {
               logoIconUrl: '/logo.png',
             },
             colors: {
-              avatar: '#0d9488',
-              'blue-link': '#0d9488',
+              avatar: '#026fe4',
+              'blue-link': '#026fe4',
               danger: '#ef4444',
-              selection: '#0d9488',
+              selection: '#026fe4',
               primary: {
-                default: '#0d9488',
-                dark: '#0f766e',
-                light: '#2dd4bf',
-                medium: '#14b8a6',
+                default: '#026fe4',
+                dark: '#004aff',
+                light: '#3b82f6',
+                medium: '#0392ff',
               },
               warn: {
                 default: '#f59e0b',
