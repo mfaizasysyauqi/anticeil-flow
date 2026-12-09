@@ -4,9 +4,10 @@ import * as RippleHook from 'use-ripple-hook';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { colorsUtils } from '@/lib/color-utils';
 
-type Theme = 'dark' | 'light' | 'system';
+type Theme = 'midnight' | 'darker' | 'dark' | 'light' | 'system';
 
 type ResolvedTheme = 'dark' | 'light';
+type ThemePreset = 'midnight' | 'darker' | 'dark' | 'light';
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -16,6 +17,8 @@ type ThemeProviderProps = {
 
 type ThemeProviderState = {
   theme: Theme;
+  resolvedTheme: ResolvedTheme;
+  isDark: boolean;
   setTheme: (theme: Theme) => void;
   setThemeWithoutPersisting: (theme: Theme) => void;
   forceLightMode: boolean;
@@ -23,7 +26,9 @@ type ThemeProviderState = {
 };
 
 const initialState: ThemeProviderState = {
-  theme: 'system',
+  theme: 'dark',
+  resolvedTheme: 'dark',
+  isDark: true,
   setTheme: () => null,
   setThemeWithoutPersisting: () => null,
   forceLightMode: false,
@@ -45,18 +50,34 @@ const systemThemeQuery = '(prefers-color-scheme: dark)';
 const getSystemTheme = (): ResolvedTheme =>
   window.matchMedia(systemThemeQuery).matches ? 'dark' : 'light';
 
+const isValidTheme = (value: string | null): value is Theme =>
+  value === 'midnight' ||
+  value === 'darker' ||
+  value === 'dark' ||
+  value === 'light' ||
+  value === 'system';
+
 export function ThemeProvider({
   children,
-  defaultTheme = 'system',
+  defaultTheme = 'dark',
   storageKey = 'ap-ui-theme',
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
-  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem(storageKey);
+    return isValidTheme(saved) ? saved : defaultTheme;
+  });
   const [forceLightMode, setForceLightMode] = useState(false);
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
   const branding = flagsHooks.useWebsiteBranding();
+  const effectivePreset: ThemePreset = forceLightMode
+    ? 'light'
+    : theme === 'system'
+    ? systemTheme
+    : theme;
+  const resolvedTheme: ResolvedTheme =
+    effectivePreset === 'light' ? 'light' : 'dark';
+
   useEffect(() => {
     const mediaQuery = window.matchMedia(systemThemeQuery);
     const handleChange = (event: MediaQueryListEvent) => {
@@ -72,17 +93,18 @@ export function ThemeProvider({
     }
     const root = window.document.documentElement;
 
-    const resolvedTheme: ResolvedTheme = forceLightMode
-      ? 'light'
-      : theme === 'system'
-      ? systemTheme
-      : theme;
-    root.classList.remove('light', 'dark');
-    document.title = branding.websiteName;
-    document.documentElement.style.setProperty(
-      '--primary',
-      colorsUtils.hexToHslString(branding.colors.primary.default),
+    root.classList.remove(
+      'light',
+      'dark',
+      'theme-light',
+      'theme-dark',
+      'theme-darker',
+      'theme-midnight',
     );
+    document.title = branding.websiteName;
+    const primaryHsl = colorsUtils.hexToHslString(branding.colors.primary.default);
+    document.documentElement.style.setProperty('--primary', primaryHsl);
+    document.documentElement.style.setProperty('--sidebar-primary', primaryHsl);
 
     setFavicon(branding.logos.favIconUrl);
     switch (resolvedTheme) {
@@ -112,14 +134,16 @@ export function ThemeProvider({
         break;
     }
 
-    root.classList.add(resolvedTheme);
-  }, [theme, branding, forceLightMode, systemTheme]);
+    root.classList.add(resolvedTheme, `theme-${effectivePreset}`);
+  }, [theme, branding, forceLightMode, systemTheme, effectivePreset, resolvedTheme]);
 
   const value = {
     theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme);
-      setTheme(theme);
+    resolvedTheme,
+    isDark: resolvedTheme === 'dark',
+    setTheme: (nextTheme: Theme) => {
+      localStorage.setItem(storageKey, nextTheme);
+      setTheme(nextTheme);
     },
     setThemeWithoutPersisting: setTheme,
     forceLightMode,
@@ -143,12 +167,11 @@ export const useTheme = () => {
 };
 
 export const useApRipple = () => {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   return RippleHook.default({
-    color:
-      theme === 'dark'
-        ? 'rgba(233, 233, 233, 0.2)'
-        : 'rgba(155, 155, 155, 0.2)',
+    color: isDark
+      ? 'rgba(233, 233, 233, 0.2)'
+      : 'rgba(155, 155, 155, 0.2)',
     cancelAutomatically: true,
   });
 };

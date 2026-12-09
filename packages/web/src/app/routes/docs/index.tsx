@@ -556,7 +556,7 @@ export function DocsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const { theme, setTheme } = useTheme();
+  const { isDark, setTheme } = useTheme();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -579,8 +579,6 @@ export function DocsPage() {
     return p.title;
   };
 
-  // Resolved theme for icon display (system → detect actual)
-  const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const toggleTheme = () => setTheme(isDark ? 'light' : 'dark');
 
   // Extract slug from path

@@ -3630,5 +3630,8 @@
   "Your workers run exclusively for your platform. The execution pool stays warm with no sandboxing overhead, so your automations start instantly.": "Your workers run exclusively for your platform. The execution pool stays warm with no sandboxing overhead, so your automations start instantly.",
   "Zoom in": "Zoom in",
   "Zoom out": "Zoom out",
+  "Onyx": "Onyx (AMOLED Black)",
+  "Darker": "Darker",
+  "Ash": "Ash (Midnight)",
   "{fileTypes} file": "{fileTypes} file"
 }
