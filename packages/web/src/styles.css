@@ -645,20 +645,20 @@ body,
 
   .dark {
     --color-scheme: dark;
-    --background: #000000; /* Anticeil Onyx AMOLED Pure Black */
+    --background: #09090b;
     --foreground: #f4f4f5;
-    --popover: #000000;
+    --popover: #18181b;
     --popover-foreground: #f4f4f5;
-    --card: #09090b;
+    --card: #18181b;
     --card-foreground: #f4f4f5;
     --surface-elevated: #121215;
     --muted: #121215;
     --muted-foreground: #a1a1aa;
 
-    --secondary: #18181b;
+    --secondary: #27272a;
     --secondary-foreground: #f4f4f5;
 
-    --accent: #18181b;
+    --accent: #27272a;
     --accent-foreground: #ffffff;
 
     --backdrop: rgba(0, 0, 0, 0.8);
@@ -703,7 +703,7 @@ body,
     --warning-text: var(--warning-400);
     --warning-foreground: 0 0% 100%;
 
-    --border: rgba(255, 255, 255, 0.16);
+    --border: #27272a;
     --input: #121215;
 
     --ring: rgba(2, 111, 228, 0.45);
@@ -717,16 +717,16 @@ body,
     --chart-4: 280 75% 70%;
     --chart-5: 340 80% 65%;
 
-    --sidebar-background: #000000;
+    --sidebar-background: #09090b;
     --sidebar-foreground: #f4f4f5;
     --sidebar-primary: 211 98% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: #121215;
     --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: rgba(255, 255, 255, 0.14);
+    --sidebar-border: #27272a;
     --sidebar-ring: rgba(2, 111, 228, 0.45);
     --sidebar-progress: 210 15% 55%;
-    --builder-background: #050507;
+    --builder-background: #09090b;
     --builder-background-pattern: rgba(255, 255, 255, 0.10);
   }
 
