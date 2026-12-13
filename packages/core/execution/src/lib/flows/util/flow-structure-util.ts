@@ -1,7 +1,7 @@
 import { AgentPieceProps } from '@activepieces/core-piece-types'
 import { isNil, unique } from '@activepieces/core-utils'
 import { ActivepiecesError, ErrorCode } from '@activepieces/core-utils'
-import { BranchCondition, BranchExecutionType, emptyCondition, FlowAction, FlowActionType } from '../actions/action'
+import { BranchCondition, BranchExecutionType, CodeAction, emptyCondition, FlowAction, FlowActionType, PieceAction } from '../actions/action'
 import { FlowVersion } from '../flow-version'
 import { FlowTrigger, FlowTriggerType } from '../triggers/trigger'
 
@@ -21,6 +21,7 @@ function isStepAction(step: Step): step is FlowAction {
     return step.type === FlowActionType.CODE
         || step.type === FlowActionType.PIECE
         || step.type === FlowActionType.LOOP_ON_ITEMS
+        || step.type === FlowActionType.PROCESS_IN_BATCHES
         || step.type === FlowActionType.ROUTER
 }
 
@@ -83,7 +84,8 @@ function transferStep<T extends Step>(
 ): Step {
     const updatedStep = transferFunction(step as T)
     switch (updatedStep.type) {
-        case FlowActionType.LOOP_ON_ITEMS: {
+        case FlowActionType.LOOP_ON_ITEMS:
+        case FlowActionType.PROCESS_IN_BATCHES: {
             const { firstLoopAction } = updatedStep
             if (firstLoopAction) {
                 updatedStep.firstLoopAction = transferStep(
@@ -272,6 +274,18 @@ function extractConnectionIds(flowVersion: FlowVersion): string[] {
     return Array.from(new Set([...triggerAuthIds, ...stepAuthIds]))
 }
 
+function hasContinueOnFailureBranches(step: Step): step is CodeAction | PieceAction {
+    if (step.type !== FlowActionType.CODE && step.type !== FlowActionType.PIECE) {
+        return false
+    }
+    return step.settings.errorHandlingOptions?.continueOnFailure?.value ?? false
+}
+
+function getSkippedStepNames({ trigger }: { trigger: FlowTrigger }): Set<string> {
+    const skippedSteps = getAllSteps(trigger).filter((step) => isAction(step.type) && 'skip' in step && step.skip === true)
+    return new Set(skippedSteps.flatMap((step) => getAllChildSteps(step).map((child) => child.name)))
+}
+
 export const flowStructureUtil = {
     isTrigger,
     isAction,
@@ -293,4 +307,6 @@ export const flowStructureUtil = {
     extractConnectionIds,
     isAgentPiece,
     extractAgentIds,
+    hasContinueOnFailureBranches,
+    getSkippedStepNames,
 }
