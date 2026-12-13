@@ -39,6 +39,7 @@ import { StepDataPanelHeader } from '../step-data/step-data-panel-header';
 import { StepDataPanelViewToggle } from '../step-data/step-data-panel-view-toggle';
 import { isRunAgent } from '../test-step/agent-test-step';
 
+import { runStepHeaderStatus } from './run-step-header-status';
 import { truncatedInputUtils } from './truncated-input-utils';
 
 type RunActiveTab = 'input' | 'output' | 'timeline';
@@ -177,12 +178,9 @@ export const FlowStepInputOutput = () => {
       </div>
     );
   }
-  const status: 'success' | 'failed' | 'testing' | 'idle' =
-    selectedStepOutput.status === StepOutputStatus.FAILED
-      ? 'failed'
-      : selectedStepOutput.status === StepOutputStatus.RUNNING
-      ? 'testing'
-      : 'success';
+  const status = runStepHeaderStatus.fromStepOutputStatus(
+    selectedStepOutput.status,
+  );
 
   const stepKind: 'action' | 'trigger' =
     selectedStep.type === FlowTriggerType.PIECE ? 'trigger' : 'action';
@@ -281,7 +279,7 @@ export const FlowStepInputOutput = () => {
                 explanationContext={explanationContext}
                 pieceDisplayName={pieceModel?.displayName}
               />
-            ) : status === 'success' ? (
+            ) : status !== 'failed' ? (
               <SmartOutputViewer
                 json={parsedOutput}
                 title={t('Output')}
