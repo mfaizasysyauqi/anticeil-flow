@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../../../src/app/helper/system/system', () => ({
     system: {
-        get: (prop: string) => process.env[`AP_${prop}`],
+        get: (prop: string): string | undefined => process.env[`AP_${prop}`],
     },
 }))
 
@@ -36,8 +36,8 @@ describe('dewBilling', () => {
             new Response(
                 JSON.stringify({
                     ok: true,
-                    waterUsed: 5,
-                    honeyUsed: 2,
+                    bucket: 'honey',
+                    replayed: false,
                     waterDew: 0,
                     honeyDew: 8,
                 }),
@@ -45,13 +45,13 @@ describe('dewBilling', () => {
             ),
         )
 
-        const result = await dewBilling.charge({ userId: 'user_1', amount: 7, reason: 'ai' })
+        const result = await dewBilling.charge({ userId: 'user_1', amount: 7, idempotencyKey: 'req_1', reason: 'ai' })
 
         expect(result).toEqual({
             ok: true,
             skipped: false,
-            waterUsed: 5,
-            honeyUsed: 2,
+            replayed: false,
+            bucket: 'honey',
             waterDew: 0,
             honeyDew: 8,
         })
@@ -72,7 +72,7 @@ describe('dewBilling', () => {
             new Response(JSON.stringify({ ok: false, error: 'INSUFFICIENT_DEW' }), { status: 402 }),
         )
 
-        const result = await dewBilling.charge({ userId: 'user_1', amount: 99 })
+        const result = await dewBilling.charge({ userId: 'user_1', amount: 99, idempotencyKey: 'req_2' })
 
         expect(result.ok).toBe(false)
         expect(result.error).toBe('INSUFFICIENT_DEW')
@@ -80,7 +80,7 @@ describe('dewBilling', () => {
 
     it('skips when not configured and survives an unreachable service', async () => {
         delete process.env.AP_ANTICEIL_DEW_API_URL
-        expect(await dewBilling.charge({ userId: 'user_1', amount: 1 })).toEqual({
+        expect(await dewBilling.charge({ userId: 'user_1', amount: 1, idempotencyKey: 'req_3' })).toEqual({
             ok: false,
             skipped: true,
         })
@@ -88,7 +88,7 @@ describe('dewBilling', () => {
         process.env.AP_ANTICEIL_DEW_API_URL = 'http://dew.local/api'
         fetchMock.mockRejectedValue(new Error('network down'))
 
-        expect(await dewBilling.charge({ userId: 'user_1', amount: 1 })).toEqual({
+        expect(await dewBilling.charge({ userId: 'user_1', amount: 1, idempotencyKey: 'req_3' })).toEqual({
             ok: false,
             skipped: false,
             error: 'DEW_SERVICE_UNREACHABLE',

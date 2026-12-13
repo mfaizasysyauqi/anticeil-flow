@@ -6,6 +6,7 @@ import { trackBillingAndSendTelemetry } from '../platform/billing-and-telemetry'
 import { AiCreditConsumptionProperties, ChatAppSumoConsumptionProperties, ChatCreditConsumptionProperties, CreditUsageSource } from '../platform/billing-provider'
 import { chargeFor, CostBasis, costBasisOf } from './ai-credits'
 import { aiUsageHooks } from './ai-usage-hooks'
+import { dewBilling, logDewCharge } from './dew-billing'
 
 export const aiUsageService = (log: FastifyBaseLogger) => ({
     async report(input: ReportAiUsageRequest): Promise<void> {
@@ -34,8 +35,23 @@ export const aiUsageService = (log: FastifyBaseLogger) => ({
             })
         }
         await addConversationCredits({ input, credits, log })
+        await chargeDewForRequest({ input, log })
     },
 })
+
+async function chargeDewForRequest({ input, log }: { input: ReportAiUsageRequest, log: FastifyBaseLogger }): Promise<void> {
+    const userId = input.chat?.userId
+    if (isNil(userId) || !dewBilling.isConfigured()) {
+        return
+    }
+    const result = await dewBilling.charge({
+        userId,
+        amount: 1,
+        idempotencyKey: input.requestId ?? input.idempotencyKey,
+        reason: 'atlas.request',
+    })
+    logDewCharge({ log, result })
+}
 
 async function addConversationCredits({ input, credits, log }: { input: ReportAiUsageRequest, credits: number, log: FastifyBaseLogger }): Promise<void> {
     if (input.billing.source !== ActivepiecesAiConsumerSource.CHAT) {
