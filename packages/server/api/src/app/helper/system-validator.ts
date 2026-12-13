@@ -227,6 +227,10 @@ const systemPropValidators: {
     // Canary
     [AppSystemProp.CANARY_APP_URL]: urlValidator,
     [AppSystemProp.IS_CANARY_APP]: booleanValidator,
+
+    // Anticeil Dew bridge
+    [AppSystemProp.ANTICEIL_DEW_API_URL]: urlValidator,
+    [AppSystemProp.ANTICEIL_INTERNAL_SERVICE_TOKEN]: stringValidator,
     // SSRF protection
     [AppSystemProp.SSRF_ALLOW_LIST]: stringValidator,
 
