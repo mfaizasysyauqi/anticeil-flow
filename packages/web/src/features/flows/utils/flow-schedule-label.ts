@@ -17,7 +17,11 @@ function describe({
   if (isNil(triggerSource)) {
     return null;
   }
-  if (triggerSource.pieceName === MANUAL_TRIGGER_PIECE_NAME) {
+  const triggerPieceName =
+    'pieceName' in triggerSource && typeof triggerSource.pieceName === 'string'
+      ? triggerSource.pieceName
+      : undefined;
+  if (triggerPieceName === MANUAL_TRIGGER_PIECE_NAME) {
     return {
       title: t('Manual'),
       detail: t('via Run Flow'),
@@ -36,7 +40,7 @@ function describe({
     schedule,
     zone: { locale, viewerTimeZone, now },
   });
-  if (triggerSource.pieceName === SCHEDULE_PIECE_NAME) {
+  if (triggerPieceName === SCHEDULE_PIECE_NAME) {
     return {
       title: t('On schedule'),
       detail: timing.detail,
