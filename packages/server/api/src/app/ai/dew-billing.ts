@@ -13,6 +13,7 @@ export const dewBilling = {
     async charge(input: {
         userId: string
         amount: number
+        idempotencyKey: string
         reason?: string
     }): Promise<DewChargeResult> {
         const baseUrl = dewApiUrl()
@@ -31,6 +32,7 @@ export const dewBilling = {
                 body: JSON.stringify({
                     userId: input.userId,
                     amount: input.amount,
+                    idempotencyKey: input.idempotencyKey,
                     reason: input.reason,
                 }),
             })
@@ -43,8 +45,8 @@ export const dewBilling = {
             return {
                 ok: true,
                 skipped: false,
-                waterUsed: numberOrUndefined(body?.waterUsed),
-                honeyUsed: numberOrUndefined(body?.honeyUsed),
+                replayed: body?.replayed === true,
+                bucket: body?.bucket === 'water' || body?.bucket === 'honey' ? body.bucket : undefined,
                 waterDew: numberOrUndefined(body?.waterDew),
                 honeyDew: numberOrUndefined(body?.honeyDew),
             }
@@ -82,8 +84,8 @@ export type DewChargeResult = {
     ok: boolean
     skipped: boolean
     error?: string
-    waterUsed?: number
-    honeyUsed?: number
+    replayed?: boolean
+    bucket?: 'water' | 'honey'
     waterDew?: number
     honeyDew?: number
 }
