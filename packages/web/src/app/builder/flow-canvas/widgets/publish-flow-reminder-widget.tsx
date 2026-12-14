@@ -77,7 +77,7 @@ const PublishFlowReminderWidget = () => {
     Permission.PUBLISH_SENSITIVE_FLOW_ACCESS,
   );
   const requiresApproval =
-    platform.plan.environmentsEnabled &&
+    platform?.plan?.environmentsEnabled &&
     project.sensitive &&
     !canBypassApproval;
   const { mutate: discardChange, isPending: isDiscardingChanges } = useMutation(

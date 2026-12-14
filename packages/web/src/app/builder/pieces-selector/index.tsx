@@ -163,7 +163,7 @@ const PieceSelectorContent = ({
     !isNil(aiProviders) && aiProviders.length > 0 && !isAiPieceUnavailable;
   const tabsList = pieceSelectorCustomization.buildResolvedTabs({
     availableBuiltinTabs: getTabsList(operation.type, hasAiPieceActions),
-    config: platform.pieceSelectorConfig,
+    config: platform?.pieceSelectorConfig,
   });
   const firstTab = tabsList[0];
 

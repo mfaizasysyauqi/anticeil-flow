@@ -56,7 +56,7 @@ export function useRequiredActionsCheck() {
   const checkRequiredActions = async (
     flowVersion: FlowVersion,
   ): Promise<FailedRequiredActionsCheck | null> => {
-    if (!platform.plan.managePiecesEnabled) {
+    if (!platform?.plan?.managePiecesEnabled) {
       return null;
     }
     const { data } = await tryCatch(() =>
