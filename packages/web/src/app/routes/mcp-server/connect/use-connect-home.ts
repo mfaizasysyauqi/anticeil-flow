@@ -14,6 +14,7 @@ export function useConnectHome({ clients }: { clients: CatalogClient[] }) {
       limit: GRANTS_LIMIT,
       ...(userId === null ? {} : { memberIds: [userId] }),
     },
+    enabled: userId !== null,
   });
 
   const statusByClient = useMemo(
