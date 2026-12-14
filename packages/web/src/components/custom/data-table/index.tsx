@@ -72,6 +72,7 @@ interface DataTableProps<
   columns: ColumnDef<RowDataWithActions<TData>, TValue>[];
   page: SeekPage<TData> | undefined;
   pageInBrowser?: boolean;
+  hideFooterUntilNeeded?: boolean;
   onRowClick?: (
     row: RowDataWithActions<TData>,
     newWindow: boolean,

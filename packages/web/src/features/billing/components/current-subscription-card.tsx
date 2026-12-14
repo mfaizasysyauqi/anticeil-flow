@@ -72,4 +72,4 @@ export function useSalesLink({
   };
 }
 
-export { SelfServeTrialBillingStatus, SelfServeTrialSalesLink } from './self-serve-trial-ce';
+export { SelfServeTrialBillingStatus } from './self-serve-trial-ce';
