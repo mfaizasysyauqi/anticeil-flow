@@ -41,7 +41,7 @@ export const SidebarUsageLimits = React.memo(() => {
   } = useCreditsUsage();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const { platform } = platformHooks.useCurrentPlatform();
-  const noticeLine = resolveNoticeLine(platform.selfServeTrial);
+  const noticeLine = resolveNoticeLine(platform?.selfServeTrial);
 
   const inWarning = !isUnlimited && severity !== CreditsSeverity.DEFAULT;
   const canManage = isPlatformAdmin && inWarning;
@@ -53,6 +53,10 @@ export const SidebarUsageLimits = React.memo(() => {
   );
 
   if (edition === ApEdition.COMMUNITY) {
+    return null;
+  }
+
+  if (isNil(platform)) {
     return null;
   }
 
