@@ -2,7 +2,7 @@ import { isNil } from '@activepieces/core-utils';
 import { PlatformRole } from '@activepieces/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
-import { ChevronsUpDown, LogOut, UserCogIcon } from 'lucide-react';
+import { ChevronsUpDown, LogIn, LogOut, UserCogIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -43,8 +43,25 @@ export function SidebarUser() {
   const { state, isMobile } = useSidebar();
   const isCollapsed = state === 'collapsed' && !isMobile;
 
-  if (!user || embedState.isEmbedded) {
+  if (embedState.isEmbedded) {
     return null;
+  }
+
+  if (!user) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            size="lg"
+            className="h-10 gap-2"
+            onClick={() => navigate('/sign-in')}
+          >
+            <LogIn className="size-4 shrink-0" />
+            <span className="truncate text-sm font-medium">{t('Sign in')}</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
   }
 
   const fullName = `${user.firstName} ${user.lastName}`;

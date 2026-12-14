@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { isProjectAccessError } from '@/app/routes/mcp-server/project-access';
 import { api } from '@/lib/api';
+import { authenticationSession } from '@/lib/authentication-session';
 
 import { mcpApi } from './mcp-api';
 
@@ -14,7 +15,8 @@ const MCP_REACH_QUERY_KEY = ['mcp-reach'];
 
 export const mcpHooks = {
   useMcpReach(options: { enabled?: boolean } = {}): McpReach {
-    const enabled = options.enabled ?? true;
+    const enabled =
+      (options.enabled ?? true) && authenticationSession.getToken() !== null;
     const { data, error, isLoading } = useQuery({
       queryKey: MCP_REACH_QUERY_KEY,
       queryFn: () => mcpApi.reach(),
