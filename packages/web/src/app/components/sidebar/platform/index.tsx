@@ -55,7 +55,7 @@ export function PlatformNav() {
             {
               to: '/platform/users/roles',
               label: t('Roles & Access'),
-              locked: !platform.plan.projectRolesEnabled,
+              locked: !platform?.plan?.projectRolesEnabled,
               featureKey: PLATFORM_FEATURES.projectRoles.featureKey,
             },
           ],
@@ -69,7 +69,7 @@ export function PlatformNav() {
             {
               to: '/platform/connections/global',
               label: t('Global Connections'),
-              locked: !platform.plan.globalConnectionsEnabled,
+              locked: !platform?.plan?.globalConnectionsEnabled,
               featureKey: PLATFORM_FEATURES.globalConnections.featureKey,
             },
           ],
@@ -93,7 +93,7 @@ export function PlatformNav() {
             {
               to: '/platform/pieces/piece-sets',
               label: t('Piece Sets'),
-              locked: !platform.plan.managePiecesEnabled,
+              locked: !platform?.plan?.managePiecesEnabled,
               featureKey: PLATFORM_FEATURES.pieces.featureKey,
             },
           ],
@@ -102,14 +102,14 @@ export function PlatformNav() {
           to: '/platform/templates',
           label: t('Templates'),
           icon: LayoutGridIcon,
-          locked: !platform.plan.manageTemplatesEnabled,
+          locked: !platform?.plan?.manageTemplatesEnabled,
           featureKey: PLATFORM_FEATURES.templates.featureKey,
         },
         {
           to: '/platform/ai',
           label: t('AI Center'),
           icon: SparklesIcon,
-          locked: !platform.plan.aiProvidersEnabled,
+          locked: !platform?.plan?.aiProvidersEnabled,
           featureKey: PLATFORM_FEATURES.aiProviders.featureKey,
           subItems:
             edition === ApEdition.COMMUNITY
@@ -133,14 +133,14 @@ export function PlatformNav() {
           to: '/platform/sso',
           label: t('Authentication'),
           icon: LogInIcon,
-          locked: !platform.plan.ssoEnabled,
+          locked: !platform?.plan?.ssoEnabled,
           featureKey: PLATFORM_FEATURES.sso.featureKey,
         },
         {
           to: '/platform/secret-managers',
           label: t('Secret Managers'),
           icon: KeyRoundIcon,
-          locked: !platform.plan.secretManagersEnabled,
+          locked: !platform?.plan?.secretManagersEnabled,
           featureKey: PLATFORM_FEATURES.secretManagers.featureKey,
         },
         {
@@ -152,13 +152,13 @@ export function PlatformNav() {
               to: '/platform/audit-log',
               label: t('Events'),
               end: true,
-              locked: !platform.plan.auditLogEnabled,
+              locked: !platform?.plan?.auditLogEnabled,
               featureKey: PLATFORM_FEATURES.auditLogs.featureKey,
             },
             {
               to: '/platform/audit-log/streaming',
               label: t('Event Streaming'),
-              locked: !platform.plan.eventStreamingEnabled,
+              locked: !platform?.plan?.eventStreamingEnabled,
               featureKey: PLATFORM_FEATURES.eventStreaming.featureKey,
             },
           ],
@@ -172,14 +172,14 @@ export function PlatformNav() {
           to: '/platform/api-keys',
           label: t('API Keys'),
           icon: FileJson2Icon,
-          locked: !platform.plan.apiKeysEnabled,
+          locked: !platform?.plan?.apiKeysEnabled,
           featureKey: PLATFORM_FEATURES.apiKeys.featureKey,
         },
         {
           to: '/platform/embedding',
           label: t('Embedding'),
           icon: FrameIcon,
-          locked: !platform.plan.embeddingEnabled,
+          locked: !platform?.plan?.embeddingEnabled,
           featureKey: PLATFORM_FEATURES.embedding.featureKey,
         },
         {
@@ -210,7 +210,7 @@ export function PlatformNav() {
               to: '/platform/workers/groups',
               label: t('Worker groups'),
               locked:
-                workerGroupsLock.reason({ edition, plan: platform.plan }) !==
+                workerGroupsLock.reason({ edition, plan: platform?.plan }) !==
                 null,
             },
           ],

@@ -184,7 +184,7 @@ function ProjectsGroup() {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const isCollapsed = state === 'collapsed' && !isMobile;
   const showCreateProject =
-    platform.plan.billedTeamProjectsLimit !== 0 &&
+    platform?.plan?.billedTeamProjectsLimit !== 0 &&
     currentUser?.platformRole === PlatformRole.ADMIN;
   const [sort, setSort] = useState<ProjectSort>(readStoredSort);
   const listRef = useRef<HTMLUListElement>(null);
