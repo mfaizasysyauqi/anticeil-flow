@@ -6,10 +6,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { McpSvg } from '@/assets/img/custom/mcp';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { INTERNAL_ERROR_MESSAGE } from '@/components/ui/sonner';
 import { projectCollectionUtils } from '@/features/projects';
@@ -25,34 +24,23 @@ import { ProjectAvatar } from '../project-avatar';
 
 import { AlertsSettings } from './alerts';
 import { EnvironmentSettings } from './environment';
+import { projectSettingsFormDefaults } from './form-defaults';
 import { GeneralSettings, FormValues } from './general';
-import { McpServerSettings } from './mcp-server';
 import { MembersSettings } from './members';
 import { PiecesSettings } from './pieces';
 
-type TabId =
-  | 'general'
-  | 'members'
-  | 'alerts'
-  | 'pieces'
-  | 'environment'
-  | 'mcp';
+type TabId = 'general' | 'members' | 'alerts' | 'pieces' | 'environment';
 
 interface ProjectSettingsDialogProps {
   open: boolean;
   onClose: () => void;
   initialTab?: TabId;
-  initialValues?: {
-    projectName?: string;
-    externalId?: string;
-  };
 }
 
 export function ProjectSettingsDialog({
   open,
   onClose,
   initialTab = 'general',
-  initialValues,
 }: ProjectSettingsDialogProps) {
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
   const { checkAccess } = useAuthorization();
@@ -67,14 +55,7 @@ export function ProjectSettingsDialog({
   const platformRole = userHooks.getCurrentUserPlatformRole();
 
   const form = useForm<FormValues>({
-    defaultValues: {
-      projectName: initialValues?.projectName,
-      icon: project.icon,
-      externalId: initialValues?.externalId,
-      maxConcurrentJobs: project.maxConcurrentJobs,
-      activeFlowsLimit: project.plan?.activeFlowsLimit ?? null,
-      sensitive: project.sensitive ?? false,
-    },
+    defaultValues: projectSettingsFormDefaults(project),
     disabled: checkAccess(Permission.WRITE_PROJECT) === false,
   });
 
@@ -94,9 +75,7 @@ export function ProjectSettingsDialog({
     });
     const { error } = await tryCatch(() => transaction.isPersisted.promise);
     if (!isNil(error)) {
-      toast.error(
-        api.extractServerErrorMessage(error, t(INTERNAL_ERROR_MESSAGE)),
-      );
+      toast.error(api.extractServerErrorMessage(error, INTERNAL_ERROR_MESSAGE));
       return;
     }
     toast.success(t('Your changes have been saved.'), {
@@ -107,13 +86,8 @@ export function ProjectSettingsDialog({
 
   useEffect(() => {
     const dialogJustOpened = open && !previousOpenRef.current;
-    if (dialogJustOpened && !isNil(project)) {
-      form.reset({
-        ...initialValues,
-        icon: project.icon,
-        maxConcurrentJobs: project.maxConcurrentJobs,
-        activeFlowsLimit: project.plan?.activeFlowsLimit ?? null,
-      });
+    if (dialogJustOpened) {
+      form.reset(projectSettingsFormDefaults(project));
       setActiveTab(initialTab);
     }
     previousOpenRef.current = open;
@@ -146,12 +120,6 @@ export function ProjectSettingsDialog({
       disabled: !checkAccess(Permission.READ_ALERT) || !showAlerts,
     },
     {
-      id: 'mcp' as TabId,
-      label: t('MCP Server'),
-      icon: <McpSvg className="w-4 h-4" />,
-      disabled: false,
-    },
-    {
       id: 'pieces' as TabId,
       label: t('Pieces'),
       icon: <Puzzle className="w-4 h-4" />,
@@ -177,8 +145,6 @@ export function ProjectSettingsDialog({
         return <PiecesSettings />;
       case 'environment':
         return <EnvironmentSettings />;
-      case 'mcp':
-        return <McpServerSettings />;
       default:
         return null;
     }
@@ -188,11 +154,11 @@ export function ProjectSettingsDialog({
     const hasUnsavedChanges = activeTab === 'general' && form.formState.isDirty;
     return (
       <div className="flex items-center gap-2">
-        <span className="text-lg font-bold">
+        <span className="text-lg font-semibold">
           {tabs.find((tab) => tab.id === activeTab)?.label}
         </span>
         {hasUnsavedChanges && (
-          <Badge variant="ghost" className="text-muted-foreground">
+          <Badge variant="ghost" className="text-gray-11">
             {t('Unsaved changes')}
           </Badge>
         )}
@@ -203,7 +169,7 @@ export function ProjectSettingsDialog({
     if (activeTab !== 'general') return null;
 
     return (
-      <div className="border-t bg-background rounded-br-md">
+      <div className="border-t bg-gray-1 rounded-br-md">
         <div className="flex items-center justify-end gap-3 px-6 py-4">
           <Button variant="outline" size="sm" onClick={onClose}>
             {t('Close')}
@@ -211,6 +177,7 @@ export function ProjectSettingsDialog({
           <Button
             disabled={!form.formState.isDirty}
             size="sm"
+            data-testid="project-settings-save"
             onClick={form.handleSubmit(handleSave)}
           >
             {t('Save Changes')}
@@ -224,45 +191,42 @@ export function ProjectSettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-5xl w-[calc(100vw-1.5rem)] sm:w-full max-h-[90vh] rounded-xl flex flex-col p-0 overflow-hidden">
-        <DialogTitle className="sr-only">{t('Project Settings')}</DialogTitle>
-        <div className="flex flex-col md:flex-row h-full max-h-[85vh] md:h-[650px]">
-          <div className="w-full md:w-[220px] bg-sidebar border-b md:border-b-0 md:border-r border-border shrink-0">
-            <nav className="space-y-1 p-2 md:p-3 h-full flex flex-col">
-              <div className="hidden md:block">
-                <ApProjectDisplay
-                  title={form.watch('projectName') ?? project.displayName}
-                  icon={form.watch('icon') ?? project.icon}
-                  containerClassName="px-2 my-2"
-                  titleClassName="text-sm font-medium"
-                  maxLengthToNotShowTooltip={18}
-                  projectType={project.type}
-                />
-              </div>
-              <div className="flex flex-row md:flex-col overflow-x-auto no-scrollbar gap-1">
+      <DialogContent className="max-w-5xl w-full max-h-[95vh] flex flex-col p-0">
+        <div className="flex h-[700px]">
+          <div className="w-[238px]">
+            <nav className="space-y-1 bg-gray-3 rounded-md rounded-r-none h-full flex flex-col rounded-l-md">
+              <ApProjectDisplay
+                title={form.watch('projectName') ?? project.displayName}
+                icon={form.watch('icon') ?? project.icon}
+                containerClassName="px-3 my-4"
+                titleClassName="text-sm font-medium"
+                maxLengthToNotShowTooltip={18}
+                projectType={project.type}
+              />
+              <div className="flex flex-col px-2 gap-1">
                 {tabs.map((tab) => (
-                  <div
+                  <button
+                    type="button"
                     key={tab.id}
+                    data-testid={`project-settings-tab-${tab.id}`}
                     className={cn(
-                      'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all cursor-pointer whitespace-nowrap hover:bg-sidebar-accent',
+                      'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium transition-all cursor-pointer hover:bg-gray-4',
                       {
-                        'bg-sidebar-accent text-sidebar-foreground shadow-xs font-semibold':
-                          activeTab === tab.id,
-                        'text-sidebar-foreground/70': activeTab !== tab.id,
+                        'bg-gray-4': activeTab === tab.id,
                       },
                     )}
                     onClick={() => setActiveTab(tab.id)}
                   >
                     {tab.icon}
-                    <span>{tab.label}</span>
-                  </div>
+                    {tab.label}
+                  </button>
                 ))}
               </div>
             </nav>
           </div>
-          <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-            <div className="flex-1 min-h-0 overflow-y-auto">
-              <div className="p-4 sm:p-6 md:p-8 space-y-4">
+          <div className="flex-1 min-w-0 flex flex-col">
+            <div className="flex-1 min-h-0 overflow-hidden">
+              <ScrollArea className="h-full">
                 {activeTab === 'general' && (
                   <ProjectAvatar
                     displayName={project.displayName}
@@ -272,11 +236,11 @@ export function ProjectSettingsDialog({
                     showBackground={true}
                   />
                 )}
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-3 px-10 pt-4">
                   {renderTabHeader()}
                   {renderTabContent()}
                 </div>
-              </div>
+              </ScrollArea>
             </div>
             {renderDialogFooter()}
           </div>

@@ -18,6 +18,10 @@ export enum SystemJobName {
     WAITPOINT_DEADLINE_SWEEP = 'waitpoint-deadline-sweep',
     RUN_BACKGROUND_MIGRATIONS = 'run-background-migrations',
     AUDIT_LOG_RETENTION = 'audit-log-retention',
+    CREATE_MISSING_PERSONAL_PROJECTS = 'create-missing-personal-projects',
+    AI_USAGE_COPY = 'ai-usage-copy',
+    AI_USAGE_RETENTION = 'ai-usage-retention',
+    TRIAL_SEAT_GRACE_SWEEP = 'trial-seat-grace-sweep',
 }
 
 type DeleteFlowDurableSystemJobData =  {
@@ -64,7 +68,7 @@ type SystemJobDataMap = {
     [SystemJobName.AUDIT_LOG_RETENTION]: Record<string, never>
 }
 
-export type SystemJobData<T extends SystemJobName = SystemJobName> = T extends SystemJobName ? SystemJobDataMap[T] : never
+export type SystemJobData<T extends SystemJobName = SystemJobName> = T extends keyof SystemJobDataMap ? SystemJobDataMap[T] : Record<string, never>
 
 export type SystemJobDefinition<T extends SystemJobName> = {
     name: T

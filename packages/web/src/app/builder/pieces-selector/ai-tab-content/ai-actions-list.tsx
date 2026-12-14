@@ -83,7 +83,7 @@ export const AIPieceActionsList: React.FC<AIPieceActionsListProps> = ({
                     action: {
                       label: t('Set Up'),
                       onClick: () => {
-                        navigate('/platform/setup/ai');
+                        navigate('/platform/ai');
                       },
                     },
                   });

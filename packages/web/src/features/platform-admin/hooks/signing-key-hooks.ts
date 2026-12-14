@@ -19,8 +19,8 @@ export const signingKeyQueries = {
       queryKey: signingKeyKeys.all,
       gcTime: 0,
       staleTime: 0,
-      enabled: !!platform?.plan?.embeddingEnabled,
       queryFn: () => signingKeyApi.list(),
+      enabled: platform.plan.embeddingEnabled,
     });
   },
 };

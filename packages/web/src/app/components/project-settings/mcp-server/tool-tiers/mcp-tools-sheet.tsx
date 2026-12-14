@@ -1,4 +1,4 @@
-﻿import { t } from 'i18next';
+import { t } from 'i18next';
 import { Fragment } from 'react';
 
 import { TextWithTooltip } from '@/components/custom/text-with-tooltip';
@@ -126,6 +126,7 @@ function TierTools({
                   <ItemActions>
                     <Switch
                       {...adminControl(AdminControl.MCP_TOOL_TOGGLE)}
+                      data-testid={`mcp-tool-switch-${tool.name}`}
                       checked={!offTools.includes(tool.name)}
                       disabled={readOnly || offForPlatform}
                       onCheckedChange={(checked) =>
@@ -160,4 +161,3 @@ type McpToolsSheetProps = {
 type TierToolsProps = Omit<McpToolsSheetProps, 'tier' | 'onClose'> & {
   tier: McpToolTierGroup;
 };
-

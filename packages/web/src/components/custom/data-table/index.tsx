@@ -90,14 +90,18 @@ interface DataTableProps<
   emptyStateTextTitle: string;
   emptyStateTextDescription: string;
   emptyStateIcon: React.ReactNode;
+  emptyStateAction?: React.ReactNode;
   selectColumn?: boolean;
   initialSorting?: SortingState;
   clientPagination?: boolean;
   clientFiltering?: boolean;
   getRowClassName?: (row: RowDataWithActions<TData>, index: number) => string;
+  getRowId?: (row: TData) => string;
   isRowSelectionDisabled?: (row: RowDataWithActions<TData>) => boolean;
   virtualizeRows?: boolean;
   bordered?: boolean;
+  frameClassName?: string;
+  toolbarClassName?: string;
 }
 
 export type DataTableFilters<Keys extends string> = DataTableFilterProps & {
@@ -119,6 +123,7 @@ export function DataTable<
   columns: columnsInitial,
   page,
   onRowClick,
+  getRowId,
   filters = [],
   actions = [],
   isLoading,
@@ -132,12 +137,15 @@ export function DataTable<
   emptyStateTextTitle,
   emptyStateTextDescription,
   emptyStateIcon,
+  emptyStateAction,
   customFilters,
   selectColumn = false,
   initialSorting = [],
   clientPagination = false,
   clientFiltering = false,
   bordered = false,
+  frameClassName,
+  toolbarClassName,
   getRowClassName,
   isRowSelectionDisabled,
   virtualizeRows = false,
@@ -152,6 +160,8 @@ export function DataTable<
     header: ({ table }) => (
       <div className="flex items-center h-full">
         <Checkbox
+          data-testid="data-table-select-all"
+          aria-label={t('Select all')}
           checked={table.getIsAllPageRowsSelected()}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
         />
@@ -213,6 +223,11 @@ export function DataTable<
   const [currentCursor, setCurrentCursor] = useState<string | undefined>(
     startingCursor,
   );
+  const [lastUrlCursor, setLastUrlCursor] = useState(startingCursor);
+  if (startingCursor !== lastUrlCursor) {
+    setLastUrlCursor(startingCursor);
+    setCurrentCursor(startingCursor);
+  }
   const [nextPageCursor, setNextPageCursor] = useState<string | undefined>(
     page?.next ?? undefined,
   );
@@ -261,7 +276,7 @@ export function DataTable<
     ...((clientPagination || virtualizeRows) && {
       getPaginationRowModel: getPaginationRowModel(),
     }),
-    getRowId: () => apId(),
+    getRowId: getRowId ?? (() => apId()),
     initialState: {
       pagination: {
         pageSize: virtualizeRows
@@ -337,6 +352,7 @@ export function DataTable<
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const rows = table.getRowModel().rows;
+  const visibleColumnCount = table.getVisibleLeafColumns().length;
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollContainerRef.current,
@@ -354,7 +370,9 @@ export function DataTable<
       {((filters && filters.length > 0) ||
         (customFilters && customFilters.length > 0) ||
         (toolbarButtons && toolbarButtons.length > 0)) && (
-        <DataTableToolbar className={bordered ? 'px-0' : undefined}>
+        <DataTableToolbar
+          className={toolbarClassName ?? (bordered ? 'px-0' : undefined)}
+        >
           <div className="w-full flex items-center justify-between">
             <div className="flex items-center space-x-2">
               {filters &&
@@ -390,12 +408,18 @@ export function DataTable<
             'flex-1 min-h-0 overflow-auto': virtualizeRows,
           },
           bordered &&
-            'rounded-lg border [&_thead]:border-t-0 [&_tbody>tr:last-child]:border-b-0',
+            cn(
+              'rounded-xl border [&_thead]:border-t-0 [&_tbody>tr:last-child]:border-b-0',
+              frameClassName,
+            ),
         )}
       >
-        <Table className="table-fixed">
+        <Table
+          className="table-fixed"
+          containerClassName={cn(virtualizeRows && 'overflow-visible')}
+        >
           <TableHeader
-            className={cn(virtualizeRows ? 'sticky top-0 z-10' : undefined)}
+            className={cn(virtualizeRows && STICKY_HEADER_CLASS_NAME)}
           >
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
@@ -424,9 +448,9 @@ export function DataTable<
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableRow className="hover:bg-background">
+              <TableRow className="hover:bg-gray-1">
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={visibleColumnCount}
                   className="h-24 text-center"
                 >
                   <DataTableSkeleton />
@@ -438,7 +462,7 @@ export function DataTable<
                   {virtualizer.getVirtualItems().length > 0 && (
                     <tr>
                       <td
-                        colSpan={columns.length}
+                        colSpan={visibleColumnCount}
                         style={{
                           height: virtualizer.getVirtualItems()[0].start,
                         }}
@@ -455,8 +479,7 @@ export function DataTable<
                         className={cn(
                           'cursor-pointer',
                           {
-                            'hover:bg-background cursor-default':
-                              isNil(onRowClick),
+                            'hover:bg-gray-1 cursor-default': isNil(onRowClick),
                           },
                           getRowClassName?.(row.original, rowIndex),
                         )}
@@ -532,7 +555,7 @@ export function DataTable<
                   {virtualizer.getVirtualItems().length > 0 && (
                     <tr>
                       <td
-                        colSpan={columns.length}
+                        colSpan={visibleColumnCount}
                         style={{
                           height:
                             virtualizer.getTotalSize() -
@@ -548,7 +571,7 @@ export function DataTable<
                     className={cn(
                       'cursor-pointer',
                       {
-                        'hover:bg-background cursor-default': isNil(onRowClick),
+                        'hover:bg-gray-1 cursor-default': isNil(onRowClick),
                       },
                       getRowClassName?.(row.original, rowIndex),
                     )}
@@ -625,7 +648,7 @@ export function DataTable<
             ) : isError ? (
               <TableRow className="hover:bg-transparent">
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={visibleColumnCount}
                   className="h-[350px] text-center"
                 >
                   <DataFetchErrorState
@@ -635,21 +658,25 @@ export function DataTable<
                 </TableCell>
               </TableRow>
             ) : (
-              <TableRow className="hover:bg-background">
+              <TableRow className="hover:bg-gray-1">
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={visibleColumnCount}
                   className="h-[350px] text-center"
                 >
-                  <div className="flex flex-col items-center justify-center gap-2">
+                  <div
+                    className="flex flex-col items-center justify-center gap-2"
+                    data-testid="data-table-empty-state"
+                  >
                     {emptyStateIcon ? emptyStateIcon : <></>}
                     <p className="text-lg font-semibold">
                       {emptyStateTextTitle}
                     </p>
                     {emptyStateTextDescription && (
-                      <p className="text-sm text-muted-foreground ">
+                      <p className="text-sm text-gray-11 ">
                         {emptyStateTextDescription}
                       </p>
                     )}
+                    {emptyStateAction}
                   </div>
                 </TableCell>
               </TableRow>
@@ -658,9 +685,11 @@ export function DataTable<
         </Table>
       </div>
       {!hidePagination && !virtualizeRows && (
-        <div className="flex items-center justify-end gap-4 px-2 py-4 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-2 py-4 text-sm">
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">{t('Rows per page')}</span>
+            <span className="text-gray-11 whitespace-nowrap">
+              {t('Rows per page')}
+            </span>
             <Select
               value={`${table.getState().pagination.pageSize}`}
               onValueChange={(value) => {
@@ -670,7 +699,7 @@ export function DataTable<
                 }
               }}
             >
-              <SelectTrigger className="h-8 w-[70px]">
+              <SelectTrigger size="sm" className="w-[70px]">
                 <SelectValue
                   placeholder={table.getState().pagination.pageSize}
                 />
@@ -684,44 +713,46 @@ export function DataTable<
               </SelectContent>
             </Select>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-1"
-            onClick={() => {
-              if (clientPagination) {
-                table.previousPage();
-              } else {
-                setCurrentCursor(previousPageCursor);
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1"
+              onClick={() => {
+                if (clientPagination) {
+                  table.previousPage();
+                } else {
+                  setCurrentCursor(previousPageCursor);
+                }
+              }}
+              disabled={
+                clientPagination
+                  ? !table.getCanPreviousPage()
+                  : !previousPageCursor
               }
-            }}
-            disabled={
-              clientPagination
-                ? !table.getCanPreviousPage()
-                : !previousPageCursor
-            }
-          >
-            <ChevronLeft className="h-4 w-4" />
-            {t('Previous')}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-1"
-            onClick={() => {
-              if (clientPagination) {
-                table.nextPage();
-              } else {
-                setCurrentCursor(nextPageCursor);
+            >
+              <ChevronLeft className="h-4 w-4" />
+              {t('Previous')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1"
+              onClick={() => {
+                if (clientPagination) {
+                  table.nextPage();
+                } else {
+                  setCurrentCursor(nextPageCursor);
+                }
+              }}
+              disabled={
+                clientPagination ? !table.getCanNextPage() : !nextPageCursor
               }
-            }}
-            disabled={
-              clientPagination ? !table.getCanNextPage() : !nextPageCursor
-            }
-          >
-            {t('Next')}
-            <ChevronRight className="h-4 w-4" />
-          </Button>
+            >
+              {t('Next')}
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       )}
       {bulkActions.length > 0 && (
@@ -734,3 +765,8 @@ export function DataTable<
     </div>
   );
 }
+
+const STICKY_HEADER_CLASS_NAME =
+  'sticky top-0 z-10 border-t-0 bg-[color-mix(in_srgb,var(--gray-3)_70%,var(--gray-1))] shadow-[inset_0_1px_0_var(--gray-6),inset_0_-1px_0_var(--gray-6)] [&>tr]:border-b-0';
+
+export type { DataTableProps };

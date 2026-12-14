@@ -23,21 +23,6 @@ export const templatesHooks = {
     return useQuery<Template, Error>({
       queryKey: ['template', id],
       queryFn: () => templatesApi.getTemplate(id),
-      enabled: !!id,
-    });
-  },
-
-
-  useAllOfficialTemplates: () => {
-    return useQuery<Template[], Error>({
-      queryKey: ['templates', 'all'],
-      queryFn: async () => {
-        const result = await templatesApi.list({
-          type: TemplateType.OFFICIAL,
-        });
-        return result.data;
-      },
-      staleTime: 5 * 60 * 1000,
     });
   },
 

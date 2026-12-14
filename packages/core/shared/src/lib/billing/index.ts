@@ -73,6 +73,7 @@ export type CancelSubscriptionRequest = z.infer<typeof CancelSubscriptionRequest
 export const AUTUMN_FREE_PLAN: PlatformPlanWithOnlyLimits = {
     plan: 'free',
     usersLimit: 1,
+    customPiecesEnabled: false,
     tablesEnabled: true,
     eventStreamingEnabled: false,
     includedCredits: 1000,
@@ -106,6 +107,7 @@ export const AUTUMN_FREE_PLAN: PlatformPlanWithOnlyLimits = {
 export const OPEN_SOURCE_PLAN: PlatformPlanWithOnlyLimits = {
     plan: 'free',
     usersLimit: 1,
+    customPiecesEnabled: false,
     tablesEnabled: true,
     embeddingEnabled: false,
     aiProvidersEnabled: true,
@@ -171,3 +173,8 @@ export const isFreeLegacyEligible = ({ plan, created }: { plan?: string | null, 
     const createdAt = Date.parse(created)
     return !Number.isNaN(createdAt) && createdAt < Date.parse(FREE_LEGACY_CUTOFF_ISO)
 }
+
+export const SELF_SERVE_TRIAL_PLANS: readonly string[] = []
+
+export const isEligibleForSelfServeTrial = (plan: string | null | undefined): boolean =>
+    plan != null && SELF_SERVE_TRIAL_PLANS.includes(plan)

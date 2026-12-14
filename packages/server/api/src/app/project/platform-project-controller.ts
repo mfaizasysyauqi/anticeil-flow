@@ -9,7 +9,7 @@ import { securityAccess } from '../core/security/authorization/fastify-security'
 import { platformService } from '../platform/platform.service'
 import { projectService } from './project-service'
 import { userService } from '../user/user-service'
-import { machineService } from '../workers/machine/machine-service'
+import { platformPlanService } from '../billing/platform-plan.service'
 import { platformProjectService } from './platform-project-service'
 
 const DEFAULT_LIMIT_SIZE = 50
@@ -36,19 +36,6 @@ export const platformProjectController: FastifyPluginAsyncZod = async (app) => {
             sensitive: request.body.sensitive ?? undefined,
         })
         await reply.status(StatusCodes.CREATED).send(projectWithUsage)
-    })
-
-    app.get('/worker-groups', ListWorkerGroupsRequest, async (request) => {
-        const platform = await platformService(request.log).getOneWithPlanOrThrow(request.principal.platform.id)
-        if (!platform.plan.workerGroupsEnabled) {
-            throw new ActivepiecesError({
-                code: ErrorCode.FEATURE_DISABLED,
-                params: {
-                    message: 'Isolated workers are not enabled for this platform',
-                },
-            })
-        }
-        return machineService(request.log).listProjectWorkerGroups()
     })
 
     app.get('/', ListProjectRequestForPlatform, async (request, _reply) => {
@@ -82,6 +69,15 @@ export const platformProjectController: FastifyPluginAsyncZod = async (app) => {
                 params: {},
             })
         }
+        const isDefault = ownThePlatform ? request.body.isDefault : undefined
+        if (isDefault === true && !await isProjectRolesEnabled({ platformId: project.platformId, log: request.log })) {
+            throw new ActivepiecesError({
+                code: ErrorCode.FEATURE_DISABLED,
+                params: {
+                    message: 'Default projects are not enabled for this platform',
+                },
+            })
+        }
         return platformProjectService(request.log).update({
             platformId: request.principal.platform.id,
             projectId: request.params.id,
@@ -89,6 +85,7 @@ export const platformProjectController: FastifyPluginAsyncZod = async (app) => {
                 ...request.body,
                 externalId: ownThePlatform ? request.body.externalId : undefined,
                 executionDataRetentionDays: ownThePlatform ? request.body.executionDataRetentionDays : undefined,
+                isDefault,
             },
         })
     })
@@ -98,6 +95,7 @@ export const platformProjectController: FastifyPluginAsyncZod = async (app) => {
         await platformProjectService(req.log).markForDeletion({
             id: req.params.id,
             platformId: req.principal.platform.id,
+            enforceDefaultGuard: req.principal.type === PrincipalType.USER && await isProjectRolesEnabled({ platformId: req.principal.platform.id, log: req.log }),
         })
 
         return res.status(StatusCodes.NO_CONTENT).send()
@@ -145,6 +143,11 @@ async function assertProjectIsSafeToDelete(projectId: string, callerPlatformId: 
     }
 }
 
+async function isProjectRolesEnabled({ platformId, log }: IsProjectRolesEnabledParams): Promise<boolean> {
+    const platformPlan = await platformPlanService(log).getOrCreateForPlatform(platformId)
+    return platformPlan.projectRolesEnabled
+}
+
 async function assertMaximumNumberOfProjectsReachedByEdition(platformId: string, log: FastifyBaseLogger): Promise<void> {
     const platform = await platformService(log).getOneWithPlanOrThrow(platformId)
     const billedTeamProjectsLimit = platform.plan.billedTeamProjectsLimit
@@ -160,10 +163,8 @@ async function assertMaximumNumberOfProjectsReachedByEdition(platformId: string,
             },
         })
     }
-    const personalCount = await projectService(log).countByPlatformIdAndType(platformId, ProjectType.PERSONAL)
-    const teamCount = await projectService(log).countByPlatformIdAndType(platformId, ProjectType.TEAM)
-    const effectiveTeamProjects = personalCount > 0 ? teamCount : Math.max(0, teamCount - 1)
-    if (effectiveTeamProjects >= billedTeamProjectsLimit) {
+    const projectsCount = await projectService(log).countByPlatformIdAndType(platformId, ProjectType.TEAM)
+    if (projectsCount >= billedTeamProjectsLimit) {
         throw new ActivepiecesError({
             code: ErrorCode.FEATURE_DISABLED,
             params: {
@@ -201,25 +202,6 @@ const UpdateProjectRequest = {
             [StatusCodes.OK]: ProjectWithLimits,
         },
         body: UpdateProjectPlatformRequest,
-    },
-}
-
-const ListWorkerGroupsRequest = {
-    config: {
-        security: securityAccess.platformAdminOnly([PrincipalType.USER, PrincipalType.SERVICE]),
-    },
-    schema: {
-        tags: ['projects'],
-        security: [SERVICE_KEY_SECURITY_OPENAPI],
-        response: {
-            [StatusCodes.OK]: z.object({
-                groups: z.array(z.object({
-                    label: z.string(),
-                    slots: z.number(),
-                })),
-                sharedSlots: z.number(),
-            }),
-        },
     },
 }
 
@@ -262,4 +244,9 @@ const DeleteProjectRequest = {
         tags: ['projects'],
         security: [SERVICE_KEY_SECURITY_OPENAPI],
     },
+}
+
+type IsProjectRolesEnabledParams = {
+    platformId: string
+    log: FastifyBaseLogger
 }

@@ -14,7 +14,7 @@ export const workersApi = {
 export type WorkerGroupInfo = {
   label: string;
   slots: number;
-};
+}
 
 export type WorkerPoolCapacity = {
   groups: WorkerGroupInfo[];

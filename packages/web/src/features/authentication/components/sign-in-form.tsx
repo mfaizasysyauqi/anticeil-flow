@@ -13,7 +13,7 @@ import { t } from 'i18next';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
 import { authenticationApi } from '@/api/authentication-api';
@@ -27,7 +27,11 @@ import { acquisitionUtils } from '@/lib/acquisition-utils';
 import { HttpError, api } from '@/lib/api';
 import { authenticationSession } from '@/lib/authentication-session';
 import { formatUtils } from '@/lib/format-utils';
-import { useRedirectAfterLogin } from '@/lib/navigation-utils';
+import {
+  FROM_QUERY_PARAM,
+  pendingRedirect,
+  useRedirectAfterLogin,
+} from '@/lib/navigation-utils';
 
 import { CheckEmailNote } from './check-email-note';
 
@@ -53,6 +57,7 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
   const { data: edition } = flagsHooks.useFlag(ApFlagId.EDITION);
 
   const redirectAfterLogin = useRedirectAfterLogin();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { capture } = useTelemetry();
 
@@ -100,6 +105,7 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
             break;
           }
           case ErrorCode.EMAIL_IS_NOT_VERIFIED: {
+            pendingRedirect.remember(searchParams.get(FROM_QUERY_PARAM));
             setShowCheckYourEmailNote(true);
             break;
           }
@@ -112,6 +118,12 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
           case ErrorCode.EMAIL_AUTH_DISABLED: {
             form.setError('root.serverError', {
               message: t(`Email authentication has been disabled`),
+            });
+            break;
+          }
+          case ErrorCode.SIGN_IN_METHOD_NOT_ALLOWED: {
+            form.setError('root.serverError', {
+              message: t("Your organization doesn't allow this sign-in method"),
             });
             break;
           }
@@ -162,7 +174,6 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
                   id="email"
                   type="text"
                   placeholder={'email@example.com'}
-                  className="rounded-sm"
                   tabIndex={1}
                   data-testid="sign-in-email"
                   onChange={(e) => {
@@ -188,14 +199,14 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
                       <button
                         type="button"
                         onClick={onForgotPassword}
-                        className="text-muted-foreground text-xs hover:text-primary transition-all duration-200"
+                        className="text-gray-11 text-xs hover:text-accent-11 transition-all duration-200"
                       >
                         {t('Forgot your password?')}
                       </button>
                     ) : (
                       <Link
                         to="/forget-password"
-                        className="text-muted-foreground text-xs hover:text-primary transition-all duration-200"
+                        className="text-gray-11 text-xs hover:text-accent-11 transition-all duration-200"
                       >
                         {t('Forgot your password?')}
                       </Link>
@@ -208,17 +219,17 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder={'********'}
-                    className="rounded-sm pr-10"
+                    className="pr-10"
                     tabIndex={2}
                     data-testid="sign-in-password"
                   />
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
+                    size="icon-xs"
                     tabIndex={-1}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 text-gray-11 hover:text-gray-12"
                   >
                     {showPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -233,7 +244,7 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
             )}
           />
           {form?.formState?.errors?.root?.serverError && (
-            <FormMessage>
+            <FormMessage data-testid="sign-in-error">
               {form.formState.errors.root.serverError.message}
             </FormMessage>
           )}

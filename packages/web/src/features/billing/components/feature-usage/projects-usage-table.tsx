@@ -21,9 +21,11 @@ import { projectCollectionUtils } from '@/features/projects';
 export function ProjectsUsageTable({
   platformId,
   enabled = true,
+  frameClassName,
 }: {
   platformId: string;
   enabled?: boolean;
+  frameClassName?: string;
 }) {
   const [range, setRange] = useState<{ from: Date; to: Date }>(() => ({
     from: dayjs().subtract(30, 'day').startOf('day').toDate(),
@@ -72,6 +74,7 @@ export function ProjectsUsageTable({
         isError={isError}
         errorStateEntity={t('project usage')}
         onRetry={refetch}
+        frameClassName={frameClassName}
         emptyStateIcon={<Coins className="size-14 text-muted-foreground" />}
         emptyStateTextTitle={t('No project usage yet')}
         emptyStateTextDescription={t(

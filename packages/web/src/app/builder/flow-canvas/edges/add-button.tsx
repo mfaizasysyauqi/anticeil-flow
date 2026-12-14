@@ -31,10 +31,14 @@ const ApAddButton = React.memo((props: ApButtonData) => {
   });
 
   const showDropIndicator = !isNil(activeDraggingStep);
+  const slotAttributes = flowCanvasUtils.slotAttributesFromAddButtonData(props);
 
   useDndMonitor({
     onDragMove(event: DragMoveEvent) {
-      setIsStepInsideDropzone(event.collisions?.[0]?.id === props.edgeId);
+      const isOver = event.collisions?.[0]?.id === props.edgeId;
+      if (isOver !== isStepInsideDropZone) {
+        setIsStepInsideDropzone(isOver);
+      }
     },
     onDragEnd() {
       setIsStepInsideDropzone(false);
@@ -49,7 +53,7 @@ const ApAddButton = React.memo((props: ApButtonData) => {
             width: flowCanvasConsts.AP_NODE_SIZE.ADD_BUTTON.width + 'px',
             height: flowCanvasConsts.AP_NODE_SIZE.ADD_BUTTON.height + 'px',
           }}
-          className={cn('transition-all bg-primary/90  rounded-md', {
+          className={cn('transition-all bg-accent-9/90  rounded-md', {
             'shadow-add-button': isStepInsideDropZone,
           })}
         >
@@ -78,6 +82,8 @@ const ApAddButton = React.memo((props: ApButtonData) => {
             }}
             className={cn(' absolute    rounded-md box-content ')}
             ref={setNodeRef}
+            data-testid="step-drop-zone"
+            {...slotAttributes}
           ></div>
         </div>
       )}
@@ -108,21 +114,17 @@ const ApAddButton = React.memo((props: ApButtonData) => {
                     flowCanvasConsts.AP_NODE_SIZE.ADD_BUTTON.height + 'px',
                 }}
                 className={cn(
-                  'bg-card border border-border border-solid relative group overflow-visible rounded-md cursor-pointer flex items-center justify-center transition-all duration-300 ease-in-out shadow-xs hover:border-primary',
+                  'bg-gray-1  border border-gray-6 border-solid relative group overflow-visible rounded-md cursor-pointer  flex items-center justify-center  transition-all duration-300',
                   {
-                    'bg-primary border-primary text-white': isPieceSelectorOpen,
+                    'bg-accent-9 border-accent-9': isPieceSelectorOpen,
                   },
                 )}
                 data-testid="add-action-button"
+                {...slotAttributes}
               >
-                <Plus
-                  className={cn(
-                    'w-3.5 h-3.5 stroke-[3px] transition-colors',
-                    isPieceSelectorOpen
-                      ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]'
-                      : 'text-foreground group-hover:text-primary',
-                  )}
-                />
+                {!isPieceSelectorOpen && (
+                  <Plus className="w-3 h-3 stroke-[3px] text-gray-12" />
+                )}
               </div>
             </div>
           </div>

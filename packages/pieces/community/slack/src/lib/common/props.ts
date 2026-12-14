@@ -18,12 +18,14 @@ export const appWebhookSetupInfo = Property.MarkDown({
   value:
     "This trigger needs Slack's App Webhook manually configured on self-hosted instances before it will receive events, see the [setup guide](https://www.activepieces.com/docs/install/configure-operate/setup-app-webhooks#slack).",
   variant: MarkdownVariant.INFO,
+  selfHostedOnly: true,
 });
 
 export const interactivitySetupInfo = Property.MarkDown({
   value:
     "This trigger needs Slack's Interactivity & Shortcuts Request URL manually configured on self-hosted instances before it will receive events, see the [setup guide](https://www.activepieces.com/docs/install/configure-operate/setup-app-webhooks#slack).",
   variant: MarkdownVariant.INFO,
+  selfHostedOnly: true,
 });
 
 export const slackChannel = <R extends boolean>(required: R) =>
@@ -334,4 +336,12 @@ export const threadCursor = Property.ShortText({
   description: 'Next Cursor from a previous run whose Has More was true.',
   required: false,
   advanced: true,
+});
+
+export const customBlocks = Property.Json({
+  displayName: 'Blocks',
+  description:
+    'Optional Block Kit blocks rendered above the action buttons, e.g. dropdowns. Give each interactive element a block_id and action_id so its selection appears under payload.state.values when an action is clicked. Do not use the block_id "actions", it is reserved for the action buttons. See https://api.slack.com/block-kit',
+  required: false,
+  defaultValue: [],
 });

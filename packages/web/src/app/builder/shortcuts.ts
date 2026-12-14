@@ -60,7 +60,6 @@ export const useHandleKeyPressOnCanvas = () => {
         (node) => node !== flowVersion.trigger.name,
       );
 
-      // Ctrl+Shift+Z = Redo (intercepted before main handler to avoid conflict)
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z') {
         e.stopPropagation();
         e.preventDefault();
@@ -182,18 +181,13 @@ const shortcutHandler = (
   handlers: Record<keyof CanvasShortcutsProps, () => void>,
 ) => {
   const shortcutActivated = Object.entries(CanvasShortcuts).find(
-    ([_, shortcut]) => {
-      const keyMatch =
-        shortcut.shortcutKey?.toLowerCase() === event.key.toLowerCase() ||
-        // Treat Backspace as alias for Delete shortcut
-        (shortcut.shortcutKey === 'Delete' && event.key === 'Backspace');
-      const ctrlMatch = !!(
+    ([_, shortcut]) =>
+      shortcut.shortcutKey?.toLowerCase() === event.key.toLowerCase() &&
+      !!(
         shortcut.withCtrl === event.ctrlKey ||
         shortcut.withCtrl === event.metaKey
-      );
-      const shiftMatch = !!shortcut.withShift === event.shiftKey;
-      return keyMatch && ctrlMatch && shiftMatch;
-    },
+      ) &&
+      !!shortcut.withShift === event.shiftKey,
   );
   if (shortcutActivated) {
     handlers[shortcutActivated[0] as keyof CanvasShortcutsProps]();
@@ -218,7 +212,7 @@ export const CanvasShortcuts: CanvasShortcutsProps = {
   },
   Delete: {
     withCtrl: false,
-    withShift: false,
+    withShift: true,
     shortcutKey: 'Delete',
   },
   Copy: {

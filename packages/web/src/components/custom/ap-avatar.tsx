@@ -7,7 +7,6 @@ import {
   HoverCardContent,
 } from '@/components/ui/hover-card';
 import { userHooks } from '@/hooks/user-hooks';
-import { formatUtils } from '@/lib/format-utils';
 import { cn } from '@/lib/utils';
 
 import { UserAvatar } from './user-avatar';
@@ -31,7 +30,7 @@ export const ApAvatar = ({
 
   const { data: user } = userHooks.useUserById(id);
   if (!user || isNil(id)) {
-    return <span className="text-muted-foreground">—</span>;
+    return <span className="text-gray-11">—</span>;
   }
 
   const content = (
@@ -50,7 +49,7 @@ export const ApAvatar = ({
       {includeName && (
         <span
           className={cn('text-xs truncate', {
-            'text-xss opacity-75': size === 'xsmall',
+            'text-xs opacity-75': size === 'xsmall',
           })}
         >
           {`${user.firstName} ${user.lastName}`.trim()}
@@ -69,7 +68,7 @@ export const ApAvatar = ({
         <div className="cursor-pointer">{content}</div>
       </HoverCardTrigger>
       <HoverCardContent
-        className="w-80 rounded-md border bg-background p-4 shadow-md"
+        className="w-80 rounded-md border bg-panel p-4 shadow-md"
         align="start"
       >
         <div className="flex items-center gap-3">
@@ -86,15 +85,10 @@ export const ApAvatar = ({
                 {user.firstName} {user.lastName}
               </h4>
             </div>
-            {(user as any).username && (
-              <div className="text-xs font-mono text-primary font-medium mt-0.5">
-                @{(user as any).username}
-              </div>
-            )}
             <div className="flex items-center gap-2 mt-1.5">
-              <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              <span className="text-xs text-muted-foreground truncate">
-                {formatUtils.maskEmail(user.email)}
+              <Mail className="h-3.5 w-3.5 text-gray-11 shrink-0" />
+              <span className="text-xs text-gray-11 truncate">
+                {user.email}
               </span>
             </div>
           </div>

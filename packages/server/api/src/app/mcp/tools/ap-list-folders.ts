@@ -1,4 +1,4 @@
-﻿import { Cursor, Permission } from '@activepieces/core-utils'
+import { Cursor, Permission } from '@activepieces/core-utils'
 import { FolderDto, McpToolDefinition, ProjectScopedMcpServer } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { flowFolderService } from '../../flows/folder/folder.service'
@@ -54,4 +54,3 @@ function plural({ count, noun }: { count: number, noun: string }): string {
 }
 
 const PAGE_SIZE = 100
-

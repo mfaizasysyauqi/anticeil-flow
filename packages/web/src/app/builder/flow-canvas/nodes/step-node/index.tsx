@@ -1,4 +1,5 @@
 import {
+  FlowActionType,
   FlowOperationType,
   FlowTriggerType,
   Step,
@@ -61,7 +62,10 @@ const ApStepCanvasNode = React.memo(
       [step, flowVersion],
     );
     const isTrigger = flowStructureUtil.isTrigger(step.type);
-    const isSkipped = flowCanvasUtils.isSkipped(step.name, flowVersion.trigger);
+    const isSkipped = flowStructureUtil.isSkipped({
+      stepName: step.name,
+      trigger: flowVersion.trigger,
+    });
     const stepDisplayName = flowCanvasUtils.getStepDisplayName(step);
     const chevronClickOverride =
       step.type === FlowTriggerType.EMPTY
@@ -134,14 +138,15 @@ const ApStepCanvasNode = React.memo(
         }}
         onContextMenu={(e) => handleContextMenu(e)}
         className={cn(
-          'transition-all border-box rounded-md border border-solid border-border relative overflow-visible group shadow-xs',
+          'transition-all rounded-md border border-solid border-gray-6 relative overflow-visible  group',
           {
-            'border-primary ring-1 ring-primary/30': isSelected,
-            'bg-card': !isDragging,
-            'border-none shadow-none': isDragging,
-            'bg-accent': isSkipped,
+            'border-accent-9': isSelected,
+            'bg-gray-1': !isDragging,
+            'border-none': isDragging,
+            'shadow-none': isDragging,
+            'bg-gray-4': isSkipped,
             'rounded-tl-none': isTrigger && !isHorizontal,
-            'hover:border-ring': !isSelected,
+            'hover:border-gray-8': !isSelected,
           },
         )}
         onClick={(e) => handleStepClick(e)}
@@ -151,8 +156,10 @@ const ApStepCanvasNode = React.memo(
         {...stepNodeDivListeners}
       >
         {isTrigger && <TriggerWidget isSelected={isSelected} />}
-        <LoopIterationInput stepName={step.name} />
-        <ApStepNodeStatusInRun stepName={step.name} />
+        {step.type === FlowActionType.LOOP_ON_ITEMS && (
+          <LoopIterationInput stepName={step.name} />
+        )}
+        <ApStepNodeStatusInRun stepName={step.name} stepType={step.type} />
         <ApStepNodeSkippedStatus stepName={step.name} />
         <ApStepNodeStatusInDraft stepName={step.name} />
         <div

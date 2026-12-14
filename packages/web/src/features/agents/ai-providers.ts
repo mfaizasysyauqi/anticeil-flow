@@ -205,4 +205,5 @@ export type AiProviderInfo = {
   name: string;
   markdown: string;
   logoUrl: string;
+  dashboardUrl?: string;
 };

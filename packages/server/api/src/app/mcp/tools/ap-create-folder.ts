@@ -6,7 +6,7 @@ import { flowFolderService } from '../../flows/folder/folder.service'
 import { mcpUtils } from './mcp-utils'
 
 const createFolderInput = z.object({
-    folderName: z.string().min(1).describe('The folder name, e.g. the solution being built ("Order intake")'),
+    folderName: mcpUtils.FOLDER_NAME_SCHEMA.unwrap().describe('The folder name, e.g. the solution being built ("Order intake")'),
 })
 
 export const apCreateFolderTool = (mcp: ProjectScopedMcpServer, log: FastifyBaseLogger): McpToolDefinition => {
@@ -34,4 +34,3 @@ export const apCreateFolderTool = (mcp: ProjectScopedMcpServer, log: FastifyBase
         },
     }
 }
-

@@ -52,7 +52,7 @@ const adminPlatformController: FastifyPluginAsyncZod = async (
         if (isToolSearchEnabled()) {
             rejectedPromiseHandler(toolSearchReindexJob(req.log).enqueue({ type: 'all' }), req.log)
         }
-        return savedPiece
+        return savedPiece.piece
     },
     )
 

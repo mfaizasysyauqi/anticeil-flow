@@ -35,7 +35,7 @@ export const ProjectRoleUsersSheet = ({
     isOpen && projectRole !== null,
   );
 
-  const users = data?.data ?? [];
+  const users = data?.pages.flatMap((page) => page.data) ?? [];
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>

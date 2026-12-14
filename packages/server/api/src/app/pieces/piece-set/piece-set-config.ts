@@ -1,5 +1,5 @@
 import { apId, isNil, unique } from '@activepieces/core-utils'
-import { ComponentIntent, PieceSelectionMode, PieceSetConfig, UpdatePieceSetRequestBody } from '@activepieces/shared'
+import { ComponentIntent, PieceSelectionMode, PieceSetConfig, RequiredActionsMode, UpdatePieceSetRequestBody } from '@activepieces/shared'
 
 export const pieceSetConfig = {
     buildDefaultSet(platformId: string) {
@@ -18,9 +18,19 @@ export const pieceSetConfig = {
 
     applyUpdate({ current, request }: { current: PieceSetConfig, request: UpdatePieceSetRequestBody }): PieceSetConfig {
         return {
+            ...current,
             pieces: request.pieces ?? current.pieces,
             selectedActions: applyComponentIntents({ current: current.selectedActions, intents: request.actions }),
             selectedTriggers: applyComponentIntents({ current: current.selectedTriggers, intents: request.triggers }),
+            ...(request.requiredActions
+                ? {
+                    requiredActions: {
+                        mode: request.requiredActions.mode ?? current.requiredActions.mode,
+                        actions: request.requiredActions.actions ?? current.requiredActions.actions,
+                        triggers: request.requiredActions.triggers ?? current.requiredActions.triggers,
+                    },
+                }
+                : {}),
         }
     },
 }
@@ -30,6 +40,7 @@ function emptyConfig(): PieceSetConfig {
         pieces: { mode: PieceSelectionMode.INCLUDE_ALL, exceptions: [] },
         selectedActions: {},
         selectedTriggers: {},
+        requiredActions: { mode: RequiredActionsMode.ANY, actions: {}, triggers: {} },
     }
 }
 

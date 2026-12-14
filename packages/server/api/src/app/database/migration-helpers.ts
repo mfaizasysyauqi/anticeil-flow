@@ -1,12 +1,15 @@
+import { FastifyBaseLogger } from 'fastify'
 import { QueryRunner } from 'typeorm'
 import { system } from '../helper/system/system'
 import { AppSystemProp } from '../helper/system/system-props'
 import { BackgroundMigration } from './background-migration'
-import { BACKGROUND_MIGRATIONS_TABLE } from './background-migration-runner'
+import { BACKGROUND_MIGRATIONS_TABLE, BACKGROUND_MIGRATION_LOCK_TIMEOUT_SECONDS, backgroundMigrationLockKey } from './background-migration-runner'
+import { distributedLock } from './redis-connections'
 import { DatabaseType } from './database-type'
 
 export const migrationHelpers = {
     assertBackgroundMigrationComplete,
+    withBackgroundMigrationLock,
     createIndexConcurrently,
     dropIndexConcurrently,
 }
@@ -26,6 +29,23 @@ async function assertBackgroundMigrationComplete({
     if (rows.length === 0) {
         throw new BackgroundMigrationNotCompleteError(migration)
     }
+}
+
+async function withBackgroundMigrationLock<T>({
+    log,
+    migration,
+    fn,
+}: {
+    log: FastifyBaseLogger
+    migration: new () => BackgroundMigration
+    fn: () => Promise<T>
+}): Promise<T> {
+    const name = new migration().name
+    return distributedLock(log).runExclusive({
+        key: backgroundMigrationLockKey(name),
+        timeoutInSeconds: BACKGROUND_MIGRATION_LOCK_TIMEOUT_SECONDS,
+        fn,
+    })
 }
 
 async function createIndexConcurrently({

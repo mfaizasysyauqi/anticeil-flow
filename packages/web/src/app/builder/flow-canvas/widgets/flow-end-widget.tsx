@@ -3,11 +3,11 @@ import { t } from 'i18next';
 const FlowEndWidget = () => {
   return (
     <div
-      className="text-center w-[45px] bg-builder-background text-foreground rounded-md animate-fade -ml-[22px]"
+      className=" text-center w-[41px] bg-gray-2 text-gray-12/70 rounded-md animate-fade -translate-x-5"
       key={'flow-end-button'}
       id="flow-end-button"
     >
-      <div className="w-full text-center text-xs font-medium h-full bg-muted text-foreground/80 border border-border py-1 px-2 rounded-md shadow-xs">
+      <div className="w-full text-center text-sm h-full bg-gray-6/80 p-1 rounded-md">
         {t('End')}
       </div>
     </div>

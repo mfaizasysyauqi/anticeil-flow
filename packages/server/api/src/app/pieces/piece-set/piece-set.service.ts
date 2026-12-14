@@ -18,6 +18,7 @@ type ListParams = {
     platformId: string
     cursor?: string
     limit?: number
+    name?: string
 }
 
 type GetOneParams = {
@@ -41,6 +42,11 @@ type UpdateParams = {
 
 type DeleteParams = {
     id: string
+    platformId: string
+}
+
+type GetForProjectParams = {
+    projectId: string
     platformId: string
 }
 
@@ -75,7 +81,7 @@ export const pieceSetService = (log: FastifyBaseLogger) => ({
         })
     },
 
-    async list({ platformId, cursor, limit = 10 }: ListParams): Promise<SeekPage<PieceSet>> {
+    async list({ platformId, cursor, limit = 10, name }: ListParams): Promise<SeekPage<PieceSet>> {
         const boundedLimit = Math.min(limit, MAX_PIECE_SET_PAGE_SIZE)
         const decodedCursor = paginationHelper.decodeCursor(cursor ?? null)
         const paginator = buildPaginator({
@@ -87,9 +93,11 @@ export const pieceSetService = (log: FastifyBaseLogger) => ({
                 beforeCursor: decodedCursor.previousCursor,
             },
         })
-        const { data, cursor: newCursor } = await paginator.paginate(
-            pieceSetRepo().createQueryBuilder('piece_set').where({ platformId }),
-        )
+        const query = pieceSetRepo().createQueryBuilder('piece_set').where({ platformId })
+        if (!isNil(name) && name.length > 0) {
+            query.andWhere('piece_set.name ILIKE :name', { name: `%${name}%` })
+        }
+        const { data, cursor: newCursor } = await paginator.paginate(query)
         return paginationHelper.createPage<PieceSet>(data, newCursor)
     },
 
@@ -176,6 +184,16 @@ export const pieceSetService = (log: FastifyBaseLogger) => ({
     },
 
     // Takes the fetched set (not an id) so hot paths like managed-authn skip a redundant validation query
+    async getForProject({ projectId, platformId }: GetForProjectParams): Promise<PieceSet> {
+        const project = await pieceSetRepo().manager.getRepository('project').findOneBy({ id: projectId, platformId })
+        const assignedId = project?.['pieceSetId']
+        if (isNil(assignedId)) {
+            return this.getOrCreateDefaultPieceSet(platformId)
+        }
+        const set = await pieceSetRepo().findOneBy({ id: assignedId, platformId })
+        return isNil(set) ? this.getOrCreateDefaultPieceSet(platformId) : set
+    },
+
     async assignProject({ pieceSet, projectId, entityManager }: AssignProjectParams): Promise<void> {
         const repo = entityManager
             ? entityManager.getRepository('project')

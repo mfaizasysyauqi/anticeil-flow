@@ -14,8 +14,9 @@ export const McpServerSettings = () => {
   const { data: mcpServer, isLoading } = mcpHooks.useMcpServer(
     currentProjectId!,
   );
-  const { mutate: updateMcpServer, isPending: isUpdating } =
-    mcpHooks.useUpdateMcpServer(currentProjectId!);
+  const { mutate: updateMcpServer } = mcpHooks.useUpdateMcpServer(
+    currentProjectId!,
+  );
 
   if (isLoading) {
     return (
@@ -47,9 +48,9 @@ export const McpServerSettings = () => {
               <h3 className="font-semibold text-base mb-1">
                 {t('Internal Tools')}
               </h3>
-              <p className="text-sm text-muted-foreground mb-3">
+              <p className="text-sm text-gray-11 mb-3">
                 {t(
-                  'Control which built-in Activepieces tools are available to agents via this MCP server.',
+                  'Control which built-in tools are available to agents via this MCP server.',
                 )}
               </p>
               <McpToolTierList
@@ -66,7 +67,7 @@ export const McpServerSettings = () => {
               <h3 className="font-semibold text-base mb-1">
                 {t('Your Flows')}
               </h3>
-              <p className="text-sm text-muted-foreground mb-3">
+              <p className="text-sm text-gray-11 mb-3">
                 {t(
                   'Flows with the MCP Trigger are exposed as tools on this server.',
                 )}

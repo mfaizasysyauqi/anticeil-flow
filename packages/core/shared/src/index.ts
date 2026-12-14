@@ -76,3 +76,8 @@ export * from './lib/piece-set'
 export * from './lib/flow-approval'
 export * from './lib/management/project/project-requests'
 export * from '@activepieces/core-execution'
+
+export * from './lib/core/common/brand-logos'
+export * from './lib/core/common/swatch'
+export * from './lib/management/ai-usage'
+export * from './lib/management/worker-group/worker-group-assignments'

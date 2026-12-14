@@ -25,7 +25,6 @@ import {
 } from '@/components/ui/item';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { projectRoleMutations } from '@/features/platform-admin';
-import { platformHooks } from '@/hooks/platform-hooks';
 
 import { ProjectRoleDialog } from './project-role-dialog';
 import { ProjectRoleUsersSheet } from './project-role-users-table';
@@ -55,7 +54,6 @@ export const ProjectRolesTable = ({
   isLoading,
   refetch,
 }: ProjectRolesListProps) => {
-  const { platform } = platformHooks.useCurrentPlatform();
   const [selectedRole, setSelectedRole] = useState<ProjectRole | null>(null);
   const [isUsersSheetOpen, setIsUsersSheetOpen] = useState(false);
 
@@ -119,9 +117,7 @@ export const ProjectRolesTable = ({
               <ProjectRoleDialog
                 mode="edit"
                 projectRole={role}
-                platformId={platform.id}
                 onSave={() => refetch()}
-                disabled={role.type === RoleType.DEFAULT}
               >
                 <Button variant="ghost" size="sm" className="size-8 p-0">
                   {role.type === RoleType.DEFAULT ? (

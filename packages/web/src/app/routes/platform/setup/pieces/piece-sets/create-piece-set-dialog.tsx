@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { adminLayout } from '@/app/components/admin';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -76,7 +77,11 @@ const CreatePieceSetForm = ({
             <FormItem>
               <FormLabel>{t('Name')}</FormLabel>
               <FormControl>
-                <Input {...field} placeholder={t('e.g. Engineering')} />
+                <Input
+                  {...field}
+                  data-testid="piece-set-name-input"
+                  placeholder={t('e.g. Engineering')}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -116,11 +121,11 @@ export const CreatePieceSetDialog = ({
           {...adminControl(AdminControl.PIECE_SETS_CREATE_OPEN)}
           disabled={!isEnabled}
         >
-          <Plus className="size-4 mr-1" />
+          <Plus />
           {t('New Piece Set')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className={adminLayout.dialog.md}>
         <DialogHeader>
           <DialogTitle>{t('Create Piece Set')}</DialogTitle>
         </DialogHeader>

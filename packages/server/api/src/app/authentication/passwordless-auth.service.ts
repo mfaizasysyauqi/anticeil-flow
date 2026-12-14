@@ -1,7 +1,8 @@
 import { ActivepiecesError, ErrorCode, isNil } from '@activepieces/core-utils'
 import { cryptoUtils } from '@activepieces/server-utils'
-import { ApFlagId, OtpType, TelemetryEventName, UserIdentity, UserIdentityProvider } from '@activepieces/shared'
+import { ApFlagId, OtpType, TelemetryEvent, TelemetryEventName, UserIdentity, UserIdentityProvider } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
+import { distributedLock } from '../database/redis-connections'
 import { flagService } from '../flags/flag.service'
 import { rejectedPromiseHandler } from '../helper/promise-handler'
 import { system } from '../helper/system/system'
@@ -79,19 +80,21 @@ export const passwordlessAuthService = (log: FastifyBaseLogger) => ({
         if (!codeIsValid) {
             throw new ActivepiecesError({ code: ErrorCode.INVALID_OTP, params: {} })
         }
+        await authenticationService(log).assertSignInMethodIsAllowed({ email, provider: UserIdentityProvider.EMAIL, emailIsProven: true })
         const verifiedIdentity = identity.verified ? identity : await userIdentityService(log).verifyAndDiscardPassword(identity.id)
         await flagService(log).save({ id: ApFlagId.USER_CREATED, value: true })
 
         const preferredPlatformId = isNil(platformId)
             ? await authenticationService(log).selectCloudSignInPlatformId({ identityId: verifiedIdentity.id })
             : platformId
-        rejectedPromiseHandler(telemetry(log).trackIdentity({
+        rejectedPromiseHandler(trackForIdentity({
             identityId: verifiedIdentity.id,
             platformId: preferredPlatformId,
             event: {
                 name: TelemetryEventName.EMAIL_CODE_VERIFIED,
                 payload: { needsNameStep: isNil(preferredPlatformId) },
             },
+            log,
         }), log)
 
         if (!isNil(platformId)) {
@@ -106,6 +109,7 @@ export const passwordlessAuthService = (log: FastifyBaseLogger) => ({
                 identity: verifiedIdentity,
                 platformId,
             })
+            rejectedPromiseHandler(telemetry(log).aliasIdentity({ identityId: verifiedIdentity.id, userId: user.id, platformId }), log)
             await userInvitationsService(log).provisionUserInvitation({ email })
             const response = await authenticationUtils(log).getProjectAndToken({
                 userId: user.id,
@@ -121,6 +125,7 @@ export const passwordlessAuthService = (log: FastifyBaseLogger) => ({
                 identity: verifiedIdentity,
                 platformId: preferredPlatformId,
             })
+            rejectedPromiseHandler(telemetry(log).aliasIdentity({ identityId: verifiedIdentity.id, userId: user.id, platformId: preferredPlatformId }), log)
             const response = await authenticationUtils(log).getProjectAndToken({
                 userId: user.id,
                 platformId: preferredPlatformId,
@@ -136,6 +141,23 @@ export const passwordlessAuthService = (log: FastifyBaseLogger) => ({
         const { firstName, lastName } = signupNames.splitFullName({ fullName, email: identity.email })
         const writeNames = async (): Promise<void> => {
             await userIdentityService(log).updateNames({ id: identityId, firstName, lastName })
+        }
+        const invitedPlatformId = await distributedLock(log).runExclusive({
+            key: `create-platform-${identityId}`,
+            timeoutInSeconds: 30,
+            fn: async () => {
+                if (!await userInvitationsService(log).hasAnyAcceptedInvitationsForEmail({ email: identity.email })) {
+                    return null
+                }
+                await writeNames()
+                await userInvitationsService(log).provisionUserInvitation({ email: identity.email })
+                return authenticationService(log).selectCloudSignInPlatformId({ identityId })
+            },
+        })
+        if (!isNil(invitedPlatformId)) {
+            const { user } = await userService(log).getOrCreateWithProject({ identity, platformId: invitedPlatformId })
+            const response = await authenticationUtils(log).getProjectAndToken({ userId: user.id, platformId: invitedPlatformId, projectId: null })
+            return { response, signedUp: true, provider: identity.provider }
         }
         const { response, provisioned } = await platformService(log).createPlatformWithProject({
             identityId,
@@ -153,14 +175,24 @@ async function trackEmailCodeRequested({ identityId, platformId, isNewIdentity, 
     const preferredPlatformId = isNil(platformId)
         ? await authenticationService(log).selectCloudSignInPlatformId({ identityId })
         : platformId
-    await telemetry(log).trackIdentity({
+    await trackForIdentity({
         identityId,
         platformId: preferredPlatformId,
         event: {
             name: TelemetryEventName.EMAIL_CODE_REQUESTED,
             payload: { isNewIdentity },
         },
+        log,
     })
+}
+
+async function trackForIdentity({ identityId, platformId, event, log }: TrackForIdentityParams): Promise<void> {
+    const user = isNil(platformId) ? null : await userService(log).getOneByIdentityAndPlatform({ identityId, platformId })
+    if (!isNil(user) && !isNil(platformId)) {
+        await telemetry(log).trackUser({ userId: user.id, platformId, event })
+        return
+    }
+    await telemetry(log).trackIdentity({ identityId, platformId, event })
 }
 
 async function assertPlatformAuthIsOpenTo({ email, platformId, log }: PlatformGateParams): Promise<void> {
@@ -187,6 +219,13 @@ type TrackEmailCodeRequestedParams = {
     identityId: string
     platformId: string | null
     isNewIdentity: boolean
+    log: FastifyBaseLogger
+}
+
+type TrackForIdentityParams = {
+    identityId: string
+    platformId: string | null
+    event: TelemetryEvent
     log: FastifyBaseLogger
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AiCreditsAutoTopUpState, ConsumableFeatureId, ConsumableProductAutoTopupParams } from '../../src/index'
+import { AiCreditsAutoTopUpState, ConsumableFeatureId, ConsumableProductAutoTopupParams } from '../src/index'
 
 function enabled(overrides: Record<string, unknown>) {
     return ConsumableProductAutoTopupParams.safeParse({

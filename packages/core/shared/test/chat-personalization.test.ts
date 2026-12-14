@@ -1,4 +1,4 @@
-import { ChatPersonalizationStatus, chatPersonalizationUtils } from '../../src/lib/agent/chat-personalization'
+import { ChatPersonalizationStatus, chatPersonalizationUtils } from '../src/lib/agent/chat-personalization'
 
 describe('chatPersonalizationUtils', () => {
     describe('isPersonalDefaultPlatformName', () => {
