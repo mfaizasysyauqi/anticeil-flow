@@ -2,6 +2,7 @@ import { isNil, SeekPage } from '@activepieces/core-utils';
 import {
   AgentConversation,
   AgentMessageSource,
+  AgentPageContext,
   ChatPersonalizationStatus,
   ModelOptions,
   PlatformRole,
@@ -223,15 +224,19 @@ function ChatBoxContent({
     async (
       text: string,
       files?: File[],
-      options?: { messageSource?: AgentMessageSource; pageContext?: unknown },
-    ) => {
-      if (!text.trim() && (!files || files.length === 0)) return;
-      if (pickUnavailable) return;
+      options?: {
+        messageSource?: AgentMessageSource;
+        pageContext?: AgentPageContext | null;
+      },
+    ): Promise<boolean> => {
+      if (!text.trim() && (!files || files.length === 0)) return false;
+      if (pickUnavailable) return false;
       if (isNil(conversationId) && isNil(modelPick) && !isNil(shownChoice)) {
         await setModelPick(chatUtils.pickOf({ choice: shownChoice }));
       }
       setHasSentMessage(true);
       await sendMessage(text.trim(), files, options);
+      return true;
     },
     [
       sendMessage,
@@ -633,6 +638,7 @@ function computeClaimedBuildIds(
 type AIChatBoxProps = {
   incognito: boolean;
   compact?: boolean;
+  autoFocusComposer?: boolean;
   initialPrompt?: string;
   agentId?: string;
   builder?: boolean;
@@ -642,5 +648,6 @@ type AIChatBoxProps = {
   placeholder?: string;
   conversationId?: string | null;
   onConversationCreated?: (conversationId: string) => void;
+  onConversationMissing?: () => void;
   onTitleUpdate?: (title: string) => void;
 };
