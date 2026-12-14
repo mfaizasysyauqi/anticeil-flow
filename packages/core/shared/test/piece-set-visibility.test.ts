@@ -1,4 +1,4 @@
-import { isComponentVisible, isPieceVisible, PieceSelectionMode } from '../../src/lib/piece-set'
+import { isComponentVisible, isPieceVisible, PieceSelectionMode } from '../src/lib/piece-set'
 
 describe('piece set visibility resolvers', () => {
     describe('isPieceVisible', () => {

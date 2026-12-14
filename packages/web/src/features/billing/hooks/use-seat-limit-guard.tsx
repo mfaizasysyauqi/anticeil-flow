@@ -52,6 +52,15 @@ export const useSeatLimitGuard = () => {
     return true;
   };
 
+  const hasSeatsFor = (additionalSeats: number): boolean => {
+    if (isNil(info) || !info.billingEnforced || isNil(info.plan.usersLimit)) {
+      return true;
+    }
+    return additionalSeats <= info.plan.usersLimit - info.usage.users;
+  };
+
+  const isOutOfSeats = !hasSeatsFor(1);
+
   const ensureSeatsAvailable = (additionalSeats: number): boolean => {
     const rawPlan = (info?.plan?.plan || platform?.plan?.plan || 'free').toLowerCase();
     const limit =
@@ -91,7 +100,13 @@ export const useSeatLimitGuard = () => {
     />
   );
 
-  return { handleSeatLimitError, ensureSeatsAvailable, seatLimitDialog };
+  return {
+    isOutOfSeats,
+    canBuySeats: isPlatformAdmin && !isNil(info) && !isNil(seatFeature),
+    handleSeatLimitError,
+    ensureSeatsAvailable,
+    seatLimitDialog,
+  };
 };
 
 function ContactAdminSeatsDialog({

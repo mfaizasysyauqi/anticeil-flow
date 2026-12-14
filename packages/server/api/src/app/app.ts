@@ -370,7 +370,8 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
                 getTheme: (params) => appearanceHelper.getTheme({ ...params, log }),
                 getPublicApiBaseUrl: (params) => embedSubdomainService(log).getPublicApiBaseUrl(params),
             }))
-            flowPublishHooks.set(() => ({ assertReferencesResolve: assertAgentsResolveInProject }))
+            flowPublishHooks.set(() => ({ assertReferencesResolve: assertAgentsResolveInProject,
+                findMissingRequiredActions: async () => null }))
             aiUsageHooks.set(agentConversationCreditsHooks)
             exceptionHandler.initializeSentry(system.get(AppSystemProp.SENTRY_DSN))
             systemJobHandlers.registerJobHandler(SystemJobName.HARD_DELETE_PLATFORM, (data) => platformTeardownJobs(app.log).hardDeletePlatformHandler(data))
@@ -413,7 +414,8 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
                 getTheme: (params) => appearanceHelper.getTheme({ ...params, log }),
                 getPublicApiBaseUrl: (params) => embedSubdomainService(log).getPublicApiBaseUrl(params),
             }))
-            flowPublishHooks.set(() => ({ assertReferencesResolve: assertAgentsResolveInProject }))
+            flowPublishHooks.set(() => ({ assertReferencesResolve: assertAgentsResolveInProject,
+                findMissingRequiredActions: async () => null }))
             aiUsageHooks.set(agentConversationCreditsHooks)
             break
         case ApEdition.COMMUNITY:

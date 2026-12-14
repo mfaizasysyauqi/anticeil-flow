@@ -9,6 +9,7 @@ import {
   SetupPaymentParams,
   AdjustUnconsumableFeatureQuantityParams,
   CancelSubscriptionRequest,
+  SelfServeTrialInfo,
 } from '@activepieces/shared';
 
 import { api } from '@/lib/api';
@@ -65,6 +66,12 @@ export const platformBillingApi = {
     return api.post<{ success: boolean; plan: string }>(
       '/v1/platform-billing/switch-plan',
       params,
+    );
+  },
+  startSelfServeTrial() {
+    return api.post<SelfServeTrialInfo>(
+      '/v1/platform-billing/self-serve-trial',
+      {},
     );
   },
   getProjectsUsage(params: {

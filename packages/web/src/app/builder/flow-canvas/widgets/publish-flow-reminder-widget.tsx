@@ -1,4 +1,4 @@
-import { isNil, Permission } from '@activepieces/core-utils';
+import { isNil, Permission, tryCatch } from '@activepieces/core-utils';
 import {
   FlowRun,
   FlowVersion,
@@ -8,6 +8,7 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { Info } from 'lucide-react';
+import { useState } from 'react';
 
 import { RightSideBarType } from '@/app/builder/types';
 import { LoadingSpinner } from '@/components/custom/spinner';
@@ -22,10 +23,15 @@ import { projectCollectionUtils } from '@/features/projects';
 import { useAuthorization } from '@/hooks/authorization-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
 
-import { useBuilderStateContext } from '../../builder-hooks';
+import { useBuilderStateContext, useBuilderStore } from '../../builder-hooks';
 
 import { runDiscard } from './discard-draft';
 import LargeWidgetWrapper from './large-widget-wrapper';
+import {
+  FailedRequiredActionsCheck,
+  RequiredActionsDialog,
+  useRequiredActionsCheck,
+} from './required-actions-dialog';
 
 const PublishFlowReminderWidget = () => {
   const [
@@ -39,6 +45,9 @@ const PublishFlowReminderWidget = () => {
     setRightSidebar,
     flowVersion,
     run,
+    savePendingEdits,
+    refreshDraftAfterFailedSave,
+    exitStepSettings,
   ] = useBuilderStateContext((state) => [
     state.saving,
     state.isPublishing,
@@ -50,7 +59,11 @@ const PublishFlowReminderWidget = () => {
     state.setRightSidebar,
     state.flowVersion,
     state.run,
+    state.savePendingEdits,
+    state.refreshDraftAfterFailedSave,
+    state.exitStepSettings,
   ]);
+  const store = useBuilderStore();
   const showShouldPublishButton = useShouldShowPublishButton({
     flowVersion,
     isPublishing,
@@ -72,23 +85,55 @@ const PublishFlowReminderWidget = () => {
       mutationFn: () =>
         runDiscard({
           flow,
+          savePendingEdits,
           overWriteDraftWithVersion,
           fetchFlow: flowsApi.get,
           setFlow,
-          setVersion,
+          setVersion: (version) => {
+            setVersion(version);
+            exitStepSettings();
+          },
         }),
     },
   );
+  const { checkRequiredActions, explainServerRejection } =
+    useRequiredActionsCheck();
+  const [failedRequiredActionsCheck, setFailedRequiredActionsCheck] =
+    useState<FailedRequiredActionsCheck | null>(null);
   const { mutateAsync: publish } = flowHooks.useChangeFlowStatus({
     flowId: flow.id,
     change: 'publish',
-    requiresApproval,
     onSuccess: (updatedFlow: PopulatedFlow) => {
       setFlow(updatedFlow);
       setVersion(updatedFlow.version);
     },
     setIsPublishing: setIsPublishing,
+    onRequiredActionsMissing: (params) => {
+      explainServerRejection(params)
+        .then(setFailedRequiredActionsCheck)
+        .catch(() => undefined);
+    },
   });
+  const handlePublish = async () => {
+    setIsPublishing(true);
+    const { error: saveError } = await tryCatch(async () => {
+      await savePendingEdits();
+      await refreshDraftAfterFailedSave();
+    });
+    if (!isNil(saveError)) {
+      setIsPublishing(false);
+      return;
+    }
+    const failedCheck = await checkRequiredActions(
+      store.getState().flowVersion,
+    );
+    if (failedCheck) {
+      setIsPublishing(false);
+      setFailedRequiredActionsCheck(failedCheck);
+      return;
+    }
+    await publish();
+  };
   const { mutateAsync: overWriteDraftWithVersion } =
     flowHooks.useOverWriteDraftWithVersion({
       onSuccess: (updatedFlow) => {
@@ -108,21 +153,19 @@ const PublishFlowReminderWidget = () => {
   });
   return (
     <LargeWidgetWrapper>
-      <div className="flex items-center gap-2 min-w-0 flex-1">
-        <Info className="size-4 shrink-0 text-muted-foreground" />
-        <span className="truncate text-xs sm:text-sm font-medium">
-          {showLoading ? loadingText : t('You have unpublished changes')}
-        </span>
+      <div className="flex items-center gap-2">
+        <Info className="size-5" />
+        {showLoading ? loadingText : t('You have unpublished changes')}
       </div>
       {showLoading ? (
-        <LoadingSpinner className="size-4 shrink-0 stroke-foreground" />
+        <LoadingSpinner className="size-5 stroke-gray-12" />
       ) : (
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-2">
           {!isNil(flow.publishedVersionId) && !isSaving && (
             <Button
               size="sm"
               variant="ghost"
-              className="hover:bg-accent/70 text-foreground text-xs px-2 h-8 hidden sm:inline-flex"
+              className="hover:bg-gray-4 text-gray-12"
               onClick={() => discardChange()}
             >
               {t('Discard changes')}
@@ -131,15 +174,15 @@ const PublishFlowReminderWidget = () => {
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <div className="tooltip-wrapper">
+              <div>
                 <Button
                   size="sm"
                   variant="default"
-                  className="z-50 text-xs sm:text-sm h-8 px-3 font-medium"
+                  className="z-50"
                   loading={isSaving}
                   //for e2e tests
                   name="Publish"
-                  onClick={() => publish()}
+                  onClick={handlePublish}
                   disabled={!isValid}
                 >
                   {requiresApproval ? t('Request approval') : t('Publish')}
@@ -153,6 +196,10 @@ const PublishFlowReminderWidget = () => {
           </Tooltip>
         </div>
       )}
+      <RequiredActionsDialog
+        failedCheck={failedRequiredActionsCheck}
+        onClose={() => setFailedRequiredActionsCheck(null)}
+      />
     </LargeWidgetWrapper>
   );
 };

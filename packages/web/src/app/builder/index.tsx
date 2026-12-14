@@ -1,7 +1,6 @@
+import { isNil } from '@activepieces/core-utils';
 import {
-  FlowAction,
   FlowActionType,
-  FlowTrigger,
   FlowTriggerType,
   flowStructureUtil,
 } from '@activepieces/shared';
@@ -12,7 +11,6 @@ import { usePrevious } from 'react-use';
 import { useBuilderStateContext } from '@/app/builder/builder-hooks';
 import { DataSelector } from '@/app/builder/data-selector';
 import { CanvasControls } from '@/app/builder/flow-canvas/canvas-controls';
-import { StepSettingsProvider } from '@/app/builder/step-settings/step-settings-context';
 import { RightSideBarType } from '@/app/builder/types';
 import { ChatDrawer } from '@/app/routes/chat/chat-drawer';
 import { ShowPoweredBy } from '@/components/custom/show-powered-by';
@@ -24,7 +22,6 @@ import {
 import { piecesHooks } from '@/features/pieces';
 import { platformHooks } from '@/hooks/platform-hooks';
 import { useElementSize } from '@/hooks/use-element-size';
-import { useResponsive } from '@/hooks/use-responsive';
 import { cn } from '@/lib/utils';
 
 import { BuilderHeader } from './builder-header/builder-header';
@@ -32,10 +29,11 @@ import { FlowCanvas } from './flow-canvas';
 import { flowCanvasHooks } from './flow-canvas/hooks';
 import { flowCanvasConsts } from './flow-canvas/utils/consts';
 import { BuilderBanner } from './flow-canvas/widgets/builder-banner';
+import { useFlowLock } from './flow-canvas/widgets/use-flow-lock';
 import { FlowVersionsList } from './flow-versions';
 import { RunsList } from './run-list';
 import { CursorPositionProvider } from './state/cursor-position-context';
-import { StepSettingsContainer } from './step-settings';
+import { StepSettingsPanel } from './step-settings/step-settings-panel';
 const animateResizeClassName = `transition-all `;
 
 const SPLIT_MODE_INITIAL_OPEN_SIZE_PX = 1000;
@@ -45,23 +43,23 @@ const DEFAULT_MIN_SIZE = '400px';
 const SPLIT_MODE_COLLAPSE_THRESHOLD_PX = 700;
 
 const BuilderPage = () => {
+  const { lockedBy, takeOver } = useFlowLock();
   const { platform } = platformHooks.useCurrentPlatform();
-  const { isMobile, isTablet } = useResponsive();
   const [
-    flowVersion,
     rightSidebar,
     selectedStepName,
     removeAllStepTestsListeners,
+    abortTestRunSubscription,
     selectedStep,
     stepDataPanelView,
     isStepDataPanelOpen,
     setStepDataPanelView,
     setStepDataPanelOpen,
   ] = useBuilderStateContext((state) => [
-    state.flowVersion,
     state.rightSidebar,
     state.selectedStep,
     state.removeAllStepTestsListeners,
+    state.abortTestRunSubscription,
     flowStructureUtil.getStep(
       state.selectedStep ?? '',
       state.flowVersion.trigger,
@@ -74,9 +72,13 @@ const BuilderPage = () => {
   useEffect(() => {
     return () => {
       removeAllStepTestsListeners();
+      abortTestRunSubscription();
     };
-  }, [removeAllStepTestsListeners]);
+  }, [removeAllStepTestsListeners, abortTestRunSubscription]);
   flowCanvasHooks.useShowBuilderIsSavingWarningBeforeLeaving();
+  flowCanvasHooks.useFlushPendingEditsOnLeave();
+  flowCanvasHooks.useRefreshDraftOnPush();
+  flowCanvasHooks.useRefreshDraftOnReconnectAndReturn();
   const middlePanelRef = useRef<HTMLDivElement>(null);
   const middlePanelSize = useElementSize(middlePanelRef);
   const [isDraggingHandle, setIsDraggingHandle] = useState(false);
@@ -100,25 +102,20 @@ const BuilderPage = () => {
   useLayoutEffect(() => {
     const handle = rightHandleRef.current;
     if (!handle) return;
-    if (rightSidebar === RightSideBarType.NONE || isMobile) {
+    if (rightSidebar === RightSideBarType.NONE) {
       handle.resize('0%');
       return;
     }
     const isInitialOpen = previousRightSidebar === RightSideBarType.NONE;
-    let targetSize: string | number = DEFAULT_SIDEBAR_SIZE;
-    if (isTablet) {
-      targetSize = prefersSplitLayout ? '65%' : '45%';
-    } else {
-      targetSize = prefersSplitLayout
-        ? isInitialOpen
-          ? SPLIT_MODE_INITIAL_OPEN_SIZE_PX
-          : SPLIT_MODE_SIDEBAR_SIZE_PX
-        : DEFAULT_SIDEBAR_SIZE;
-    }
+    const targetSize = prefersSplitLayout
+      ? isInitialOpen
+        ? SPLIT_MODE_INITIAL_OPEN_SIZE_PX
+        : SPLIT_MODE_SIDEBAR_SIZE_PX
+      : DEFAULT_SIDEBAR_SIZE;
     handle.resize(targetSize);
     const rafId = window.requestAnimationFrame(() => handle.resize(targetSize));
     return () => window.cancelAnimationFrame(rafId);
-  }, [prefersSplitLayout, previousRightSidebar, rightSidebar, isMobile, isTablet]);
+  }, [prefersSplitLayout, previousRightSidebar, rightSidebar]);
 
   useEffect(() => {
     if (!isSplitForPiece || !isDraggingHandle) return;
@@ -156,35 +153,12 @@ const BuilderPage = () => {
   const [hasCanvasBeenInitialised, setHasCanvasBeenInitialised] =
     useState(false);
 
-  const sidebarContent = (
-    <div ref={rightSidePanelRef} className="h-full w-full bg-background overflow-hidden flex flex-col">
-      {rightSidebar === RightSideBarType.PIECE_SETTINGS &&
-        selectedStep && (
-          <StepSettingsProvider
-            pieceModel={pieceModel}
-            pieceModelNotFound={pieceModelNotFound}
-            selectedStep={selectedStep}
-            key={constructContainerKey({
-              flowVersionId: flowVersion.id,
-              step: selectedStep,
-              hasPieceModelLoaded: !!pieceModel,
-            })}
-          >
-            <StepSettingsContainer />
-          </StepSettingsProvider>
-        )}
-      {rightSidebar === RightSideBarType.RUNS && <RunsList />}
-      {rightSidebar === RightSideBarType.VERSIONS && <FlowVersionsList />}
-    </div>
-  );
-
   return (
     <div className="flex h-full w-full flex-col relative max-h-[100vh]">
       <div className="z-40">
-        <BuilderHeader />
+        <BuilderHeader isFlowLocked={!isNil(lockedBy)} />
       </div>
-
-      <ResizablePanelGroup orientation="horizontal" className="flex-1 min-h-0 relative">
+      <ResizablePanelGroup orientation="horizontal">
         <ResizablePanel defaultSize="100%" id="flow-canvas">
           <div ref={middlePanelRef} className="relative h-full w-full">
             <CursorPositionProvider>
@@ -193,7 +167,7 @@ const BuilderPage = () => {
               ></FlowCanvas>
             </CursorPositionProvider>
 
-            <BuilderBanner />
+            <BuilderBanner lockedBy={lockedBy} takeOver={takeOver} />
             {middlePanelRef.current &&
               middlePanelRef.current.clientWidth > 0 && (
                 <CanvasControls
@@ -216,15 +190,13 @@ const BuilderPage = () => {
         </ResizablePanel>
 
         <ResizableHandle
-          disabled={rightSidebar === RightSideBarType.NONE || isMobile}
-          withHandle={rightSidebar !== RightSideBarType.NONE && !isMobile}
+          disabled={rightSidebar === RightSideBarType.NONE}
+          withHandle={rightSidebar !== RightSideBarType.NONE}
           onPointerDown={() => setIsDraggingHandle(true)}
           onPointerUp={() => setIsDraggingHandle(false)}
           onPointerCancel={() => setIsDraggingHandle(false)}
           className={
-            rightSidebar === RightSideBarType.NONE || isMobile
-              ? 'hidden pointer-events-none'
-              : ''
+            rightSidebar === RightSideBarType.NONE ? 'bg-transparent' : ''
           }
         />
 
@@ -234,26 +206,17 @@ const BuilderPage = () => {
           collapsedSize="0%"
           defaultSize="0%"
           minSize={
-            rightSidebar === RightSideBarType.NONE || isMobile
-              ? '0%'
-              : isTablet
-              ? '35%'
-              : DEFAULT_MIN_SIZE
+            rightSidebar === RightSideBarType.NONE ? '0%' : DEFAULT_MIN_SIZE
           }
           maxSize={
-            rightSidebar === RightSideBarType.NONE || isMobile
+            rightSidebar === RightSideBarType.NONE
               ? '0%'
-              : isTablet
-              ? prefersSplitLayout
-                ? '95%'
-                : '75%'
               : prefersSplitLayout
               ? '95%'
               : '60%'
           }
-          className={cn('min-w-0 bg-background z-30', {
+          className={cn('min-w-0 bg-gray-1 z-30', {
             [animateResizeClassName]: !isDraggingHandle,
-            hidden: isMobile,
           })}
           style={{
             transitionDuration: `${
@@ -261,20 +224,16 @@ const BuilderPage = () => {
             }ms`,
           }}
         >
-          {!isMobile && sidebarContent}
+          <div ref={rightSidePanelRef} className="h-full w-full">
+            <StepSettingsPanel
+              pieceModel={pieceModel}
+              pieceModelNotFound={pieceModelNotFound}
+            />
+            {rightSidebar === RightSideBarType.RUNS && <RunsList />}
+            {rightSidebar === RightSideBarType.VERSIONS && <FlowVersionsList />}
+          </div>
         </ResizablePanel>
       </ResizablePanelGroup>
-
-      {isMobile && rightSidebar !== RightSideBarType.NONE && (
-        <div
-          className="fixed inset-x-0 bottom-0 z-50 bg-background flex flex-col animate-in fade-in zoom-in-95 duration-150"
-          style={{
-            top: `${flowCanvasConsts.BUILDER_HEADER_HEIGHT}px`,
-          }}
-        >
-          {sidebarContent}
-        </div>
-      )}
 
       <ChatDrawer />
     </div>
@@ -283,37 +242,3 @@ const BuilderPage = () => {
 
 BuilderPage.displayName = 'BuilderPage';
 export { BuilderPage };
-
-function constructContainerKey({
-  flowVersionId,
-  step,
-  hasPieceModelLoaded,
-}: {
-  flowVersionId: string;
-  step?: FlowAction | FlowTrigger;
-  hasPieceModelLoaded: boolean;
-}) {
-  const stepName = step?.name;
-  const triggerOrActionName =
-    step?.type === FlowTriggerType.PIECE
-      ? step?.settings.triggerName
-      : step?.settings.actionName;
-  const pieceName =
-    step?.type === FlowTriggerType.PIECE || step?.type === FlowActionType.PIECE
-      ? step?.settings.pieceName
-      : undefined;
-  const pieceVersion =
-    step?.type === FlowTriggerType.PIECE || step?.type === FlowActionType.PIECE
-      ? step?.settings.pieceVersion
-      : undefined;
-  //we need to re-render the step settings form when the step is skipped, so when the user edits the settings after setting it to skipped the changes are reflected in the update request
-  const isSkipped =
-    step?.type != FlowTriggerType.EMPTY &&
-    step?.type != FlowTriggerType.PIECE &&
-    step?.skip;
-  return `${flowVersionId}-${stepName ?? ''}-${triggerOrActionName ?? ''}-${
-    pieceName ?? ''
-  }-${pieceVersion ?? ''}-${'skipped-' + !!isSkipped}-${
-    hasPieceModelLoaded ? 'loaded' : 'not-loaded'
-  }`;
-}

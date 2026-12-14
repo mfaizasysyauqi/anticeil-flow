@@ -12,6 +12,7 @@ import {
   Hash,
 } from 'lucide-react';
 
+import { StatusDot } from '@/app/components/admin';
 import { RowDataWithActions } from '@/components/custom/data-table';
 import { DataTableColumnHeader } from '@/components/custom/data-table/data-table-column-header';
 import { TruncatedColumnTextValue } from '@/components/custom/data-table/truncated-column-text-value';
@@ -21,6 +22,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { MemberStatus } from '@/lib/statuses';
+import { cn } from '@/lib/utils';
 
 import { formatUtils } from '@/lib/format-utils';
 
@@ -36,7 +39,7 @@ export const createUsersTableColumns = (
 ): ColumnDefWithAccessorKey[] => [
   {
     accessorKey: 'identity',
-    size: 320,
+    size: 260,
     header: ({ column }) => (
       <DataTableColumnHeader
         column={column}
@@ -58,7 +61,7 @@ export const createUsersTableColumns = (
           {isInvitation && (
             <Tooltip>
               <TooltipTrigger>
-                <Info className="h-4 w-4 text-orange-700" />
+                <Info className="size-4 text-gray-11" />
               </TooltipTrigger>
               <TooltipContent>
                 <p>{t('Pending Invitation')}</p>
@@ -66,13 +69,14 @@ export const createUsersTableColumns = (
             </Tooltip>
           )}
           <div
-            className={`flex flex-col gap-0.5 ${
-              isInvitation ? 'text-orange-700' : ''
-            }`}
+            className={cn(
+              'flex flex-col gap-0.5',
+              isInvitation && 'text-gray-11',
+            )}
           >
             {showEmail && (
               <div className="flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <Mail className="h-3.5 w-3.5 shrink-0 text-gray-11" />
                 <TruncatedColumnTextValue
                   value={displayEmail}
                   className="max-w-[200px] 2xl:max-w-[280px]"
@@ -81,7 +85,7 @@ export const createUsersTableColumns = (
             )}
             {externalId && (
               <div className="flex items-center gap-1.5">
-                <Hash className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <Hash className="h-3.5 w-3.5 shrink-0 text-gray-11" />
                 <TruncatedColumnTextValue
                   value={externalId}
                   className="max-w-[200px] 2xl:max-w-[280px]"
@@ -89,7 +93,7 @@ export const createUsersTableColumns = (
               </div>
             )}
             {!showEmail && !externalId && (
-              <span className="text-muted-foreground">-</span>
+              <span className="text-gray-11">-</span>
             )}
           </div>
         </div>
@@ -98,13 +102,13 @@ export const createUsersTableColumns = (
   },
   {
     accessorKey: 'name',
-    size: 210,
+    size: 170,
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title={t('Name')} icon={Tag} />
     ),
     cell: ({ row }) => {
       if (row.original.type === 'invitation') {
-        return <div className="text-muted-foreground">-</div>;
+        return <div className="text-gray-11">-</div>;
       }
       return (
         <TruncatedColumnTextValue
@@ -172,7 +176,7 @@ export const createUsersTableColumns = (
     ),
     cell: ({ row }) => {
       if (row.original.type === 'invitation') {
-        return <div className="text-muted-foreground">-</div>;
+        return <div className="text-gray-11">-</div>;
       }
       return row.original.data.lastActiveDate ? (
         <div className="text-left">
@@ -195,14 +199,15 @@ export const createUsersTableColumns = (
     ),
     cell: ({ row }) => {
       if (row.original.type === 'invitation') {
-        return <div className="text-left text-orange-700">{t('Pending')}</div>;
+        return (
+          <StatusDot status={MemberStatus.INVITED}>{t('Pending')}</StatusDot>
+        );
       }
+      const status = row.original.data.status;
       return (
-        <div className="text-left">
-          {row.original.data.status === UserStatus.ACTIVE
-            ? t('Activated')
-            : t('Deactivated')}
-        </div>
+        <StatusDot status={status}>
+          {status === UserStatus.ACTIVE ? t('Activated') : t('Deactivated')}
+        </StatusDot>
       );
     },
   },

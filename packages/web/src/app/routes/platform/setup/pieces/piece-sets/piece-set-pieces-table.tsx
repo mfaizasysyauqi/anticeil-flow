@@ -13,7 +13,8 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import { DataTable, RowDataWithActions } from '@/components/custom/data-table';
+import { AdminDataTable } from '@/app/components/admin';
+import { RowDataWithActions } from '@/components/custom/data-table';
 import { DataTableColumnHeader } from '@/components/custom/data-table/data-table-column-header';
 import { DataTableSelectPopover } from '@/components/custom/data-table/data-table-select-popover';
 import { Badge } from '@/components/ui/badge';
@@ -196,7 +197,7 @@ export const PieceSetPiecesTable = ({ pieceSet }: PieceSetPiecesTableProps) => {
                         !included && 'opacity-50',
                       )}
                     >
-                      <Badge variant="accent">
+                      <Badge variant="secondary">
                         {curated
                           ? t('{count} of {total} included', {
                               count: selectedCount,
@@ -232,6 +233,8 @@ export const PieceSetPiecesTable = ({ pieceSet }: PieceSetPiecesTableProps) => {
               <div className="flex items-center justify-end">
                 <Switch
                   {...adminControl(AdminControl.PIECE_SETS_PIECE_TOGGLE)}
+                  data-testid="piece-set-piece-toggle"
+                  aria-label={row.original.displayName}
                   checked={included}
                   onCheckedChange={() => togglePiece(row.original.name)}
                 />
@@ -273,12 +276,12 @@ export const PieceSetPiecesTable = ({ pieceSet }: PieceSetPiecesTableProps) => {
 
   return (
     <>
-      <DataTable
+      <AdminDataTable
         emptyStateTextTitle={t('No pieces found')}
         emptyStateTextDescription={t(
           'Start by installing pieces that you want to use in your automations',
         )}
-        emptyStateIcon={<Package className="size-14" />}
+        emptyStateIcon={<Package />}
         columns={columns}
         filters={[
           {

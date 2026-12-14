@@ -1,93 +1,42 @@
 import { ApEdition, ApFlagId } from '@activepieces/shared';
 import { t } from 'i18next';
-import {
-  BarChart3,
-  ChevronRight,
-  CreditCard,
-  Crown,
-  Hash,
-  Key,
-  KeyRound,
-  LogIn,
-  Menu,
-  ShieldCheck,
-  X,
-} from 'lucide-react';
-import { ComponentType, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
 
 import { McpSvg } from '@/assets/img/custom/mcp';
-import {
-  ChevronLeftIcon,
-  ChevronLeftIconHandle,
-} from '@/components/icons/chevron-left';
+import { ChartLineIcon } from '@/components/icons/chart-line';
 import { FileHeartIcon } from '@/components/icons/file-heart';
+import { FileJson2Icon } from '@/components/icons/file-json2';
+import { FrameIcon } from '@/components/icons/frame';
+import { KeyRoundIcon } from '@/components/icons/key-round';
 import { LayoutGridIcon } from '@/components/icons/layout-grid';
+import { LogInIcon } from '@/components/icons/log-in';
 import { MousePointerClickIcon } from '@/components/icons/mouse-pointer-click';
 import { PuzzleIcon } from '@/components/icons/puzzle';
+import { ReceiptIcon } from '@/components/icons/receipt';
 import { ServerIcon } from '@/components/icons/server';
 import { SettingsIcon } from '@/components/icons/settings';
 import { Settings2Icon } from '@/components/icons/settings2';
 import { SparklesIcon } from '@/components/icons/sparkles';
+import { SquareDashedBottomCodeIcon } from '@/components/icons/square-dashed-bottom-code';
 import { UnplugIcon } from '@/components/icons/unplug';
 import { UsersIcon } from '@/components/icons/users';
-import { buttonVariants } from '@/components/ui/button';
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import {
-  Sidebar,
-  SidebarProvider,
-  SidebarContent,
-  SidebarFooter,
-  SidebarMenu,
-  SidebarHeader,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  SidebarSeparator,
+  SidebarMenu,
 } from '@/components/ui/sidebar-shadcn';
-import { useAuthorization } from '@/hooks/authorization-hooks';
+import { PLATFORM_FEATURES } from '@/features/billing';
+import { workerGroupsLock } from '@/features/platform-admin';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
-import { determineDefaultRoute } from '@/lib/route-utils';
-import { cn } from '@/lib/utils';
 
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { ApSidebarItem, SidebarItemType } from '../ap-sidebar-item';
 
-import { ApSidebarItem } from '../ap-sidebar-item';
-import { SidebarUser } from '../sidebar-user';
-
-export function PlatformSidebar() {
+export function PlatformNav() {
   const { platform } = platformHooks.useCurrentPlatform();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
-  const { checkAccess } = useAuthorization();
-  const location = useLocation();
-  const defaultRoute = determineDefaultRoute({
-    checkAccess,
-    chatEnabled: platform.plan.chatEnabled,
-  });
-  const chevronRef = useRef<ChevronLeftIconHandle>(null);
 
-  type SidebarItemDef = {
-    to: string;
-    label: string;
-    icon?: ComponentType<{ className?: string }>;
-    isCrown?: boolean;
-    subItems?: { to: string; label: string; isCrown?: boolean }[];
-  };
-
-  const groups: {
-    label: string;
-    items: SidebarItemDef[];
-  }[] = [
+  const groups: { label: string; items: PlatformNavItem[] }[] = [
     {
       label: t('Platform'),
       items: [
@@ -101,11 +50,12 @@ export function PlatformSidebar() {
           label: t('Users'),
           icon: UsersIcon,
           subItems: [
-            { to: '/platform/users', label: t('Members') },
+            { to: '/platform/users', label: t('Members'), end: true },
             {
-              to: '/platform/security/project-roles',
-              label: t('Project Roles'),
-              isCrown: !platform.plan.projectRolesEnabled,
+              to: '/platform/users/roles',
+              label: t('Roles & Access'),
+              locked: !platform.plan.projectRolesEnabled,
+              featureKey: PLATFORM_FEATURES.projectRoles.featureKey,
             },
           ],
         },
@@ -114,11 +64,12 @@ export function PlatformSidebar() {
           label: t('Connections'),
           icon: UnplugIcon,
           subItems: [
-            { to: '/platform/connections', label: t('All') },
+            { to: '/platform/connections', label: t('All'), end: true },
             {
-              to: '/platform/setup/connections',
+              to: '/platform/connections/global',
               label: t('Global Connections'),
-              isCrown: !platform.plan.globalConnectionsEnabled,
+              locked: !platform.plan.globalConnectionsEnabled,
+              featureKey: PLATFORM_FEATURES.globalConnections.featureKey,
             },
           ],
         },
@@ -128,32 +79,44 @@ export function PlatformSidebar() {
       label: t('Catalogue'),
       items: [
         {
-          to: '/platform/setup/pieces',
+          to: '/platform/pieces',
           label: t('Pieces'),
           icon: PuzzleIcon,
           subItems: [
-            { to: '/platform/setup/pieces', label: t('Pieces') },
+            { to: '/platform/pieces', label: t('Pieces'), end: true },
             {
-              to: '/platform/setup/pieces?tab=piece-sets',
+              to: '/platform/pieces/piece-sets',
               label: t('Piece Sets'),
-              isCrown: !platform.plan.managePiecesEnabled,
+              locked: !platform.plan.managePiecesEnabled,
+              featureKey: PLATFORM_FEATURES.pieces.featureKey,
             },
           ],
         },
         {
-          to: '/platform/setup/templates',
+          to: '/platform/templates',
           label: t('Templates'),
           icon: LayoutGridIcon,
-          isCrown: !platform.plan.manageTemplatesEnabled,
+          locked: !platform.plan.manageTemplatesEnabled,
+          featureKey: PLATFORM_FEATURES.templates.featureKey,
         },
         {
-          to: '/platform/setup/ai',
+          to: '/platform/ai',
           label: t('AI Center'),
           icon: SparklesIcon,
-          subItems: [
-            { to: '/platform/setup/ai/providers', label: t('Providers') },
-            { to: '/platform/setup/ai/capabilities', label: t('Capabilities') },
-          ],
+          locked: !platform.plan.aiProvidersEnabled,
+          featureKey: PLATFORM_FEATURES.aiProviders.featureKey,
+          subItems:
+            edition === ApEdition.COMMUNITY
+              ? undefined
+              : [
+                  { to: '/platform/ai', label: t('Providers'), end: true },
+                  { to: '/platform/ai/tiers', label: t('Tiers') },
+                  {
+                    to: '/platform/ai/capabilities',
+                    label: t('Capabilities'),
+                  },
+                  { to: '/platform/ai/usage', label: t('Usage') },
+                ],
         },
       ],
     },
@@ -161,16 +124,38 @@ export function PlatformSidebar() {
       label: t('Security'),
       items: [
         {
-          to: '/platform/security/secret-managers',
-          label: t('Secret Managers'),
-          icon: Key,
-          isCrown: !platform.plan.secretManagersEnabled,
+          to: '/platform/sso',
+          label: t('Authentication'),
+          icon: LogInIcon,
+          locked: !platform.plan.ssoEnabled,
+          featureKey: PLATFORM_FEATURES.sso.featureKey,
         },
         {
-          to: '/platform/security/audit-logs',
+          to: '/platform/secret-managers',
+          label: t('Secret Managers'),
+          icon: KeyRoundIcon,
+          locked: !platform.plan.secretManagersEnabled,
+          featureKey: PLATFORM_FEATURES.secretManagers.featureKey,
+        },
+        {
+          to: '/platform/audit-log',
           label: t('Audit Logs'),
-          icon: ShieldCheck,
-          isCrown: !platform.plan.auditLogEnabled,
+          icon: SquareDashedBottomCodeIcon,
+          subItems: [
+            {
+              to: '/platform/audit-log',
+              label: t('Events'),
+              end: true,
+              locked: !platform.plan.auditLogEnabled,
+              featureKey: PLATFORM_FEATURES.auditLogs.featureKey,
+            },
+            {
+              to: '/platform/audit-log/streaming',
+              label: t('Event Streaming'),
+              locked: !platform.plan.eventStreamingEnabled,
+              featureKey: PLATFORM_FEATURES.eventStreaming.featureKey,
+            },
+          ],
         },
       ],
     },
@@ -178,24 +163,26 @@ export function PlatformSidebar() {
       label: t('Developers'),
       items: [
         {
-          to: '/platform/security/api-keys',
+          to: '/platform/api-keys',
           label: t('API Keys'),
-          icon: KeyRound,
+          icon: FileJson2Icon,
+          locked: !platform.plan.apiKeysEnabled,
+          featureKey: PLATFORM_FEATURES.apiKeys.featureKey,
         },
         {
-          to: '/platform/security/embed',
+          to: '/platform/embedding',
           label: t('Embedding'),
-          icon: Hash,
-          isCrown: !platform.plan.embeddingEnabled,
+          icon: FrameIcon,
+          locked: !platform.plan.embeddingEnabled,
+          featureKey: PLATFORM_FEATURES.embedding.featureKey,
         },
         {
-          to: '/platform/setup/mcp',
+          to: '/platform/mcp',
           label: t('MCP Server'),
           icon: McpSvg,
           subItems: [
-            { to: '/platform/setup/mcp', label: t('Connection') },
-            { to: '/platform/setup/mcp?tab=tools', label: t('Tools') },
-            { to: '/platform/setup/mcp?tab=activity', label: t('Activity') },
+            { to: '/platform/mcp', label: t('Tools'), end: true },
+            { to: '/platform/mcp/activity', label: t('Activity') },
           ],
         },
       ],
@@ -204,31 +191,46 @@ export function PlatformSidebar() {
       label: t('Operations'),
       items: [
         {
-          to: '/platform/infrastructure/workers',
+          to: '/platform/workers',
           label: t('Workers'),
           icon: ServerIcon,
+          subItems: [
+            {
+              to: '/platform/workers',
+              label: t('Health'),
+              end: true,
+            },
+            {
+              to: '/platform/workers/groups',
+              label: t('Worker groups'),
+              locked:
+                workerGroupsLock.reason({ edition, plan: platform.plan }) !==
+                null,
+            },
+          ],
         },
         {
-          to: '/platform/infrastructure/health',
+          to: '/platform/health',
           label: t('Health'),
           icon: FileHeartIcon,
           subItems: [
             {
-              to: '/platform/infrastructure/health',
+              to: '/platform/health',
               label: t('System Health'),
+              end: true,
             },
             {
-              to: '/platform/infrastructure/health?tab=runs',
+              to: '/platform/health/runs',
               label: t('Runs Health'),
             },
             {
-              to: '/platform/infrastructure/health?tab=queue',
+              to: '/platform/health/queue',
               label: t('Queue Health'),
             },
           ],
         },
         {
-          to: '/platform/infrastructure/triggers',
+          to: '/platform/triggers',
           label: t('Triggers'),
           icon: MousePointerClickIcon,
         },
@@ -238,192 +240,63 @@ export function PlatformSidebar() {
       label: t('Account'),
       items: [
         {
-          to: '/platform/setup/general',
+          to: '/platform/general',
           label: t('General'),
           icon: SettingsIcon,
         },
         {
           to: '/platform/billing',
           label: t('Billing & subscription'),
-          icon: CreditCard,
+          icon: ReceiptIcon,
+          locked: edition === ApEdition.COMMUNITY,
         },
         {
           to: '/platform/usage',
           label: t('Usage'),
-          icon: BarChart3,
+          icon: ChartLineIcon,
+          locked: edition === ApEdition.COMMUNITY,
         },
+        ...(edition === ApEdition.CLOUD
+          ? []
+          : [
+              {
+                to: '/platform/configurations',
+                label: t('Configurations'),
+                icon: Settings2Icon,
+              },
+            ]),
       ],
     },
   ];
 
   return (
-    <Sidebar collapsible="none" className="border-r-0! w-full h-full bg-sidebar flex flex-col">
-      <SidebarHeader className="pb-2">
-        <Link
-          to={defaultRoute}
-          className={cn(
-            buttonVariants({ variant: 'ghost' }),
-            'w-full justify-start gap-2 px-2',
-          )}
-          onMouseEnter={() => chevronRef.current?.startAnimation()}
-          onMouseLeave={() => chevronRef.current?.stopAnimation()}
-        >
-          <ChevronLeftIcon ref={chevronRef} className="size-4" size={16} />
-          <span className="truncate text-sm">{t('Back to app')}</span>
-        </Link>
-      </SidebarHeader>
-      <div className="flex-1 overflow-y-auto">
-        <SidebarContent className="gap-0">
-          {groups.map((group, idx) => (
-            <SidebarGroup key={group.label} className="cursor-default shrink-0">
-              {idx > 0 && <SidebarSeparator className="mb-3" />}
-              <SidebarGroupLabel>
-                {group.label}
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {group.items.map((item) => {
-                    if (item.subItems) {
-                      const isAnySubActive = item.subItems.some((sub) => {
-                        const basePath = sub.to.split('?')[0];
-                        return (
-                          location.pathname === basePath ||
-                          location.pathname.startsWith(basePath + '/')
-                        );
-                      });
-                      return (
-                        <Collapsible
-                          key={item.label}
-                          defaultOpen={true}
-                          className="group/collapsible"
-                        >
-                          <SidebarMenuItem>
-                            <CollapsibleTrigger asChild>
-                              <SidebarMenuButton
-                                className={cn(
-                                   'w-full justify-between cursor-pointer',
-                                   isAnySubActive && 'font-medium',
-                                )}
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  {item.icon && (
-                                    <item.icon className="size-4 pointer-events-none shrink-0" />
-                                  )}
-                                  <span className="text-sm font-normal truncate">
-                                    {item.label}
-                                  </span>
-                                  {item.isCrown && (
-                                    <Crown className="size-3.5 shrink-0 text-foreground opacity-80 ml-0.5" />
-                                  )}
-                                </div>
-                                <ChevronRight className="size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 shrink-0" />
-                              </SidebarMenuButton>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent>
-                              <SidebarMenuSub className="mr-0 pr-0 ml-[15px] pl-3.5 border-l-2 border-border gap-1 my-1">
-                                {item.subItems.map((sub, sIdx) => {
-                                  const currentFull =
-                                    location.pathname + location.search;
-                                  const isSubActive = sub.to.includes('?')
-                                    ? currentFull === sub.to
-                                    : (location.pathname === sub.to &&
-                                        !location.search) ||
-                                      (sub.to ===
-                                        '/platform/setup/ai/providers' &&
-                                        (location.pathname ===
-                                          '/platform/setup/ai' ||
-                                          location.pathname ===
-                                            '/platform/setup/ai/providers')) ||
-                                      (sub.to ===
-                                        '/platform/setup/ai/capabilities' &&
-                                        (location.pathname ===
-                                          '/platform/setup/ai-capabilities' ||
-                                          location.pathname ===
-                                            '/platform/setup/ai/capabilities'));
-                                  return (
-                                    <SidebarMenuSubItem key={`${sub.to}-${sIdx}`}>
-                                      <SidebarMenuSubButton
-                                        asChild
-                                        isActive={isSubActive}
-                                        className={cn(
-                                          'cursor-pointer transition-colors text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent rounded-md px-2.5 py-1.5 h-8 w-full',
-                                          isSubActive &&
-                                            'bg-sidebar-accent! text-sidebar-accent-foreground! font-medium',
-                                        )}
-                                      >
-                                        <Link
-                                          to={sub.to}
-                                          className="flex items-center justify-between w-full"
-                                        >
-                                          <span className="truncate">
-                                            {sub.label}
-                                          </span>
-                                          {sub.isCrown && (
-                                            <Crown className="size-3.5 shrink-0 text-foreground opacity-80 ml-auto" />
-                                          )}
-                                        </Link>
-                                      </SidebarMenuSubButton>
-                                    </SidebarMenuSubItem>
-                                  );
-                                })}
-                              </SidebarMenuSub>
-                            </CollapsibleContent>
-                          </SidebarMenuItem>
-                        </Collapsible>
-                      );
-                    }
-                    return (
-                      <ApSidebarItem
-                        type="link"
-                        key={item.label}
-                        to={item.to}
-                        label={item.label}
-                        icon={item.icon}
-                        isCrown={item.isCrown}
-                      />
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          ))}
-        </SidebarContent>
-      </div>
-
-      <SidebarFooter className="pb-3">
-        <SidebarUser />
-      </SidebarFooter>
-    </Sidebar>
+    <>
+      {groups.map((group) => (
+        <SidebarGroup key={group.label} className="py-1">
+          <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {group.items.map((item) => (
+                <ApSidebarItem
+                  type="link"
+                  key={item.to}
+                  to={item.to}
+                  label={item.label}
+                  icon={item.icon}
+                  locked={item.locked}
+                  featureKey={item.featureKey}
+                  subItems={item.subItems}
+                />
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ))}
+    </>
   );
 }
 
-export function MobilePlatformSidebarSheet({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="left"
-        hideCloseButton
-        className="w-72 max-w-[85vw] p-0 bg-sidebar border-r border-sidebar-border flex flex-col h-full overflow-hidden"
-      >
-        <div 
-          className="flex h-full w-full flex-col overflow-y-auto"
-          onClick={(e) => {
-            const target = e.target as HTMLElement;
-            if (target.closest('a') || target.closest('button')) {
-              onOpenChange(false);
-            }
-          }}
-        >
-          <PlatformSidebar />
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
+type PlatformNavItem = Pick<
+  SidebarItemType,
+  'to' | 'label' | 'icon' | 'locked' | 'featureKey' | 'subItems'
+>;

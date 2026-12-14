@@ -4,27 +4,21 @@ import {
   ApFlagId,
   PlanName,
   PlatformBillingInformation,
+  SelfServeTrialState,
 } from '@activepieces/shared';
-import { useQueryClient } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 import { t } from 'i18next';
-import { ArrowUpRight, BadgeCheck, ExternalLink, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, RefreshCw } from 'lucide-react';
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
+import {
+  AdminPage,
+  AdminPageHeader,
+  adminSurface,
+} from '@/app/components/admin';
 import { BillingPageShell } from '@/app/components/billing-page-shell';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import {
   CurrentSubscriptionCard,
@@ -34,106 +28,80 @@ import {
   CancelSubscriptionDialog,
   KeepPlanDialog,
   planSelectorUtils,
+  LicenseKey,
   UsersCard,
   billingMutations,
   billingUtils,
-  refreshBillingCaches,
+  SelfServeTrialBillingStatus,
   useCancelSubscriptionGuard,
-  useManagePlanDialogStore,
+  billingDialogHooks,
 } from '@/features/billing';
-import { platformBillingApi } from '@/features/billing/api/billing-plans-api';
+import { InviteRewardBillingLink } from '@/features/members';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
+import { AdminControl, adminControl } from '@/lib/admin-control';
 
-export default function Billing() {
+import { UsageTab } from './usage-tab';
+
+export function BillingPlanTab() {
   return (
-    <BillingPageShell
-      lockTitle={t('Unlock Billing Page')}
-      errorMessage={t('Failed to load billing information')}
-    >
+    <BillingPageShell lockTitle={t('Unlock Billing & Usage')}>
       {({ platform, info }) => (
-        <BillingPageDetails platform={platform} info={info} />
+        <AdminPage>
+          <AdminPageHeader
+            title={t('Billing & subscription')}
+            description={t(
+              'For questions about billing contact us at support@activepieces.com',
+            )}
+          >
+            <BillingRefreshButton />
+          </AdminPageHeader>
+          <PlanTab platform={platform} info={info} />
+        </AdminPage>
       )}
     </BillingPageShell>
   );
 }
 
-function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
-  const queryClient = useQueryClient();
-  const { openDialog } = useManagePlanDialogStore();
+export function BillingUsageTab() {
+  return (
+    <BillingPageShell lockTitle={t('Unlock Billing & Usage')}>
+      {({ platform, info }) => <UsageTab platform={platform} info={info} />}
+    </BillingPageShell>
+  );
+}
+
+function BillingRefreshButton() {
+  const { mutate: refreshBilling, isPending: isRefreshing } =
+    billingMutations.useRefreshSubscription();
+
+  return (
+    <Button
+      {...adminControl(AdminControl.BILLING_REFRESH_RUN)}
+      variant="outline"
+      loading={isRefreshing}
+      onClick={() =>
+        refreshBilling(undefined, {
+          onSuccess: () => toast.success(t('Billing information refreshed')),
+        })
+      }
+    >
+      <RefreshCw className="size-4" />
+      {t('Refresh')}
+    </Button>
+  );
+}
+
+function PlanTab({ platform, info }: PlanTabProps) {
+  const { openDialog } = billingDialogHooks.useManagePlanDialogStore();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const isCommunity = edition === ApEdition.COMMUNITY;
   const { mutate: redirectToPortalSession, isPending: isOpeningPortal } =
     billingMutations.usePortalLink();
   const [isKeepPlanOpen, setIsKeepPlanOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
-  const [isVerifyOpen, setIsVerifyOpen] = useState(false);
-  const [verifyOrderId, setVerifyOrderId] = useState('');
-  const [isVerifying, setIsVerifying] = useState(false);
-
   const { cancelWithSeatCheck, deactivateUsersDialog } =
     useCancelSubscriptionGuard();
-  const { mutate: refreshBilling, isPending: isRefreshing } =
-    billingMutations.useRefreshSubscription();
-
-  // Auto-check pending order from localStorage on mount
-  React.useEffect(() => {
-    try {
-      const stored = localStorage.getItem('anticeil_pending_order');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        // Remove immediately so it never runs repeatedly on future page reloads
-        localStorage.removeItem('anticeil_pending_order');
-
-        const isFresh = parsed?.timestamp ? Date.now() - parsed.timestamp < 30 * 60 * 1000 : false;
-        if (parsed?.orderId && isFresh) {
-          setVerifyOrderId(parsed.orderId);
-          platformBillingApi
-            .verifyMidtransPayment({ orderId: parsed.orderId })
-            .then((res) => {
-              if (res.success) {
-                toast.success(
-                  t('Pembayaran berhasil diverifikasi! Paket {plan} telah aktif.', {
-                    plan: (res.plan || 'Plus').toUpperCase(),
-                  }),
-                );
-                refreshBilling(undefined);
-                refreshBillingCaches(queryClient);
-              }
-            })
-            .catch(() => {});
-        }
-      }
-    } catch (e) {}
-  }, []);
-
-  const handleVerify = async (idToVerify?: string) => {
-    const targetId = (idToVerify || verifyOrderId).trim();
-    setIsVerifying(true);
-    try {
-      const res = await platformBillingApi.verifyMidtransPayment(
-        targetId ? { orderId: targetId } : {},
-      );
-      if (res.success) {
-        try { localStorage.removeItem('anticeil_pending_order'); } catch (e) {}
-        toast.success(res.message || t('Pembayaran berhasil diverifikasi! Paket telah aktif.'));
-        setIsVerifyOpen(false);
-        refreshBilling(undefined);
-        refreshBillingCaches(queryClient);
-        await queryClient.invalidateQueries();
-      } else {
-        toast.info(res.message || t('Pembayaran belum terkonfirmasi oleh Midtrans.'));
-      }
-    } catch (err: any) {
-      toast.error(
-        err?.response?.data?.message ||
-          err?.message ||
-          t('Gagal memverifikasi pembayaran. Pastikan Order ID benar.'),
-      );
-    } finally {
-      setIsVerifying(false);
-    }
-  };
 
   const isCloud = edition === ApEdition.CLOUD;
 
@@ -151,75 +119,20 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
         total: appSumoAiCreditsTotal.toLocaleString(),
       })
     : undefined;
-  const hasBillingPortal = info.billingPortalAvailable;
-  const isComped = isPaid && isNil(info.trialEndsAt) && !hasBillingPortal;
+  const isComped = isPaid && isNil(info.trialEndsAt) && !info.hasPaymentMethod;
   const isCompedLifetimePlan =
     info.plan.plan === PlanName.APPSUMO ||
     info.plan.plan === PlanName.FREE_LEGACY;
+  const hasLicenseKey = !isNil(platform.plan.licenseKey);
+  const isTrialKeySection = isCloud && !hasLicenseKey;
+  const licenseKeyCopy = licenseKeySectionCopy({
+    hasLicenseKey,
+    isCloud,
+    trialRunning: platform.selfServeTrial?.state === SelfServeTrialState.ACTIVE,
+  });
+
   return (
-    <div className="flex w-full flex-col gap-4 p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-medium">{t('Billing & subscription')}</h1>
-          <div className="text-sm text-muted-foreground">
-            {t(
-              'For questions about billing contact us at anticeil.official@gmail.com',
-            )}
-          </div>
-        </div>
-        {!isCommunity && (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="shrink-0 text-primary border-primary/30 hover:bg-primary/10"
-              onClick={() => setIsVerifyOpen(true)}
-            >
-              <BadgeCheck className="size-4 mr-2 text-primary" />
-              {t('Verifikasi Pembayaran')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="shrink-0"
-              loading={isRefreshing}
-              onClick={() =>
-                refreshBilling(undefined, {
-                  onSuccess: () =>
-                    toast.success(t('Billing information refreshed')),
-                })
-              }
-            >
-              <RefreshCw className="size-4 mr-2" />
-              {t('Refresh')}
-            </Button>
-          </div>
-        )}
-      </div>
-      <Separator />
-      {!isPaid && (
-        <Alert className="border-primary/30 bg-primary/5 text-foreground flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <BadgeCheck className="size-5 text-primary shrink-0" />
-            <div>
-              <div className="font-medium text-sm">
-                {t('Sudah bayar via Midtrans tapi status masih Free?')}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {t('Klik tombol di samping untuk sinkronisasi otomatis status pembayaran Anda dengan Midtrans.')}
-              </div>
-            </div>
-          </div>
-          <Button
-            size="sm"
-            className="shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground"
-            onClick={() => setIsVerifyOpen(true)}
-          >
-            <BadgeCheck className="size-4 mr-2" />
-            {t('Verifikasi Sekarang')}
-          </Button>
-        </Alert>
-      )}
+    <div className="flex w-full flex-col gap-6">
       {info.billingUnavailable && (
         <Alert variant="warning">
           <AlertDescription>
@@ -229,6 +142,7 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
           </AlertDescription>
         </Alert>
       )}
+      <SelfServeTrialBillingStatus />
       <div className="flex flex-col gap-6">
         {!isCommunity && (
           <BillingSection
@@ -243,7 +157,10 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
                     'Upgrade anytime to get more credits and unlock features.',
                   )}
                 </span>
-                <LinkButton onClick={openDialog}>
+                <LinkButton
+                  {...adminControl(AdminControl.BILLING_PLANS_OPEN)}
+                  onClick={openDialog}
+                >
                   {t('Explore plans')}
                 </LinkButton>
               </div>
@@ -270,14 +187,19 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
               </div>
             }
           >
-            <CreditsCard info={info} />
+            <CreditsCard
+              info={info}
+              className={adminSurface.card}
+              footerExtra={<InviteRewardBillingLink />}
+            />
             {isPaid &&
               isNil(info.trialEndsAt) &&
               !isNil(displayedCreditsFeature) && (
                 <AutoRechargeCard
                   feature={displayedCreditsFeature}
-                  hasCard={hasBillingPortal}
+                  hasCard={info.hasPaymentMethod}
                   note={autoRechargeNote}
+                  className={adminSurface.card}
                 />
               )}
           </BillingSection>
@@ -292,7 +214,11 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
                 'Manage how many members can join your platform. New seats are available immediately.',
               )}
             >
-              <UsersCard info={info} feature={seatsFeature} />
+              <UsersCard
+                info={info}
+                feature={seatsFeature}
+                className={adminSurface.card}
+              />
             </BillingSection>
           </>
         )}
@@ -307,28 +233,33 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
               )}
             >
               <div className="flex flex-col items-center gap-3">
-                {hasBillingPortal && (
+                {info.hasPaymentMethod && (
                   <Button
+                    {...adminControl(AdminControl.BILLING_STRIPE_PORTAL_LINK)}
                     variant="outline"
                     className="w-full"
                     loading={isOpeningPortal}
                     onClick={() => redirectToPortalSession()}
                   >
                     {t('Manage subscription in Stripe')}
-                    <ExternalLink className="size-3.5 ml-2" />
+                    <ExternalLink className="size-3.5" />
                   </Button>
                 )}
                 {!isCompedLifetimePlan &&
                   (isNil(info.cancelAt) ? (
                     <Button
+                      {...adminControl(
+                        AdminControl.BILLING_CANCEL_SUBSCRIPTION_OPEN,
+                      )}
                       variant="link"
-                      className="text-destructive hover:text-destructive"
+                      className="text-danger-11 hover:text-danger-11"
                       onClick={() => setIsCancelOpen(true)}
                     >
                       {t('Cancel subscription')}
                     </Button>
                   ) : (
                     <Button
+                      {...adminControl(AdminControl.BILLING_KEEP_PLAN_OPEN)}
                       variant="default"
                       className="w-full"
                       onClick={() => setIsKeepPlanOpen(true)}
@@ -341,25 +272,21 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
           </>
         )}
 
-
-        <Separator />
-        <div className="pt-2 pb-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-foreground">{t('Secure Payment:')}</span>
-            <span>{t('Processed by official Midtrans Payment Gateway (IDR)')}</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link to="/docs/legal/terms" target="_blank" className="hover:text-foreground underline">
-              {t('Terms of Service')}
-            </Link>
-            <Link to="/docs/legal/privacy" target="_blank" className="hover:text-foreground underline">
-              {t('Privacy Policy')}
-            </Link>
-            <Link to="/docs" target="_blank" className="hover:text-foreground underline">
-              {t('Documentation')}
-            </Link>
-          </div>
-        </div>
+        {!isNil(licenseKeyCopy) && (
+          <>
+            <Separator />
+            <BillingSection
+              title={licenseKeyCopy.title}
+              description={licenseKeyCopy.description}
+            >
+              <LicenseKey
+                platform={platform}
+                isSelfHosted={edition === ApEdition.ENTERPRISE}
+                isTrialKey={isTrialKeySection}
+              />
+            </BillingSection>
+          </>
+        )}
       </div>
       {deactivateUsersDialog}
       <CancelSubscriptionDialog
@@ -375,51 +302,43 @@ function BillingPageDetails({ platform, info }: BillingPageDetailsProps) {
         onOpenChange={setIsKeepPlanOpen}
         info={info}
       />
-      <Dialog open={isVerifyOpen} onOpenChange={setIsVerifyOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <BadgeCheck className="size-5 text-primary" />
-              {t('Verifikasi Pembayaran Midtrans')}
-            </DialogTitle>
-            <DialogDescription>
-              {t('Sinkronisasi transaksi Midtrans Anda untuk mengaktifkan paket secara instan.')}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-3 py-2">
-            <div className="text-sm font-medium">{t('Nomor Order ID')}</div>
-            <Input
-              placeholder={t('AC-xxx / anticeil-xxx (opsional jika otomatis)')}
-              value={verifyOrderId}
-              onChange={(e) => setVerifyOrderId(e.target.value)}
-            />
-            <div className="text-xs text-muted-foreground leading-relaxed">
-              {t('Order ID dapat ditemukan pada struk transfer, QRIS, atau email konfirmasi Midtrans Anda. Kosongkan untuk memeriksa pesanan terakhir secara otomatis.')}
-            </div>
-          </div>
-          <DialogFooter className="flex flex-col sm:flex-row gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => setIsVerifyOpen(false)}
-              disabled={isVerifying}
-            >
-              {t('Batal')}
-            </Button>
-            <Button
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
-              loading={isVerifying}
-              onClick={() => handleVerify()}
-            >
-              <BadgeCheck className="size-4 mr-2" />
-              {t('Cek & Aktifkan Paket')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
 
+function licenseKeySectionCopy({
+  hasLicenseKey,
+  isCloud,
+  trialRunning,
+}: {
+  hasLicenseKey: boolean;
+  isCloud: boolean;
+  trialRunning: boolean;
+}): { title: string; description: string } | null {
+  if (hasLicenseKey) {
+    return {
+      title: t('License key'),
+      description: t(
+        'Your custom plan is active. Enter a new license key here if we sent you an updated one.',
+      ),
+    };
+  }
+  if (isCloud) {
+    if (trialRunning) {
+      return null;
+    }
+    return {
+      title: t('Trial Keys'),
+      description: t('Got a trial key from our team? Activate it here.'),
+    };
+  }
+  return {
+    title: t('Have a custom plan?'),
+    description: t(
+      'For custom enterprise plans, activate it with the license key we sent you. If you subscribed here, you can ignore this.',
+    ),
+  };
+}
 
 const BillingSection = ({
   title,
@@ -430,10 +349,10 @@ const BillingSection = ({
   description?: React.ReactNode;
   children: React.ReactNode;
 }) => (
-  <section className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_400px] md:gap-20 pr-4">
+  <section className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_400px] md:gap-20">
     <div className="flex flex-col gap-1">
       <h2 className="text-base font-semibold">{title}</h2>
-      <div className="text-sm text-muted-foreground">{description}</div>
+      <div className="text-sm text-gray-11">{description}</div>
     </div>
     <div className="flex flex-col gap-3">{children}</div>
   </section>
@@ -449,7 +368,7 @@ const SubscriptionScheduleNotice = ({
   }
   const date = dayjsCancelDate(info.cancelAt);
   return (
-    <span className="text-sm text-muted-foreground">
+    <span className="text-sm text-gray-11">
       {!isNil(info.scheduledPlanName)
         ? t('Switches to {plan} on {date}', {
             plan: info.scheduledPlanName,
@@ -461,27 +380,21 @@ const SubscriptionScheduleNotice = ({
 };
 
 function dayjsCancelDate(cancelAt: string): string {
-  return dayjs(cancelAt).format('MMM D, YYYY');
+  return billingUtils.formatDate(cancelAt);
 }
 
-const LinkButton = ({
-  onClick,
-  children,
-}: {
-  onClick: () => void;
-  children: React.ReactNode;
-}) => (
+const LinkButton = ({ children, ...props }: React.ComponentProps<'button'>) => (
   <button
     type="button"
-    onClick={onClick}
-    className="inline-flex w-fit items-center gap-1 text-sm font-medium text-primary hover:underline"
+    {...props}
+    className="inline-flex w-fit items-center gap-1 text-sm font-medium text-accent-11 hover:underline"
   >
     {children}
     <ArrowUpRight className="size-3.5" />
   </button>
 );
 
-type BillingPageDetailsProps = {
+type PlanTabProps = {
   platform: ReturnType<typeof platformHooks.useCurrentPlatform>['platform'];
   info: PlatformBillingInformation;
 };

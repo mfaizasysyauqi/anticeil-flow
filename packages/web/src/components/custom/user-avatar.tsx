@@ -1,12 +1,14 @@
-import { useState } from 'react';
 import { isNil } from '@activepieces/core-utils';
 import Avatar from 'boring-avatars';
+import { useEffect, useState } from 'react';
 
+import { useTheme } from '@/components/providers/theme-provider';
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
 } from '@/components/ui/tooltip';
+import { colorsUtils } from '@/lib/color-utils';
 import { cn } from '@/lib/utils';
 
 type UserAvatarProps = {
@@ -28,29 +30,20 @@ export function UserAvatar({
   className,
   withoutBorder = false,
 }: UserAvatarProps) {
-  const [hasError, setHasError] = useState(false);
   const tooltip = `${name} (${email})`;
 
-  const avatarElement =
-    !isNil(imageUrl) && !hasError ? (
-      <img
-        src={imageUrl}
-        alt={name}
-        width={size}
-        height={size}
-        onError={() => setHasError(true)}
-        className={cn('rounded-full aspect-square object-cover', className)}
-        style={{ width: `${size}px`, height: `${size}px` }}
-      />
-    ) : (
-      <Avatar
-        name={email || name}
-        size={size}
-        colors={['#0a0310', '#49007e', '#ff005b', '#ff7d10', '#ffb238']}
-        variant="beam"
-        className={cn('rounded-full aspect-square object-cover', className)}
-      />
-    );
+  const avatarElement = !isNil(imageUrl) ? (
+    <img
+      src={imageUrl}
+      alt={name}
+      width={size}
+      height={size}
+      className={cn('rounded-full aspect-square object-cover', className)}
+      style={{ width: size, height: size }}
+    />
+  ) : (
+    <GeneratedAvatar email={email} size={size} className={className} />
+  );
 
   if (disableTooltip) {
     return avatarElement;
@@ -60,11 +53,10 @@ export function UserAvatar({
     <Tooltip>
       <TooltipTrigger asChild>
         <div
-          className={cn(
-            'inline-flex shrink-0 items-center justify-center rounded-full overflow-hidden',
-            { 'ring-1 ring-border': !withoutBorder },
-          )}
-          style={{ width: `${size}px`, height: `${size}px` }}
+          className={cn('rounded-full ring-1 ring-gray-6', {
+            'ring-0': withoutBorder,
+          })}
+          style={{ width: size, height: size }}
         >
           {avatarElement}
         </div>
@@ -73,3 +65,68 @@ export function UserAvatar({
     </Tooltip>
   );
 }
+
+function GeneratedAvatar({
+  email,
+  size,
+  className,
+}: {
+  email: string;
+  size: number;
+  className?: string;
+}) {
+  const colors = useAvatarColors();
+  return (
+    <Avatar
+      name={email}
+      size={size}
+      colors={colors}
+      variant="beam"
+      square
+      className={cn('rounded-full', className)}
+    />
+  );
+}
+
+function useAvatarColors(): string[] {
+  const { resolvedTheme } = useTheme();
+  const [colors, setColors] = useState(
+    () => resolvedColorsByTheme.get(resolvedTheme) ?? tokenColors(),
+  );
+  useEffect(() => {
+    const cached = resolvedColorsByTheme.get(resolvedTheme);
+    if (cached) {
+      setColors(cached);
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const resolved =
+        resolvedColorsByTheme.get(resolvedTheme) ?? resolveAvatarColors();
+      resolvedColorsByTheme.set(resolvedTheme, resolved);
+      setColors(resolved);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [resolvedTheme]);
+  return colors;
+}
+
+function resolveAvatarColors(): string[] {
+  const resolved = AVATAR_TOKENS.map(colorsUtils.resolveToken);
+  return resolved.every((color) => color !== null)
+    ? resolved.flatMap((color) => (color === null ? [] : [color]))
+    : tokenColors();
+}
+
+function tokenColors(): string[] {
+  return AVATAR_TOKENS.map((token) => `var(${token})`);
+}
+
+const resolvedColorsByTheme = new Map<string, string[]>();
+
+const AVATAR_TOKENS = [
+  '--swatch-1-mark',
+  '--swatch-3-mark',
+  '--swatch-5-mark',
+  '--swatch-8-mark',
+  '--swatch-11-mark',
+];

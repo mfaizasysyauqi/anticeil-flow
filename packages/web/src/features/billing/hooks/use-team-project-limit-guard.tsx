@@ -76,6 +76,8 @@ export const useTeamProjectLimitGuard = ({
 
   return {
     hasReachedLimit,
+    used: teamProjectsUsed,
+    limit,
     ensureTeamProjectAvailable,
     teamProjectLimitDialog,
   };

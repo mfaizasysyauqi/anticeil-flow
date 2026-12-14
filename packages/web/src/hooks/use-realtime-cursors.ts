@@ -1,11 +1,10 @@
 import {
   CursorUpdatedEvent,
   WebsocketClientEvent,
-  WebsocketServerEvent,
 } from '@activepieces/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useRealtimeCollaboration } from '@/components/providers/socket-provider';
+import { useSocket } from '@/components/providers/socket-provider';
 import { authenticationSession } from '@/lib/authentication-session';
 
 export interface CollaboratorCursor {
@@ -59,14 +58,14 @@ export function useRealtimeCursors({
   resourceId: string;
   selectedStep?: string | null;
 }) {
-  const { socket, isPlanPlusOrAbove, isConnected } = useRealtimeCollaboration();
+  const socket = useSocket();
   const currentUserId = authenticationSession.getCurrentUserId();
   const [cursors, setCursors] = useState<Record<string, CollaboratorCursor>>({});
 
   const lastSentTimeRef = useRef<number>(0);
   const pendingPosRef = useRef<{ x: number | null; y: number | null } | null>(null);
 
-  const canTrack = isPlanPlusOrAbove !== false && Boolean(resourceId);
+  const canTrack = Boolean(resourceId);
 
   // Listen for cursor updates from other collaborators on Oracle VM
   useEffect(() => {
@@ -223,7 +222,5 @@ export function useRealtimeCursors({
   return {
     cursors: Object.values(cursors),
     sendCursorPosition,
-    isPlanPlusOrAbove,
-    isConnected,
   };
 }

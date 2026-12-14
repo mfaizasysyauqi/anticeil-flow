@@ -4,6 +4,7 @@ import { AppConnectionWithoutSensitiveData } from '@activepieces/shared';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 
+import { LogoPlate } from '@/components/custom/logo-plate';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,8 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { piecesHooks } from '@/features/pieces';
-import { DIALOG_SIZES } from '@/hooks/use-responsive';
-import { cn } from '@/lib/utils';
+import { AdminControl, adminControl } from '@/lib/admin-control';
 
 import { CreateOrEditConnectionDialog } from './create-edit-connection-dialog';
 
@@ -80,44 +80,45 @@ const NewConnectionDialog = React.memo(
           }}
         >
           <DialogTrigger asChild>{children}</DialogTrigger>
-          <DialogContent
-            className={cn(
-              DIALOG_SIZES.wide,
-              'h-[min(680px,calc(100svh-2rem))] flex flex-col',
-            )}
-          >
+          <DialogContent className="min-w-[700px] max-w-[700px] h-[680px] max-h-[680px] flex flex-col">
             <DialogHeader>
               <DialogTitle>{t('New Connection')}</DialogTitle>
             </DialogHeader>
             <div className="mb-4">
               <Input
                 placeholder={t('Search')}
+                aria-label={t('Search')}
+                data-testid="new-connection-search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <ScrollArea className="grow overflow-y-auto ">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-4 gap-4">
                 {(isLoading ||
                   (filteredPieces && filteredPieces.length === 0)) && (
-                  <div className="text-center col-span-full">{t('No pieces found')}</div>
+                  <div className="text-center">{t('No pieces found')}</div>
                 )}
                 {!isLoading &&
                   filteredPieces &&
                   filteredPieces.map((piece, index) => (
-                    <div
+                    <button
+                      type="button"
                       key={index}
+                      data-testid="new-connection-piece"
                       onClick={() => clickPiece(piece.name)}
-                      className="border p-2 min-h-[120px] sm:h-[150px] w-full flex flex-col items-center justify-center hover:bg-accent hover:text-accent-foreground cursor-pointer rounded-lg"
+                      {...adminControl(AdminControl.CONNECTIONS_PIECE_OPEN)}
+                      className="border p-2 h-[150px] w-[150px] flex flex-col items-center justify-center hover:bg-gray-4 hover:text-gray-12 cursor-pointer rounded-xl"
                     >
-                      <img
-                        className="w-[40px] h-[40px]"
+                      <LogoPlate
+                        className="size-[52px] p-1.5"
                         src={piece.logoUrl}
-                      ></img>
-                      <div className="mt-2 text-center text-sm sm:text-md break-words">
+                        alt=""
+                      />
+                      <span className="mt-2 text-center">
                         {piece.displayName}
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   ))}
               </div>
             </ScrollArea>

@@ -2,81 +2,30 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import * as RippleHook from 'use-ripple-hook';
 
 import { flagsHooks } from '@/hooks/flags-hooks';
-import { colorsUtils } from '@/lib/color-utils';
+import { brandSeed } from '@/lib/brand-seed';
 
-type Theme = 'midnight' | 'darker' | 'dark' | 'light' | 'system';
-
-type ResolvedTheme = 'dark' | 'light';
-type ThemePreset = 'midnight' | 'darker' | 'dark' | 'light';
-
-type ThemeProviderProps = {
-  children: React.ReactNode;
-  defaultTheme?: Theme;
-  storageKey?: string;
-};
-
-type ThemeProviderState = {
-  theme: Theme;
-  resolvedTheme: ResolvedTheme;
-  isDark: boolean;
-  setTheme: (theme: Theme) => void;
-  setThemeWithoutPersisting: (theme: Theme) => void;
-  forceLightMode: boolean;
-  setForceLightMode: (value: boolean) => void;
-};
-
-const initialState: ThemeProviderState = {
-  theme: 'dark',
-  resolvedTheme: 'dark',
-  isDark: true,
-  setTheme: () => null,
-  setThemeWithoutPersisting: () => null,
-  forceLightMode: false,
-  setForceLightMode: () => null,
-};
-
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
-
-const setFavicon = (url: string) => {
-  document.querySelectorAll("link[rel*='icon']").forEach((el) => el.remove());
-  const link = document.createElement('link');
-  link.rel = 'icon';
-  link.href = url;
-  document.head.appendChild(link);
-};
+const ThemeProviderContext = createContext<ThemeProviderState | undefined>(
+  undefined,
+);
 
 const systemThemeQuery = '(prefers-color-scheme: dark)';
 
-const getSystemTheme = (): ResolvedTheme =>
-  window.matchMedia(systemThemeQuery).matches ? 'dark' : 'light';
-
-const isValidTheme = (value: string | null): value is Theme =>
-  value === 'midnight' ||
-  value === 'darker' ||
-  value === 'dark' ||
-  value === 'light' ||
-  value === 'system';
-
 export function ThemeProvider({
   children,
-  defaultTheme = 'dark',
+  defaultPreference = 'light',
   storageKey = 'ap-ui-theme',
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem(storageKey);
-    return isValidTheme(saved) ? saved : defaultTheme;
-  });
-  const [forceLightMode, setForceLightMode] = useState(false);
+  const [preference, setPreference] = useState<ThemePreference>(
+    () =>
+      parsePreference({ value: localStorage.getItem(storageKey) }) ??
+      defaultPreference,
+  );
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
   const branding = flagsHooks.useWebsiteBranding();
-  const effectivePreset: ThemePreset = forceLightMode
-    ? 'light'
-    : theme === 'system'
-    ? systemTheme
-    : theme;
+
   const resolvedTheme: ResolvedTheme =
-    effectivePreset === 'light' ? 'light' : 'dark';
+    preference === 'system' ? systemTheme : preference;
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(systemThemeQuery);
@@ -86,68 +35,35 @@ export function ThemeProvider({
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', resolvedTheme);
+  }, [resolvedTheme]);
+
   useEffect(() => {
     if (!branding) {
       console.warn('Website brand is not defined');
       return;
     }
-    const root = window.document.documentElement;
-
-    root.classList.remove(
-      'light',
-      'dark',
-      'theme-light',
-      'theme-dark',
-      'theme-darker',
-      'theme-midnight',
-    );
     document.title = branding.websiteName;
-    const primaryHsl = colorsUtils.hexToHslString(branding.colors.primary.default);
-    document.documentElement.style.setProperty('--primary', primaryHsl);
-    document.documentElement.style.setProperty('--sidebar-primary', primaryHsl);
-
     setFavicon(branding.logos.favIconUrl);
-    switch (resolvedTheme) {
-      case 'light': {
-        document.documentElement.style.setProperty(
-          '--primary-100',
-          colorsUtils.hexToHslString(branding.colors.primary.light),
-        );
-        document.documentElement.style.setProperty(
-          '--primary-300',
-          colorsUtils.hexToHslString(branding.colors.primary.dark),
-        );
-        break;
-      }
-      case 'dark': {
-        document.documentElement.style.setProperty(
-          '--primary-100',
-          colorsUtils.hexToHslString(branding.colors.primary.dark),
-        );
-        document.documentElement.style.setProperty(
-          '--primary-300',
-          colorsUtils.hexToHslString(branding.colors.primary.light),
-        );
-        break;
-      }
-      default:
-        break;
-    }
 
-    root.classList.add(resolvedTheme, `theme-${effectivePreset}`);
-  }, [theme, branding, forceLightMode, systemTheme, effectivePreset, resolvedTheme]);
+    brandSeed.apply({
+      primaryColor: branding.colors.primary.default,
+      statusColors: branding.statusColors,
+    });
+  }, [branding]);
 
   const value = {
-    theme,
+    preference,
     resolvedTheme,
-    isDark: resolvedTheme === 'dark',
-    setTheme: (nextTheme: Theme) => {
-      localStorage.setItem(storageKey, nextTheme);
-      setTheme(nextTheme);
+    setPreference: (next: ThemePreference) => {
+      localStorage.setItem(storageKey, next);
+      setPreference(next);
     },
-    setThemeWithoutPersisting: setTheme,
-    forceLightMode,
-    setForceLightMode,
+    setPreferenceWithoutPersisting: setPreference,
+    setTheme: (theme: ResolvedTheme) => setPreference(theme),
+    isDark: resolvedTheme === 'dark',
   };
 
   return (
@@ -167,11 +83,52 @@ export const useTheme = () => {
 };
 
 export const useApRipple = () => {
-  const { isDark } = useTheme();
+  const { resolvedTheme } = useTheme();
   return RippleHook.default({
-    color: isDark
-      ? 'rgba(233, 233, 233, 0.2)'
-      : 'rgba(155, 155, 155, 0.2)',
+    color:
+      resolvedTheme === 'dark'
+        ? 'rgba(233, 233, 233, 0.2)'
+        : 'rgba(155, 155, 155, 0.2)',
     cancelAutomatically: true,
   });
+};
+
+const setFavicon = (url: string) => {
+  document.querySelectorAll("link[rel*='icon']").forEach((el) => el.remove());
+  const link = document.createElement('link');
+  link.rel = 'icon';
+  link.href = url;
+  document.head.appendChild(link);
+};
+
+const getSystemTheme = (): ResolvedTheme =>
+  window.matchMedia(systemThemeQuery).matches ? 'dark' : 'light';
+
+function parsePreference({
+  value,
+}: {
+  value: string | null;
+}): ThemePreference | null {
+  return THEME_PREFERENCES.find((preference) => preference === value) ?? null;
+}
+
+const THEME_PREFERENCES: ThemePreference[] = ['dark', 'light', 'system'];
+
+export type ThemePreference = 'dark' | 'light' | 'system';
+
+export type ResolvedTheme = 'dark' | 'light';
+
+type ThemeProviderProps = {
+  children: React.ReactNode;
+  defaultPreference?: ThemePreference;
+  storageKey?: string;
+};
+
+type ThemeProviderState = {
+  preference: ThemePreference;
+  setTheme: (theme: ResolvedTheme) => void;
+  isDark: boolean;
+  resolvedTheme: ResolvedTheme;
+  setPreference: (preference: ThemePreference) => void;
+  setPreferenceWithoutPersisting: (preference: ThemePreference) => void;
 };

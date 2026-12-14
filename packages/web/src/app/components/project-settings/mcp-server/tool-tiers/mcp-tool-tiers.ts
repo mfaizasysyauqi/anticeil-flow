@@ -1,4 +1,4 @@
-﻿import { t } from 'i18next';
+import { t } from 'i18next';
 
 import {
   ToolCategory,
@@ -132,4 +132,3 @@ type McpToolTierCopy = {
   label: string;
   description: string;
 };
-

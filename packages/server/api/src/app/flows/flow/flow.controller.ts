@@ -14,6 +14,7 @@ import { gitRepoService } from '../../project/project-release/git-sync/git-sync.
 import { networkUtils } from '../../helper/network-utils'
 import { userService } from '../../user/user-service'
 import { migrateFlowVersionTemplate } from '../flow-version/migrations'
+import { editorSession } from './editor-session'
 import { FlowEntity } from './flow.entity'
 import { flowService } from './flow.service'
 
@@ -95,6 +96,7 @@ export const flowController: FastifyPluginAsyncZod = async (app) => {
             operation: cleanOperation(request.body),
             previousFlow: flow,
             ip: networkUtils.clientIp(request),
+            editorSessionId: editorSession.idFromRequest(request),
         })
         try {
             const { websocketService } = await import('../../core/websockets.service')
@@ -157,6 +159,7 @@ export const flowController: FastifyPluginAsyncZod = async (app) => {
         const flow = await flowService(request.log).getOnePopulatedOrThrow({
             id: request.params.id,
             projectId: request.projectId,
+            includeDeleting: true,
         })
         await gitRepoService(request.log).onDeleted({
             type: GitPushOperationType.DELETE_FLOW,
@@ -310,7 +313,7 @@ const GetFlowRequestOptions = {
 const DeleteFlowRequestOptions = {
     config: {
         security: securityAccess.project(
-            [PrincipalType.USER, PrincipalType.SERVICE], 
+            [PrincipalType.USER, PrincipalType.SERVICE],
             Permission.WRITE_FLOW, {
                 type: ProjectResourceType.TABLE,
                 tableName: FlowEntity,
@@ -328,3 +331,4 @@ const DeleteFlowRequestOptions = {
         },
     },
 }
+

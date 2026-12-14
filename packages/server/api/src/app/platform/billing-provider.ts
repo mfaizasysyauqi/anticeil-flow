@@ -1,6 +1,6 @@
-import { ActivepiecesError, ErrorCode, PlatformUsageMetric } from '@activepieces/core-utils'
+import { ActivepiecesError, ErrorCode, PlatformUsageMetric, isNil, tryCatch } from '@activepieces/core-utils'
 import { apDayjs } from '@activepieces/server-utils'
-import { ApEdition, AppSumoCreditsBillableFeature, CancellationReason, ConsumableFeatureId, ConsumableProductAutoTopupParams, CreditsBillableFeature, FlowRun, PurchasablePlan, RunEnvironment, SeatsBillableFeature, UnconsumableFeatureId } from '@activepieces/shared'
+import { ApEdition, AppSumoCreditsBillableFeature, CancellationReason, ConsumableFeatureId, ConsumableProductAutoTopupParams, CreditsBillableFeature, FlowRun, PurchasablePlan, RunEnvironment, SeatsBillableFeature, UnconsumableFeatureId , SelfServeTrialInfo, SelfServeTrialState } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { hooksFactory } from '../helper/hooks-factory'
 import { system } from '../helper/system/system'
@@ -57,6 +57,12 @@ export const billingProvider = hooksFactory.create<BillingProvider>(() => ({
     shouldBlockOnCredits: async () => {
         return false
     },
+    listUsageEvents: async () => {
+        return { events: [], nextCursor: null }
+    },
+    getSelfServeTrialInfo: async () => {
+        return { state: SelfServeTrialState.INELIGIBLE, startedAt: null, endsAt: null, seatGraceEndsAt: null }
+    },
     getCreditsAndAppSumoState: async () => {
         return {
             credits: { blocked: false, usage: 0, limit: 0, remaining: 0, unlimited: false },
@@ -75,12 +81,33 @@ export async function assertCreditsAndAppSumoNotExceeded({ platformId: _platform
     return
 }
 
-export async function shouldBlockRunOnCredits({ platformId: _platformId, environment: _environment, log: _log }: RunCreditsGateParams): Promise<boolean> {
+export enum CreditCheckSpeed {
+    FAST = 'FAST',
+    NORMAL = 'NORMAL',
+    BACKGROUND = 'BACKGROUND',
+}
+
+export async function creditsLeftAfter({ platformId, pendingCredits, log }: { platformId: string, pendingCredits: number, log: FastifyBaseLogger }): Promise<number | null> {
+    const { data: state, error } = await tryCatch(() => billingProvider.get(log).getCreditsAndAppSumoState(platformId))
+    if (isNil(state)) {
+        log.warn({ platform: { id: platformId }, error }, 'Credits check failed, allowing the request')
+        return null
+    }
+    const left = [state.credits, state.appSumo].filter((gate) => gate.metered).map((gate) => gate.remaining - pendingCredits)
+    return left.length === 0 ? null : Math.min(...left)
+}
+
+export async function hasCreditsLeft({ platformId, log }: { platformId: string, log: FastifyBaseLogger }): Promise<boolean> {
+    const left = await creditsLeftAfter({ platformId, pendingCredits: 0, log })
+    return isNil(left) || left > 0
+}
+
+export async function shouldBlockRunOnCredits({ platformId: _platformId, environment: _environment, creditCheckSpeed: _creditCheckSpeed, log: _log }: RunCreditsGateParams): Promise<boolean> {
     return false
 }
 
-export async function assertRunCreditsNotExceeded({ platformId, environment, log }: RunCreditsGateParams): Promise<void> {
-    const blocked = await shouldBlockRunOnCredits({ platformId, environment, log })
+export async function assertRunCreditsNotExceeded({ platformId, environment, creditCheckSpeed, log }: RunCreditsGateParams): Promise<void> {
+    const blocked = await shouldBlockRunOnCredits({ platformId, environment, creditCheckSpeed, log })
     if (!blocked) {
         return
     }
@@ -123,6 +150,7 @@ export function emptyBillingOverview({ startDate, endDate, unavailable = false }
 
 export enum CreditUsageSource {
     FLOW_RUN = 'flow_run',
+    AI_USAGE = 'ai_usage',
     AI = 'ai',
     CHAT = 'chat',
     AGENT_DRAFT = 'agent_draft',
@@ -143,6 +171,7 @@ type EmptyBillingOverviewParams = {
 type RunCreditsGateParams = {
     platformId: string
     environment: RunEnvironment
+    creditCheckSpeed: CreditCheckSpeed
     log: FastifyBaseLogger
 }
 
@@ -169,6 +198,7 @@ export type AgentDraftCreditConsumptionProperties = CreditConsumptionPropertiesB
 }
 
 export type AiCreditConsumptionProperties = FlowRunCreditConsumptionProperties & {
+    usage?: unknown
     messages: number
     toolCalls: number
     breakdown: CreditEventBreakdownEntry[]
@@ -215,6 +245,7 @@ type TrackUsageParamsBase = {
 export type TrackCreditsParams =
     | (TrackUsageParamsBase & { source: CreditUsageSource.FLOW_RUN, properties: FlowRunCreditConsumptionProperties })
     | (TrackUsageParamsBase & { source: CreditUsageSource.AI, properties: AiCreditConsumptionProperties })
+    | (TrackUsageParamsBase & { source: CreditUsageSource.AI_USAGE, properties: { usage: unknown } })
     | (TrackUsageParamsBase & { source: CreditUsageSource.CHAT, properties: ChatCreditConsumptionProperties })
     | (TrackUsageParamsBase & { source: CreditUsageSource.AGENT_DRAFT, properties: AgentDraftCreditConsumptionProperties })
     | (TrackUsageParamsBase & { source: CreditUsageSource.MCP, properties: McpCallCreditConsumptionProperties })
@@ -248,6 +279,7 @@ export type CreditUsage = {
 }
 
 export type CreditsGateState = {
+    metered?: boolean
     blocked: boolean
     usage: number
     limit: number
@@ -372,7 +404,32 @@ export type BillingProvider = {
     activateLicense(params: ActivateLicenseParams): Promise<void>
     isBillingEnforced(platformId: string): Promise<boolean>
     shouldBlockOnCredits(platformId: string): Promise<boolean>
+    getSelfServeTrialInfo(params: GetSelfServeTrialInfoParams): Promise<SelfServeTrialInfo>
+    listUsageEvents(params: ListUsageEventsParams): Promise<UsageEventsPage>
     getCreditsAndAppSumoState(platformId: string): Promise<CreditsAndAppSumoState>
     getConsumablesUsage(platformId: string): Promise<ConsumablesUsage>
     getCreditUsage(params: CreditUsageByProjectParams): Promise<CreditUsage>
+}
+
+type GetSelfServeTrialInfoParams = {
+    platformId: string
+    bypassCacheAndFetchFromProvider?: boolean
+}
+
+export type ListUsageEventsParams = {
+    platformId: string
+    startMs: number
+    endMs: number
+    cursor: string | null
+}
+
+export type UsageEventsPage = {
+    events: UsageEvent[]
+    nextCursor: string | null
+}
+
+export type UsageEvent = {
+    id: string
+    timestamp: number
+    properties: Record<string, unknown>
 }

@@ -92,14 +92,11 @@ export function AIModelSelector({
         if (b.provider === AIProviderName.ACTIVEPIECES) return 1;
         return 0;
       })
-      .flatMap((entry) =>
-        entry.keys.map((key) => ({
-          provider: entry.provider,
-          configId: key.id,
-          label:
-            entry.keys.length > 1 ? `${entry.name}: ${key.name}` : entry.name,
-        })),
-      );
+      .map((entry) => ({
+        provider: entry.provider,
+        configId: entry.id,
+        label: entry.name,
+      }));
   }, [providers]);
 
   const selectedOptionLabel = providerKeyOptions.find(
@@ -149,7 +146,7 @@ export function AIModelSelector({
       selectedModel &&
       selectedModel !== defaultModel &&
       models.length > 0 &&
-      !models.some((m) => m.id === selectedModel)
+      !models.some((m: { id: string }) => m.id === selectedModel)
     ) {
       const fallback = models[0]?.id;
       setSelectedModel(fallback);
@@ -297,7 +294,7 @@ export function AIModelSelector({
                 </div>
               ) : selectedModel ? (
                 <span className="truncate">
-                  {models.find((m) => m.id === selectedModel)?.name ??
+                  {models.find((m: { id: string; name?: string }) => m.id === selectedModel)?.name ??
                     selectedModel}
                 </span>
               ) : (
@@ -320,7 +317,7 @@ export function AIModelSelector({
               <CommandInput placeholder={t('Search models...')} />
               <CommandEmpty>{t('No model found.')}</CommandEmpty>
               <CommandGroup className="max-h-64 overflow-auto">
-                {models.map((model) => (
+                {models.map((model: { id: string; name: string }) => (
                   <CommandItem
                     key={model.id}
                     value={model.id}

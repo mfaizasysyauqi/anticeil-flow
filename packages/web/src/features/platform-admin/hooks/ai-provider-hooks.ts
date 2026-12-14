@@ -1,4 +1,4 @@
-import { isNil } from '@activepieces/core-utils';
+import { AIProviderName, isNil } from '@activepieces/core-utils';
 import {
   AIProviderAuthConfig,
   AiProviderKeyStatus,
@@ -6,7 +6,7 @@ import {
   CreateAIProviderRequest,
   UpdateAIProviderRequest,
 } from '@activepieces/shared';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
 import { authenticationSession } from '@/lib/authentication-session';
@@ -29,6 +29,13 @@ export const aiProviderQueries = {
       queryKey: aiProviderKeys.configs,
       queryFn: () => aiProviderApi.listConfigs(),
     }),
+  useConfigModels: (configId: string | undefined) =>
+    useQuery({
+      queryKey: aiProviderKeys.configModels(configId),
+      queryFn: () =>
+        isNil(configId) ? [] : aiProviderApi.listModelsForConfig(configId),
+      enabled: !isNil(configId),
+    }),
   useProjectAiProviders: () => {
     const projectId = authenticationSession.getProjectId();
     return useQuery({
@@ -43,30 +50,66 @@ export const aiProviderQueries = {
       aiProviderQueries.useProjectAiProviders();
     const list = Array.isArray(providers) ? providers : [];
     const chatProvider = list.find((p) => p.enabledForChat) ?? {
-      provider: 'activepieces',
+      provider: AIProviderName.ACTIVEPIECES,
       name: 'Anticeil AI',
       enabledForChat: true,
       keys: [],
     };
-    return { ...rest, data: chatProvider as any };
+    return { ...rest, data: chatProvider };
   },
 };
 
 export const aiProviderMutations = {
   useRecheckAiProvider: ({
     onSuccess,
+    onError,
   }: {
     onSuccess: (result: { status: AiProviderKeyStatus }) => void;
+    onError: (
+      error: AxiosError<{ message?: string; params?: { message: string } }>,
+    ) => void;
   }) => {
     return useMutation({
       mutationFn: (providerId: string) => aiProviderApi.recheck(providerId),
       onSuccess,
+      onError,
     });
   },
-  useDeleteAiProvider: ({ onSuccess }: { onSuccess: () => void }) => {
+  useRefreshAiProviderModels: ({
+    onSuccess,
+    onError,
+  }: {
+    onSuccess: () => void;
+    onError: (
+      error: AxiosError<{ message?: string; params?: { message: string } }>,
+    ) => void;
+  }) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+      mutationFn: (providerId: string) =>
+        aiProviderApi.refreshModels(providerId),
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: aiProviderKeys.configModels(),
+        });
+        onSuccess();
+      },
+      onError,
+    });
+  },
+  useDeleteAiProvider: ({
+    onSuccess,
+    onError,
+  }: {
+    onSuccess: () => void;
+    onError?: (
+      error: AxiosError<{ message?: string; params?: { message: string } }>,
+    ) => void;
+  }) => {
     return useMutation({
       mutationFn: (providerId: string) => aiProviderApi.delete(providerId),
       onSuccess,
+      onError,
     });
   },
   useUpdateAiProvider: ({
@@ -88,19 +131,6 @@ export const aiProviderMutations = {
       }) => aiProviderApi.update(providerId, request),
       onSuccess,
       onError,
-    });
-  },
-  useToggleChatProvider: ({ onSuccess }: { onSuccess: () => void }) => {
-    return useMutation({
-      mutationFn: ({
-        providerId,
-        displayName,
-      }: {
-        providerId: string;
-        displayName: string;
-      }) =>
-        aiProviderApi.update(providerId, { displayName, enabledForChat: true }),
-      onSuccess,
     });
   },
   useUpsertAiProvider: ({

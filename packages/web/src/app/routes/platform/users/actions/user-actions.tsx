@@ -17,8 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { platformHooks } from '@/hooks/platform-hooks';
-import { authenticationSession } from '@/lib/authentication-session';
+import { AdminControl, adminControl } from '@/lib/admin-control';
 
 import { UserRowData } from '../index';
 
@@ -27,7 +26,7 @@ import { UpdateUserDialog } from './update-user-dialog';
 type UserActionsProps = {
   row: UserRowData;
   isUpdatingStatus: boolean;
-  onDelete: (id: string, isInvitation: boolean) => Promise<void> | void;
+  onDelete: (id: string, isInvitation: boolean) => void;
   onToggleStatus: (userId: string, currentStatus: UserStatus) => void;
   onUpdate: () => void;
 };
@@ -40,47 +39,42 @@ export const UserActions = ({
   onUpdate,
 }: UserActionsProps) => {
   const [open, setOpen] = useState(false);
-  const { platform } = platformHooks.useCurrentPlatform();
-  const currentUserId = authenticationSession.getCurrentUserId();
   const isInvitation = row.type === 'invitation';
   const isAdmin = !isInvitation && row.data.platformRole === PlatformRole.ADMIN;
   const isActive = !isInvitation && row.data.status === UserStatus.ACTIVE;
-  const isPlatformOwner = !isInvitation && platform?.ownerId === row.data.id;
-  const isCurrentUser = !isInvitation && currentUserId === row.data.id;
-  const cannotDelete = isPlatformOwner || isCurrentUser;
 
   return (
     <div className="flex justify-end">
       <DropdownMenu modal={true} open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('Actions')}
+            data-testid="platform-user-actions"
+          >
             <MoreVertical className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           {!isInvitation && (
-            isPlatformOwner && !isCurrentUser ? (
+            <UpdateUserDialog
+              userId={row.data.id}
+              email={row.data.email}
+              firstName={row.data.firstName}
+              role={row.data.platformRole}
+              externalId={row.data.externalId ?? undefined}
+              hasProjects={row.data.hasProjects ?? true}
+              onUpdate={onUpdate}
+            >
               <DropdownMenuItem
-                disabled={true}
-                className="text-muted-foreground opacity-50 cursor-not-allowed flex items-center gap-2"
+                onSelect={(e) => e.preventDefault()}
+                {...adminControl(AdminControl.USERS_EDIT_OPEN)}
               >
                 <Pencil className="h-4 w-4" />
-                <span>{t('Owner Platform (Tidak dapat diubah)')}</span>
+                {t('Edit')}
               </DropdownMenuItem>
-            ) : (
-              <UpdateUserDialog
-                userId={row.data.id}
-                role={row.data.platformRole}
-                externalId={row.data.externalId ?? undefined}
-                isPlatformOwner={isPlatformOwner}
-                onUpdate={onUpdate}
-              >
-                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                  <Pencil className="h-4 w-4" />
-                  {t('Edit')}
-                </DropdownMenuItem>
-              </UpdateUserDialog>
-            )
+            </UpdateUserDialog>
           )}
           {!isInvitation && (
             <DropdownMenuItem
@@ -89,6 +83,11 @@ export const UserActions = ({
                 onToggleStatus(row.data.id, row.data.status);
                 setOpen(false);
               }}
+              {...adminControl(
+                isActive
+                  ? AdminControl.USERS_DEACTIVATE_RUN
+                  : AdminControl.USERS_ACTIVATE_RUN,
+              )}
             >
               {isActive ? (
                 <CircleMinus className="h-4 w-4" />
@@ -98,42 +97,30 @@ export const UserActions = ({
               {isActive ? t('Deactivate') : t('Activate')}
             </DropdownMenuItem>
           )}
-          {cannotDelete ? (
+          <ConfirmationDeleteDialog
+            title={isInvitation ? t('Delete Invitation') : t('Delete User')}
+            message={
+              isInvitation
+                ? t('This invitation will be permanently deleted.')
+                : t('This user and all their data will be permanently deleted.')
+            }
+            entityName={`${isInvitation ? t('Invitation') : t('User')} ${
+              row.data.email
+            }`}
+            mutationFn={async () => {
+              onDelete(isInvitation ? row.id : row.data.id, isInvitation);
+            }}
+            controlId={AdminControl.USERS_DELETE_CONFIRM}
+          >
             <DropdownMenuItem
-              disabled={true}
-              className="text-muted-foreground opacity-50 cursor-not-allowed flex items-center gap-2"
+              variant="destructive"
+              onSelect={(e) => e.preventDefault()}
+              {...adminControl(AdminControl.USERS_DELETE_OPEN)}
             >
               <Trash className="h-4 w-4" />
-              <span>
-                {isPlatformOwner
-                  ? t('Owner Platform (Tidak dapat dihapus)')
-                  : t('Akun Anda (Tidak dapat dihapus)')}
-              </span>
+              {t('Delete')}
             </DropdownMenuItem>
-          ) : (
-            <ConfirmationDeleteDialog
-              title={isInvitation ? t('Delete Invitation') : t('Delete User')}
-              message={
-                isInvitation
-                  ? t('This invitation will be permanently deleted.')
-                  : t('This user and all their data will be permanently deleted.')
-              }
-              entityName={`${isInvitation ? t('Invitation') : t('User')} ${
-                row.data.email
-              }`}
-              mutationFn={async () => {
-                await onDelete(isInvitation ? row.id : row.data.id, isInvitation);
-              }}
-            >
-              <DropdownMenuItem
-                variant="destructive"
-                onSelect={(e) => e.preventDefault()}
-              >
-                <Trash className="h-4 w-4" />
-                {t('Delete')}
-              </DropdownMenuItem>
-            </ConfirmationDeleteDialog>
-          )}
+          </ConfirmationDeleteDialog>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

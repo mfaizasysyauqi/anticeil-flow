@@ -1,6 +1,5 @@
 import { isNil, Permission } from '@activepieces/core-utils';
 import { t } from 'i18next';
-import { CalendarDays } from 'lucide-react';
 import { useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -49,21 +48,21 @@ const AnimatedTab = ({
     <TabsTrigger
       value={tab.to}
       variant="outline"
-      className="pb-3"
+      className="pb-3 whitespace-nowrap"
       onClick={onClick}
       data-state={isActive ? 'active' : 'inactive'}
-      onMouseEnter={() => iconRef.current?.startAnimation?.()}
-      onMouseLeave={() => iconRef.current?.stopAnimation?.()}
+      onMouseEnter={() => iconRef.current?.startAnimation()}
+      onMouseLeave={() => iconRef.current?.stopAnimation()}
     >
       <IconComponent ref={iconRef} size={16} className="mr-2" />
       {tab.label}
       {tab.beta && (
-        <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
-          {t('Beta')}
+        <span className="ml-1.5 rounded-full bg-accent-3 px-1.5 py-0.5 text-xs font-medium leading-none text-accent-11">
+          Beta
         </span>
       )}
       {!isNil(tab.badgeCount) && tab.badgeCount > 0 && (
-        <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary-foreground">
+        <span className="ml-1.5 rounded-full bg-accent-9 px-1.5 py-0.5 text-xs font-medium leading-none text-on-accent">
           {tab.badgeCount > 10 ? '10+' : tab.badgeCount}
         </span>
       )}
@@ -99,13 +98,6 @@ export const ProjectDashboardLayoutHeader = () => {
       label: t('Runs'),
       icon: HistoryIcon,
       hasPermission: checkAccess(Permission.READ_RUN),
-      show: true,
-    },
-    {
-      to: authenticationSession.appendProjectRoutePrefix('/calendar'),
-      label: t('Calendar'),
-      icon: CalendarDays,
-      hasPermission: checkAccess(Permission.READ_FLOW),
       show: true,
     },
     {
@@ -155,8 +147,8 @@ export const ProjectDashboardLayoutHeader = () => {
     <div className="flex flex-col">
       {!isEmbedded && <ProjectDashboardPageHeader />}
       {!embedState.hideSideNav && (
-        <Tabs className="px-3 pt-2 border-b border-sidebar-border overflow-x-auto no-scrollbar max-w-full">
-          <TabsList variant="outline" className="w-max flex-nowrap shrink-0">
+        <Tabs className="px-3 pt-2 border-b overflow-x-auto scrollbar-none">
+          <TabsList variant="outline">
             {visiblePrimaryTabs.map((tab) => (
               <AnimatedTab
                 key={tab.to}

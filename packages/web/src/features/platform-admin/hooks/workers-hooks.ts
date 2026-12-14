@@ -1,7 +1,7 @@
 import { WorkerMachineWithStatus } from '@activepieces/shared';
 import { useQuery } from '@tanstack/react-query';
 
-import { workersApi, WorkerPoolCapacity } from '../api/workers-api';
+import { WorkerPoolCapacity, workersApi } from '../api/workers-api';
 
 export const workersKeys = {
   all: ['worker-machines'] as const,

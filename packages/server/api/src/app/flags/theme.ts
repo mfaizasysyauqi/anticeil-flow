@@ -1,4 +1,4 @@
-import { PlatformThemeColors } from '@activepieces/shared'
+import { DEFAULT_BRAND_LOGOS, PlatformThemeColors } from '@activepieces/shared'
 import tinycolor from 'tinycolor2'
 
 function generateColorVariations(defaultColor: string) {
@@ -40,17 +40,9 @@ export function generateTheme({
     websiteName: string
     themeColors?: PlatformThemeColors
 }) {
-    const sanitizeLogo = (url?: string) => {
-        if (!url || url.includes('activepieces.com') || url.includes('favicon.ico')) {
-            return '/logo.png';
-        }
-        return url;
-    }
-
     const primary = generateColorVariations(primaryColor)
-
     return {
-        websiteName: websiteName === 'Activepieces' ? 'Anticeil' : websiteName,
+        websiteName,
         colors: {
             avatar: themeColors?.avatar ?? '#515151',
             'blue-link': themeColors?.['blue-link'] ?? '#1890ff',
@@ -72,18 +64,17 @@ export function generateTheme({
             },
             selection: themeColors?.selection ?? generateSelectionColor(primaryColor),
         },
+        statusColors: themeColors?.status ?? {},
         logos: {
-            fullLogoUrl: sanitizeLogo(fullLogoUrl),
-            favIconUrl: sanitizeLogo(favIconUrl),
-            logoIconUrl: sanitizeLogo(logoIconUrl),
+            fullLogoUrl,
+            favIconUrl,
+            logoIconUrl,
         },
     }
 }
 
 export const defaultTheme = generateTheme({
-    primaryColor: '#026fe4',
-    websiteName: 'Anticeil',
-    fullLogoUrl: '/logo.png',
-    favIconUrl: '/logo.png',
-    logoIconUrl: '/logo.png',
+    primaryColor: '#6e41e2',
+    websiteName: 'Activepieces',
+    ...DEFAULT_BRAND_LOGOS,
 })

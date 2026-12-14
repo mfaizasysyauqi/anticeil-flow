@@ -1,125 +1,28 @@
-import { ActivepiecesError, ErrorCode, isNil, SeekPage } from '@activepieces/core-utils'
-import { ListTemplatesRequestQuery, Template } from '@activepieces/shared'
+import { isNil, SeekPage, tryCatch } from '@activepieces/core-utils'
+import { safeHttp } from '@activepieces/server-utils'
+import { Flag, ListTemplatesRequestQuery, Template } from '@activepieces/shared'
+import { FastifyBaseLogger } from 'fastify'
 
 const TEMPLATES_SOURCE_URL = 'https://cloud.activepieces.com/api/v1/templates'
+const TEMPLATES_SOURCE_TIMEOUT_MS = 10_000
 
-let cachedTemplates: Template[] = []
-let cachedCategories: string[] = [
-    'Customer Service', 'Marketing', 'Sales', 'IT', 'HR', 'Operations', 'AI', 'Finance'
-]
-
-export const communityTemplates = {
-    getOrThrow: async (id: string): Promise<Template> => {
-        const foundLocal = cachedTemplates.find(t => t.id === id)
-        if (foundLocal) {
-            return foundLocal
-        }
-
-        try {
-            const controller = new AbortController()
-            const timeout = setTimeout(() => controller.abort(), 6000)
-            const url = `${TEMPLATES_SOURCE_URL}/${id}`
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                signal: controller.signal,
-            })
-            clearTimeout(timeout)
-            if (response.ok) {
-                const template = await response.json()
-                if (template?.id) {
-                    cachedTemplates.push(template)
-                }
-                return template
-            }
-        }
-        catch {
-            // Handled below with fallback
-        }
-
-        if (foundLocal) {
-            return foundLocal
-        }
-
-        throw new ActivepiecesError({
-            code: ErrorCode.ENTITY_NOT_FOUND,
-            params: {
-                entityType: 'template',
-                entityId: id,
-                message: `Template ${id} not found`,
-            },
-        })
+export const communityTemplates = (log: FastifyBaseLogger) => ({
+    getOne: (id: string): Promise<Template | null> => fetchFromCloud({ url: `${TEMPLATES_SOURCE_URL}/${encodeURIComponent(id)}`, log }),
+    getCategories: (): Promise<Flag | null> => fetchFromCloud({ url: `${TEMPLATES_SOURCE_URL}/categories`, log }),
+    list: async (request: ListTemplatesRequestQuery): Promise<Template[]> => {
+        const templates = await fetchFromCloud<SeekPage<Template>>({ url: `${TEMPLATES_SOURCE_URL}?${convertToQueryString(request)}`, log })
+        return templates?.data ?? []
     },
-    getCategories: async (): Promise<string[]> => {
-        try {
-            const controller = new AbortController()
-            const timeout = setTimeout(() => controller.abort(), 4000)
-            const url = `${TEMPLATES_SOURCE_URL}/categories`
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json' },
-                signal: controller.signal,
-            })
-            clearTimeout(timeout)
-            if (response.ok) {
-                const cats = await response.json()
-                if (Array.isArray(cats) && cats.length > 0) {
-                    cachedCategories = cats
-                }
-                return cats
-            }
-        }
-        catch {
-            // Fallback to cached categories
-        }
-        return cachedCategories
-    },
-    list: async (request: ListTemplatesRequestQuery): Promise<SeekPage<Template>> => {
-        try {
-            const controller = new AbortController()
-            const timeout = setTimeout(() => controller.abort(), 6000)
-            const queryString = convertToQueryString(request)
-            const url = `${TEMPLATES_SOURCE_URL}?${queryString}`
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json' },
-                signal: controller.signal,
-            })
-            clearTimeout(timeout)
-            if (response.ok) {
-                const result = await response.json()
-                if (result && Array.isArray(result.data) && result.data.length > 0) {
-                    const existingIds = new Set(cachedTemplates.map(t => t.id))
-                    for (const item of result.data) {
-                        if (!existingIds.has(item.id)) {
-                            cachedTemplates.push(item)
-                        }
-                    }
-                    return result
-                }
-            }
-        }
-        catch {
-            // Fallback to cached templates
-        }
+})
 
-        // Resilient offline fallback: return cached templates
-        let filtered = cachedTemplates
-        if (request && (request as any).search) {
-            const s = (request as any).search.toLowerCase()
-            filtered = filtered.filter(t =>
-                (t.name && t.name.toLowerCase().includes(s)) ||
-                (t.summary && t.summary.toLowerCase().includes(s)) ||
-                (t.description && t.description.toLowerCase().includes(s))
-            )
-        }
-
-        return { data: filtered, next: null, previous: null }
-    },
+async function fetchFromCloud<T>({ url, log }: { url: string, log: FastifyBaseLogger }): Promise<T | null> {
+    const { data: response, error } = await tryCatch(() => safeHttp.axios.get<T>(url, { timeout: TEMPLATES_SOURCE_TIMEOUT_MS }))
+    if (error) {
+        log.warn({ error, url }, 'Failed to fetch templates from cloud')
+        return null
+    }
+    return response.data
 }
-
 
 function convertToQueryString(params: ListTemplatesRequestQuery): string {
     const searchParams = new URLSearchParams()

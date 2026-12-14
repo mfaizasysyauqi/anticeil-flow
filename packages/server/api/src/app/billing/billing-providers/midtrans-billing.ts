@@ -1,6 +1,6 @@
 import { isNil } from '@activepieces/core-utils'
 import { apDayjs } from '@activepieces/server-utils'
-import { ConsumableFeatureId, PurchasablePlan, UnconsumableFeatureId } from '@activepieces/shared'
+import { ConsumableFeatureId, PurchasablePlan, UnconsumableFeatureId , SelfServeTrialInfo, SelfServeTrialState } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { getBillingOverviewKey, getPlatformPlanNameKey } from '../../database/redis/keys'
 import { distributedStore } from '../../database/redis-connections'
@@ -376,6 +376,12 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
             },
             appSumo: null,
         }
+    },
+    listUsageEvents: async () => {
+        return { events: [], nextCursor: null }
+    },
+    getSelfServeTrialInfo: async (): Promise<SelfServeTrialInfo> => {
+        return { state: SelfServeTrialState.INELIGIBLE, startedAt: null, endsAt: null, seatGraceEndsAt: null }
     },
     getCreditUsage: async ({ platformId }: { platformId: string }) => {
         const currentMonth = apDayjs().format('YYYY-MM')

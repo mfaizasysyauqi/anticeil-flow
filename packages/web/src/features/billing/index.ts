@@ -30,3 +30,21 @@ export {
 } from './components/plan-selector-utils';
 export { useManagePlanDialogStore } from './stores/manage-plan-dialog-state';
 export { AutomaticTrialActivation } from './components/automatic-trial-activation';
+
+export { LockedFeatureCard, LockedFeatureRow, LockedFeatureUsage, LockedGem, LockedActionsSize, PlanBadge, SelfServeTrialLockedActions } from './components/locked-feature';
+export { billingDialogHooks } from './hooks/billing-dialog-hooks';
+export type { SelfServeTrialDialogPayload } from './hooks/billing-dialog-hooks';
+export { useLockedFeature } from './hooks/self-serve-trial-hooks';
+export type { FeatureKey } from './utils/platform-features';export { ActionWhenLocked } from './hooks/self-serve-trial-hooks';
+export { billingKeys } from './hooks/billing-hooks';
+export { enterpriseDocs } from './utils/billing-utils';
+export { EnterprisePlanIndicator } from './components/self-serve-trial-sidebar';
+export { PLATFORM_FEATURES } from './utils/platform-features';
+export { platformFeatures } from './utils/platform-features';
+export { seatUtils } from './utils/billing-utils';
+export { SelfServeTrialDialog } from './components/self-serve-trial-dialog';
+export { SelfServeTrialEndingAlert } from './components/self-serve-trial-notices';
+export { usePlanThatHasFeature } from './hooks/billing-hooks';
+
+export { SelfServeTrialSalesLink, SelfServeTrialBillingStatus, LockedFeature} from './components/self-serve-trial-ce';
+export type { LockedFeature as LockedFeatureState } from './hooks/self-serve-trial-hooks';

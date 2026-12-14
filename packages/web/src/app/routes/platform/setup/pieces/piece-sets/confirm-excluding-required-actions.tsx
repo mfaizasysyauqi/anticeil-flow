@@ -1,5 +1,6 @@
 import { t } from 'i18next';
 
+import { adminLayout } from '@/app/components/admin';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { PieceIcon } from '@/features/pieces';
+import { RequiredActionGroupHeader } from '@/features/piece-sets';
 
 import {
   RequiredActionGroup,
@@ -33,7 +34,7 @@ export function ConfirmExcludingRequiredActionsDialog({
       open={excludedRequiredActions !== null}
       onOpenChange={(open) => !open && onCancel()}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className={adminLayout.dialog.sm}>
         {excludedRequiredActions && (
           <ConfirmExcludingRequiredActionsContent
             excludedRequiredActions={excludedRequiredActions}
@@ -116,27 +117,6 @@ function RequiredActionsList({
           ))}
         </div>
       ))}
-    </div>
-  );
-}
-
-function RequiredActionGroupHeader({
-  displayName,
-  logoUrl,
-}: {
-  displayName: string;
-  logoUrl?: string;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <PieceIcon
-        size="sm"
-        border={true}
-        displayName={displayName}
-        logoUrl={logoUrl}
-        showTooltip={false}
-      />
-      <span className="text-sm font-semibold">{displayName}</span>
     </div>
   );
 }

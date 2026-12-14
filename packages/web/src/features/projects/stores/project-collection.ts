@@ -1,4 +1,4 @@
-import { isNil, SeekPage } from '@activepieces/core-utils';
+import { isNil, omit, SeekPage } from '@activepieces/core-utils';
 import {
   CreatePlatformProjectRequest,
   ListProjectRequestForPlatformQueryParams,
@@ -16,14 +16,18 @@ import {
   or,
   useLiveSuspenseQuery,
 } from '@tanstack/react-db';
-import { QueryClient, useMutation, useQuery } from '@tanstack/react-query';
+import {
+  QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { useEmbedding } from '@/components/providers/embed-provider';
 import { api } from '@/lib/api';
 import { authenticationSession } from '@/lib/authentication-session';
-import { t } from 'i18next';
 
 const collectionQueryClient = new QueryClient();
 
@@ -49,45 +53,11 @@ export const projectCollection = createCollection<ProjectWithLimits, string>(
     getKey: (item) => item.id,
     onUpdate: async ({ transaction }) => {
       for (const { original, modified } of transaction.mutations) {
-        // Only send fields that actually changed, so e.g. a name/icon edit never
-        // re-writes maxConcurrentJobs/workerGroupId (which are edited elsewhere).
-        const request: UpdateProjectPlatformRequest = {};
-        if (modified.displayName !== original.displayName) {
-          request.displayName = modified.displayName;
-        }
-        if (modified.metadata !== original.metadata) {
-          request.metadata = modified.metadata ?? undefined;
-        }
-        if (modified.releasesEnabled !== original.releasesEnabled) {
-          request.releasesEnabled = modified.releasesEnabled;
-        }
-        if (
-          modified.notifyFlowOwnerOnFailure !==
-          original.notifyFlowOwnerOnFailure
-        ) {
-          request.notifyFlowOwnerOnFailure = modified.notifyFlowOwnerOnFailure;
-        }
-        if (modified.externalId !== original.externalId) {
-          request.externalId =
-            !isNil(modified.externalId) && modified.externalId.trim() !== ''
-              ? modified.externalId
-              : undefined;
-        }
-        if (modified.icon !== original.icon) {
-          request.icon = modified.icon;
-        }
-        if (modified.plan !== original.plan) {
-          request.plan = modified.plan;
-        }
-        if (modified.maxConcurrentJobs !== original.maxConcurrentJobs) {
-          request.maxConcurrentJobs = modified.maxConcurrentJobs;
-        }
-        if (modified.workerGroupId !== original.workerGroupId) {
-          request.workerGroupId = modified.workerGroupId;
-        }
-        if (Object.keys(request).length === 0) {
-          continue;
-        }
+        const request: UpdateProjectPlatformRequest = {
+          ...omit(modified, ['isDefault']),
+          metadata: modified.metadata ?? undefined,
+          externalId: modified.externalId?.trim() || undefined,
+        };
         await api.post<ProjectWithLimits>(
           `/v1/projects/${original.id}`,
           request,
@@ -110,6 +80,24 @@ export const projectCollection = createCollection<ProjectWithLimits, string>(
 let authoritativeProjectsGeneration = 0;
 
 export const projectCollectionUtils = {
+  syncFromServer: (project: ProjectWithLimits) => {
+    if (projectCollection.isReady()) {
+      projectCollection.utils.writeUpdate(project);
+    }
+  },
+  setWorkerGroup: ({
+    projectIds,
+    workerGroupId,
+  }: {
+    projectIds: string[];
+    workerGroupId: string | null;
+  }) => {
+    if (!projectCollection.isReady()) return;
+    const rows = projectIds
+      .filter((id) => projectCollection.has(id))
+      .map((id) => ({ id, workerGroupId }));
+    if (rows.length > 0) projectCollection.utils.writeUpdate(rows);
+  },
   useCreateProject: (
     onSuccess: (project: ProjectWithLimits) => void,
     onError: (error: Error) => void,
@@ -145,6 +133,27 @@ export const projectCollectionUtils = {
         onSuccess();
       },
       onError,
+    });
+  },
+  useSetDefaultProjects: () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+      mutationFn: async ({ add, remove }: SetDefaultProjectsRequest) => {
+        const results = await Promise.allSettled([
+          ...add.map((projectId) =>
+            api.post(`/v1/projects/${projectId}`, { isDefault: true }),
+          ),
+          ...remove.map((projectId) =>
+            api.post(`/v1/projects/${projectId}`, { isDefault: false }),
+          ),
+        ]);
+        await queryClient.invalidateQueries({ queryKey: ['platform'] });
+        const failure = results.find((result) => result.status === 'rejected');
+        if (failure?.status === 'rejected') {
+          throw failure.reason;
+        }
+      },
+      onError: () => undefined,
     });
   },
   update: (projectId: string, request: UpdateProjectPlatformRequest) => {
@@ -222,6 +231,21 @@ export const projectCollectionUtils = {
       project: data!,
     };
   },
+  useCurrentProjectOrNull: () => {
+    const projectId = authenticationSession.getProjectId();
+    const { data } = useLiveSuspenseQuery(
+      (q) =>
+        q
+          .from({ project: projectCollection })
+          .where(({ project }) => eq(project.id, projectId))
+          .select(({ project }) => ({ ...project }))
+          .findOne(),
+      [projectId],
+    );
+    return {
+      project: data ?? null,
+    };
+  },
   useAll: () => {
     const currentUserId = authenticationSession.getCurrentUserId();
     return useLiveSuspenseQuery(
@@ -296,7 +320,7 @@ export const getProjectName = (
   project: Pick<ProjectWithLimits, 'type' | 'displayName'>,
 ): string => {
   return project.type === ProjectType.PERSONAL
-    ? t('Personal Project')
+    ? 'Personal Project'
     : project.displayName;
 };
 export const projectHooks = {
@@ -339,4 +363,9 @@ export const projectHooks = {
       };
     }, [projectId, embedState.isEmbedded, location.pathname]);
   },
+};
+
+type SetDefaultProjectsRequest = {
+  add: string[];
+  remove: string[];
 };

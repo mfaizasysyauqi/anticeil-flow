@@ -3,13 +3,13 @@ import { realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { deno, DenoPermission, DenoSession } from '@activepieces/core-utils'
+import { deno, DenoPermission, DenoSession, isNil, tryCatch } from '@activepieces/core-utils'
 import { ExecutionMode } from '@activepieces/shared'
 import { CodeSandbox } from './code-sandbox-common'
 
 export { DenoPermission } from '@activepieces/core-utils'
 
-export function denoCodeSandbox(permissions: DenoPermission[]): CodeSandbox {
+export function denoCodeSandbox({ permissions, codeStepMemoryLimitMb }: DenoCodeSandboxParams): CodeSandbox {
     const sandbox: CodeSandbox = {
         async runCodeModule({ codeFilePath, inputs }) {
             // Deno compares permission paths after resolving symlinks (e.g. macOS
@@ -57,14 +57,16 @@ export function denoCodeSandbox(permissions: DenoPermission[]): CodeSandbox {
     if (typeof mod.code !== 'function') {
         throw new Error('Code step must export a "code" function');
     }
-    const result = await mod.code(${JSON.stringify(inputs)});
+    const result = await mod.code(data);
 `,
+                data: inputs,
                 permissions,
                 cwd: stepDir,
+                memoryLimitMb: codeStepMemoryLimitMb,
                 allowReadPaths: [stepDir],
                 resolveNodeModules: true,
                 env: buildPropagatedEnv(permissions),
-                denoDirBase: resolveDenoDirBase(stepDir),
+                denoDir: resolveWarmDenoDir(dirname(stepDir)),
             })
         },
 
@@ -81,9 +83,10 @@ export function denoCodeSandbox(permissions: DenoPermission[]): CodeSandbox {
             })
         },
 
-        async createScriptSession({ scriptContext, functions }) {
-            const context: Record<string, unknown> = { ...scriptContext }
+        async createScriptSession({ scriptContext, functions, flowVersionDir }) {
+            let context: Record<string, unknown> = { ...scriptContext }
             const bootstrapBody = Object.entries(functions).map(([key, value]) => `globalThis[${JSON.stringify(key)}] = ${value.toString()};`).join('\n')
+            const sessionDenoDir = isNil(flowVersionDir) || !existsSync(flowVersionDir) ? undefined : resolveWarmDenoDir(flowVersionDir)
             let current: LiveScriptSession | null = null
             let spawnInFlight: Promise<LiveScriptSession> | null = null
             let disposed = false
@@ -101,6 +104,7 @@ export function denoCodeSandbox(permissions: DenoPermission[]): CodeSandbox {
                         bootstrapBody,
                         permissions: [],
                         cwd: tmpdir(),
+                        denoDir: sessionDenoDir,
                     }).then((session) => {
                         const live = { session, sentGlobals: new Map<string, SentGlobal>() }
                         current = live
@@ -141,10 +145,22 @@ export function denoCodeSandbox(permissions: DenoPermission[]): CodeSandbox {
                     return live.session.run({ script })
                 },
                 setGlobal: async (key: string, value: unknown, noOverwrite = true) => {
-                    if (noOverwrite && (key in context || key in functions)) {
+                    if (key in functions || (noOverwrite && key in context)) {
                         return
                     }
                     context[key] = value
+                },
+                reset: async () => {
+                    context = { ...scriptContext }
+                    const live = current
+                    if (live === null || !live.session.isAlive()) {
+                        return
+                    }
+                    const sentStepKeys = [...live.sentGlobals.keys()].filter((key) => !(key in scriptContext))
+                    await tryCatch(() => Promise.all(sentStepKeys.map((key) => {
+                        live.sentGlobals.delete(key)
+                        return live.session.setGlobal({ key, value: undefined })
+                    })))
                 },
                 dispose: () => {
                     disposed = true
@@ -159,8 +175,16 @@ export function denoCodeSandbox(permissions: DenoPermission[]): CodeSandbox {
     return sandbox
 }
 
-function resolveDenoDirBase(stepDir: string): string | undefined {
-    return process.env['AP_EXECUTION_MODE'] === ExecutionMode.SANDBOX_CODE_ONLY ? stepDir : undefined
+function resolveWarmDenoDir(flowVersionDir: string): string | undefined {
+    const mode = process.env['AP_EXECUTION_MODE']
+    const stepDirIsWritable = mode === ExecutionMode.SANDBOX_CODE_ONLY || mode === ExecutionMode.UNSANDBOXED
+    const cacheIsMounted = process.env['AP_DENO_CACHE_MOUNTED'] === 'true'
+    if (cacheIsMounted) {
+        // See brain/knowledge/decisions/000049-every-isolate-box-can-write-the-shared-deno-cache-because-the-engine-clears-its-umask.md
+        process.umask(0)
+    }
+    const cacheMountAvailable = stepDirIsWritable || cacheIsMounted
+    return cacheMountAvailable ? join(flowVersionDir, DENO_CACHE_DIR_NAME) : undefined
 }
 
 function buildPropagatedEnv(permissions: DenoPermission[]): Record<string, string> {
@@ -179,6 +203,8 @@ function buildPropagatedEnv(permissions: DenoPermission[]): Record<string, strin
     return env
 }
 
+const DENO_CACHE_DIR_NAME = '.deno-cache'
+
 type SentGlobal = {
     value: unknown
     send: Promise<void>
@@ -187,4 +213,9 @@ type SentGlobal = {
 type LiveScriptSession = {
     session: DenoSession
     sentGlobals: Map<string, SentGlobal>
+}
+
+type DenoCodeSandboxParams = {
+    permissions: DenoPermission[]
+    codeStepMemoryLimitMb: number | null
 }

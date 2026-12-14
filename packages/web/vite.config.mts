@@ -1,7 +1,5 @@
-/// <reference types='vitest' />
 import path from 'path';
 
-import tsconfigPaths from 'vite-tsconfig-paths';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import checker from 'vite-plugin-checker';
@@ -10,25 +8,17 @@ import customHtmlPlugin from './vite-plugins/html-plugin';
 
 export default defineConfig(({ command, mode }) => {
   const isDev = command === 'serve' || mode === 'development';
+  const emitSourcemap = process.env.AP_BUILD_SOURCEMAP === 'true';
 
-  const AP_TITLE = 'Anticeil';
-  const AP_FAVICON = '/logo.svg';
+  const AP_TITLE = 'Activepieces';
+  const AP_FAVICON = 'https://activepieces.com/favicon.ico';
 
   return {
-    root: __dirname,
-    envDir: path.resolve(__dirname, '../../'),
-    define: {
-      'import.meta.env.VITE_YOUTUBE_API_KEY': JSON.stringify(
-        process.env.VITE_YOUTUBE_API_KEY || 'AIzaSyBg-0HDXNw2occXp6_89D4dXxBW0gISbQ4',
-      ),
-    },
-    cacheDir: '../../node_modules/.vite/packages/web',
     server: {
       // allowedHosts: ['wozcsvaint.loclx.io'],
       proxy: {
         '/api': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
           headers: {
             Host: '127.0.0.1:4200',
@@ -37,21 +27,17 @@ export default defineConfig(({ command, mode }) => {
         },
         '/ingest': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
         },
         '^/mcp(/|$)': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
           headers: {
             'X-Forwarded-Host': 'localhost:4200',
           },
-          rewrite: (p: string) => p,
         },
         '/.well-known': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
           headers: {
             'X-Forwarded-Host': 'localhost:4200',
@@ -59,7 +45,6 @@ export default defineConfig(({ command, mode }) => {
         },
         '/register': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
           headers: {
             'X-Forwarded-Host': 'localhost:4200',
@@ -67,7 +52,6 @@ export default defineConfig(({ command, mode }) => {
         },
         '/authorize': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
           headers: {
             'X-Forwarded-Host': 'localhost:4200',
@@ -75,7 +59,6 @@ export default defineConfig(({ command, mode }) => {
         },
         '/token': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
           headers: {
             'X-Forwarded-Host': 'localhost:4200',
@@ -83,7 +66,6 @@ export default defineConfig(({ command, mode }) => {
         },
         '/revoke': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
           headers: {
             'X-Forwarded-Host': 'localhost:4200',
@@ -91,7 +73,6 @@ export default defineConfig(({ command, mode }) => {
         },
         '/userinfo': {
           target: 'http://127.0.0.1:3000',
-          secure: false,
           changeOrigin: true,
           headers: {
             'X-Forwarded-Host': 'localhost:4200',
@@ -100,6 +81,9 @@ export default defineConfig(({ command, mode }) => {
       },
       port: 4200,
       host: '0.0.0.0',
+      warmup: {
+        clientFiles: ['./src/main.tsx'],
+      },
     },
 
     preview: {
@@ -114,20 +98,14 @@ export default defineConfig(({ command, mode }) => {
         '@codemirror/commands',
       ],
       alias: {
-        // Force bail to v2 (ESM named export) — react-markdown@9 needs bail@2,
-        // but bail@1 (CJS default-only) is hoisted to root and breaks Vite's interop.
-        'bail': path.resolve(
-          __dirname,
-          '../../node_modules/react-markdown/node_modules/unified/node_modules/bail/index.js',
-        ),
         '@': path.resolve(__dirname, './src'),
         '@activepieces/shared': path.resolve(
           __dirname,
           '../../packages/core/shared/src',
         ),
-        '@anticeil/embed-sdk': path.resolve(
+        'ee-embed-sdk': path.resolve(
           __dirname,
-          '../../packages/embed-sdk/src',
+          '../../packages/ee/embed-sdk/src',
         ),
         '@activepieces/pieces-framework': path.resolve(
           __dirname,
@@ -154,32 +132,26 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      tsconfigPaths(),
       customHtmlPlugin({
         title: AP_TITLE,
         icon: AP_FAVICON,
       }),
+      ...(isDev
+        ? [
+            checker({
+              typescript: {
+                buildMode: true,
+              },
+            }),
+          ]
+        : []),
     ],
 
     build: {
       outDir: '../../dist/packages/web',
       emptyOutDir: true,
-      reportCompressedSize: true,
-      sourcemap: 'hidden',
-      commonjsOptions: {
-        transformMixedEsModules: true,
-      },
-      rollupOptions: {
-        onLog(level, log, handler) {
-          if (
-            log.cause &&
-            log.message.includes(`Can't resolve original location of error.`)
-          ) {
-            return;
-          }
-          handler(level, log);
-        },
-      },
+      reportCompressedSize: false,
+      sourcemap: emitSourcemap ? 'hidden' : false,
     },
   };
 });

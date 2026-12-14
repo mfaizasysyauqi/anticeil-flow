@@ -1,48 +1,76 @@
 import { t } from 'i18next';
-import { Monitor, Moon, Palette, Sparkles, Sun } from 'lucide-react';
+import { ChevronsUpDown, Monitor, Moon, Sun } from 'lucide-react';
 
-import { useTheme } from '@/components/providers/theme-provider';
-import { Label } from '@/components/ui/label';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  ThemePreference,
+  useTheme,
+} from '@/components/providers/theme-provider';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
-const THEME_OPTIONS = [
-  { value: 'dark', label: 'Onyx', Icon: Moon },
-  { value: 'darker', label: 'Darker', Icon: Moon },
-  { value: 'midnight', label: 'Ash', Icon: Sparkles },
-  { value: 'light', label: 'Light', Icon: Sun },
-  { value: 'system', label: 'System', Icon: Monitor },
-] as const;
+import { SETTING_TRIGGER_CLASS, SettingRow } from './setting-row';
 
 export const ThemeToggle = () => {
-  const { theme, setTheme } = useTheme();
+  const { preference, setPreference } = useTheme();
+  const options = themeOptions();
+  const current = options.find((option) => option.value === preference);
 
   return (
-    <div className="space-y-2">
-      <Label className="text-sm font-medium flex items-center gap-2">
-        <Palette className="w-4 h-4" />
-        {t('Theme')}
-      </Label>
-      <Select value={theme} onValueChange={setTheme}>
-        <SelectTrigger>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {THEME_OPTIONS.map(({ value, label, Icon }) => (
-            <SelectItem key={value} value={value} className="text-sm py-2">
-              <div className="flex items-center gap-2">
-                <Icon className="w-4 h-4" />
-                {t(label)}
-              </div>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <SettingRow title={t('Theme')}>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`${t('Theme')}, ${current?.label ?? ''}`}
+            className={SETTING_TRIGGER_CLASS}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              {current && <current.icon className="text-gray-11" />}
+              <span className="truncate">{current?.label}</span>
+            </span>
+            <ChevronsUpDown className="text-gray-11" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuRadioGroup
+            value={preference}
+            onValueChange={(value) => {
+              const next = options.find((option) => option.value === value);
+              if (next) {
+                setPreference(next.value);
+              }
+            }}
+          >
+            {options.map((option) => (
+              <DropdownMenuRadioItem key={option.value} value={option.value}>
+                <option.icon className="text-gray-11" />
+                {option.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </SettingRow>
   );
+};
+
+function themeOptions(): ThemeOption[] {
+  return [
+    { value: 'light', label: t('Light'), icon: Sun },
+    { value: 'dark', label: t('Dark'), icon: Moon },
+    { value: 'system', label: t('System'), icon: Monitor },
+  ];
+}
+
+type ThemeOption = {
+  value: ThemePreference;
+  label: string;
+  icon: typeof Sun;
 };

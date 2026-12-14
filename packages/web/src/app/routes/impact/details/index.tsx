@@ -79,9 +79,7 @@ export function FlowsDetails({
       {
         accessorKey: 'flowName',
         header: ({ column }) => (
-          <div className={DASHBOARD_CONTENT_PADDING_X}>
-            <DataTableColumnHeader column={column} title={t('Flow Name')} />
-          </div>
+          <DataTableColumnHeader column={column} title={t('Flow Name')} />
         ),
         cell: ({ row }) => (
           <div
@@ -90,7 +88,7 @@ export function FlowsDetails({
               DASHBOARD_CONTENT_PADDING_X,
             )}
           >
-            <Workflow className="size-4 mr-2 text-primary shrink-0" />
+            <Workflow className="size-4 mr-2 text-accent-11 shrink-0" />
             <span className="truncate">{row.original.flowName}</span>
           </div>
         ),
@@ -139,7 +137,7 @@ export function FlowsDetails({
             return (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="flex items-center gap-1.5 text-muted-foreground cursor-not-allowed">
+                  <div className="flex items-center gap-1.5 text-gray-11 cursor-not-allowed">
                     <Plus className="h-3.5 w-3.5" />
                     <span>{t('Add Estimated Time')}</span>
                   </div>
@@ -175,7 +173,7 @@ export function FlowsDetails({
               flowId={row.original.flowId}
               currentValue={timeSavedPerRun}
             >
-              <div className="flex items-center gap-1.5 cursor-pointer text-primary hover:underline">
+              <div className="flex items-center gap-1.5 cursor-pointer text-accent-11 hover:underline">
                 <Plus className="h-3.5 w-3.5" />
                 <span>{t('Add Estimated Time')}</span>
               </div>
@@ -195,7 +193,7 @@ export function FlowsDetails({
         cell: ({ row }) => (
           <div className="flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5" />
-            <span>
+            <span data-testid="impact-details-time-saved">
               {formatUtils.formatToHoursAndMinutes(row.original.minutesSaved)}
             </span>
           </div>
@@ -216,7 +214,7 @@ export function FlowsDetails({
           const projectAvatar =
             project?.type === ProjectType.TEAM ? (
               <Avatar
-                className="size-5 shrink-0 flex items-center justify-center rounded-[4px] text-xs font-bold"
+                className="size-5 shrink-0 flex items-center justify-center rounded-sm text-xs font-semibold leading-none"
                 style={{
                   backgroundColor:
                     PROJECT_COLOR_PALETTE[project.icon.color].color,
@@ -233,7 +231,7 @@ export function FlowsDetails({
 
           if (userHasAccess) {
             return (
-              <div className="flex items-center gap-1.5 text-foreground">
+              <div className="flex items-center gap-1.5 text-gray-12">
                 {projectAvatar}
                 {projectName}
               </div>
@@ -241,7 +239,7 @@ export function FlowsDetails({
           }
 
           return (
-            <div className="flex items-center gap-1.5 text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-gray-11">
               {projectAvatar}
               {projectName}
             </div>
@@ -258,15 +256,13 @@ export function FlowsDetails({
 
   return (
     <div className="flex flex-col gap-4">
-      <div
-        className={cn(
-          'flex items-center gap-3 flex-wrap px-4 sm:px-6 pt-1',
-        )}
-      >
+      <div className="flex items-center gap-3 flex-wrap">
         <div className="relative w-[200px]">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-11" />
           <Input
             placeholder={t('Search flows')}
+            aria-label={t('Search flows')}
+            data-testid="impact-details-search"
             value={filters.searchQuery}
             onChange={(e) => filters.setSearchQuery(e.target.value)}
             className="pl-9 pr-8"
@@ -274,7 +270,7 @@ export function FlowsDetails({
           {filters.searchQuery && (
             <button
               onClick={() => filters.setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-11 hover:text-gray-12"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -303,9 +299,9 @@ export function FlowsDetails({
       </div>
 
       {flowsMissingTimeSaved > 0 && (
-        <div className="flex mx-4 sm:mx-6 items-start justify-between gap-3 p-4 rounded-lg border border-warning/50 bg-warning/10">
+        <div className="flex mx-3 items-start justify-between gap-3 p-4 rounded-xl border border-warning-7 bg-warning-3">
           <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+            <AlertCircle className="h-5 w-5 text-warning-11 shrink-0 mt-0.5" />
             <div className="flex flex-col gap-1">
               <p className="text-sm font-medium">
                 {t(
@@ -313,7 +309,7 @@ export function FlowsDetails({
                   { count: flowsMissingTimeSaved },
                 )}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-gray-11">
                 {t('This will cause inaccurate analytics and unreliable data.')}
               </p>
             </div>
@@ -339,9 +335,7 @@ export function FlowsDetails({
             ? t('Try adjusting your search')
             : t('Start running your flows to see time saved')
         }
-        emptyStateIcon={
-          <Workflow className="h-10 w-10 text-muted-foreground" />
-        }
+        emptyStateIcon={<Workflow className="h-10 w-10 text-gray-11" />}
       />
     </div>
   );
@@ -356,11 +350,11 @@ function TimeSavedFilter({ filters }: { filters: FiltersReturn }) {
       onOpenChange={filters.handleTimeSavedPopoverOpen}
     >
       <PopoverTrigger asChild>
-        <Button variant="outline" className="gap-2.5 font-normal border-dashed">
-          <Clock className="h-4 w-4 shrink-0 mr-1.5" />
+        <Button variant="outline" className="gap-2 font-normal border-dashed">
+          <Clock className="h-4 w-4" />
           <span>{t('Total Time Saved')}</span>
           {filters.timeSavedLabel && (
-            <span className="rounded bg-accent px-1.5 py-0.5 text-xs font-medium">
+            <span className="rounded-md bg-gray-5 px-1.5 py-0.5 text-xs font-medium">
               {filters.timeSavedLabel}
             </span>
           )}
@@ -391,22 +385,22 @@ function OwnerFilter({ filters }: { filters: FiltersReturn }) {
       onOpenChange={(open) => filters.updateOwnerFilter({ popoverOpen: open })}
     >
       <PopoverTrigger asChild>
-        <Button variant="outline" className="gap-2.5 font-normal border-dashed">
-          <Filter className="h-4 w-4 shrink-0 mr-1.5" />
+        <Button variant="outline" className="gap-2 font-normal border-dashed">
+          <Filter className="h-4 w-4" />
           <span>{t('Owner')}</span>
           {filters.selectedOwners.length > 0 && (
             <span className="flex items-center gap-1">
               {filters.selectedOwners.slice(0, 2).map((owner) => (
                 <span
                   key={owner.id}
-                  className="flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-xs font-medium"
+                  className="flex items-center gap-1 rounded-md bg-gray-5 px-1.5 py-0.5 text-xs font-medium"
                 >
                   <ApAvatar id={owner.id} size="xsmall" hideHover={true} />
                   <OwnerFullName id={owner.id} maxWidth="max-w-[80px]" />
                 </span>
               ))}
               {filters.selectedOwners.length > 2 && (
-                <span className="rounded bg-accent px-1.5 py-0.5 text-xs font-medium">
+                <span className="rounded-md bg-gray-5 px-1.5 py-0.5 text-xs font-medium">
                   +{filters.selectedOwners.length - 2}
                 </span>
               )}
@@ -418,14 +412,15 @@ function OwnerFilter({ filters }: { filters: FiltersReturn }) {
       <PopoverContent className="w-[240px] p-0" align="start">
         <div className="p-2 border-b">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-11" />
             <Input
               placeholder={t('Search owners...')}
               value={filters.ownerFilter.searchQuery}
               onChange={(e) =>
                 filters.updateOwnerFilter({ searchQuery: e.target.value })
               }
-              className="pl-8 h-8"
+              size="sm"
+              className="pl-8"
             />
           </div>
         </div>
@@ -434,7 +429,7 @@ function OwnerFilter({ filters }: { filters: FiltersReturn }) {
             <div
               key={owner.id}
               onClick={() => filters.toggleOwner(owner.id)}
-              className="flex items-center gap-2.5 px-3 py-2 text-sm cursor-pointer hover:bg-accent"
+              className="flex items-center gap-2.5 px-3 py-2 text-sm cursor-pointer hover:bg-gray-4"
             >
               <Checkbox
                 checked={filters.ownerFilter.selectedIds.includes(owner.id)}
@@ -445,7 +440,7 @@ function OwnerFilter({ filters }: { filters: FiltersReturn }) {
             </div>
           ))}
           {filters.filteredOwners.length === 0 && (
-            <div className="py-6 text-center text-sm text-muted-foreground">
+            <div className="py-6 text-center text-sm text-gray-11">
               {t('No owners found')}
             </div>
           )}
@@ -454,7 +449,7 @@ function OwnerFilter({ filters }: { filters: FiltersReturn }) {
           <div className="p-2 border-t">
             <button
               onClick={() => filters.updateOwnerFilter({ selectedIds: [] })}
-              className="w-full text-center text-sm text-primary hover:underline"
+              className="w-full text-center text-sm text-accent-11 hover:underline"
             >
               {t('Clear all')}
             </button>

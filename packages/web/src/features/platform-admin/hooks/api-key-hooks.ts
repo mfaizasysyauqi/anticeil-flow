@@ -15,8 +15,8 @@ export const apiKeyQueries = {
       queryKey: apiKeyKeys.all,
       gcTime: 0,
       staleTime: 0,
-      enabled: !!platform?.plan?.apiKeysEnabled,
       queryFn: () => apiKeyApi.list(),
+      enabled: platform.plan.apiKeysEnabled,
     });
   },
 };

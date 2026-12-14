@@ -9,6 +9,7 @@ import {
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { aiProviderQueries } from '@/features/platform-admin/hooks/ai-provider-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 
 import { piecesApi } from '../api/pieces-api';
@@ -54,6 +55,8 @@ export const stepsHooks = {
   useAllStepsMetadata: ({ searchQuery, type, enabled }: UseMetadataProps) => {
     const { i18n } = useTranslation();
     const projectId = authenticationSession.getProjectId() ?? undefined;
+    const { data: aiProviders } = aiProviderQueries.useProjectAiProviders();
+    const aiRouterEnabled = stepUtils.hasAiRouterProvider(aiProviders);
     const query = useQuery<StepMetadataWithSuggestions[], Error>({
       queryKey: [
         'pieces-metadata',
@@ -61,6 +64,7 @@ export const stepsHooks = {
         type,
         projectId,
         i18n.language,
+        aiRouterEnabled,
       ],
       queryFn: async () => {
         const pieces = await piecesApi.list({
@@ -93,6 +97,10 @@ export const stepsHooks = {
           case 'action': {
             const filteredCoreActions = stepUtils
               .coreActionsMetadata()
+              .filter(
+                (step) =>
+                  aiRouterEnabled || step.type !== FlowActionType.AI_ROUTER,
+              )
               .filter((step) => passSearch(searchQuery, step));
             return [...filteredCoreActions, ...piecesMetadata];
           }
@@ -117,10 +125,27 @@ function passSearch(
   if (!searchQuery) {
     return true;
   }
-  return JSON.stringify({ data })
+  return JSON.stringify({
+    data,
+    aliases: CORE_ACTION_SEARCH_ALIASES[data.type],
+  })
     .toLowerCase()
-    .includes(searchQuery?.toLowerCase());
+    .includes(searchQuery.toLowerCase());
 }
+
+const CORE_ACTION_SEARCH_ALIASES: Partial<
+  Record<PrimitiveStepMetadata['type'], string[]>
+> = {
+  [FlowActionType.PROCESS_IN_BATCHES]: [
+    'loop',
+    'bulk',
+    'batch',
+    'parallel',
+    'iterate',
+    'foreach',
+  ],
+  [FlowActionType.LOOP_ON_ITEMS]: ['bulk', 'iterate', 'foreach', 'each'],
+};
 
 type UseStepMetadata = {
   step: FlowAction | FlowTrigger | undefined;

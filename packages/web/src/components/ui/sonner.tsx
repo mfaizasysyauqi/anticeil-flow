@@ -1,6 +1,5 @@
 'use client';
 
-import { t } from 'i18next';
 import {
   CircleCheckIcon,
   InfoIcon,
@@ -17,25 +16,11 @@ export const INTERNAL_ERROR_MESSAGE =
 
 export function internalErrorToast() {
   console.error('internalErrorToast', INTERNAL_ERROR_MESSAGE);
-  toast.error(t('Something went wrong'), {
-    description: t(INTERNAL_ERROR_MESSAGE),
+  toast.error('Something went wrong', {
+    description: INTERNAL_ERROR_MESSAGE,
     duration: 3000,
   });
 }
-
-export const UNSAVED_CHANGES_TOAST = {
-  id: 'unsaved-changes',
-  get title() {
-    return t('Unsaved Changes');
-  },
-  get description() {
-    return t(
-      'Something went wrong and there are unsaved changes, please refresh and contact support if the problem persists.',
-    );
-  },
-  variant: 'destructive',
-  duration: Infinity,
-};
 
 function Toaster({ ...props }: ToasterProps) {
   const { resolvedTheme } = useTheme();
@@ -43,19 +28,19 @@ function Toaster({ ...props }: ToasterProps) {
   return (
     <Sonner
       theme={resolvedTheme}
-      className="toaster group"
+      className="group"
       expand={true}
       toastOptions={{
         classNames: {
           toast: `
-            data-[type=error]:text-destructive-700!
-            data-[type=warning]:text-warning-700!
-            data-[type=success]:text-success-700!
+            data-[type=error]:text-danger-11!
+            data-[type=warning]:text-warning-11!
+            data-[type=success]:text-success-11!
           `,
           description: `
-            data-[type=error]:text-destructive-700!
-            data-[type=warning]:text-warning-700!
-            data-[type=success]:text-success-700!
+            data-[type=error]:text-danger-11!
+            data-[type=warning]:text-warning-11!
+            data-[type=success]:text-success-11!
           `,
         },
         descriptionClassName: 'text-inherit!',
@@ -69,10 +54,10 @@ function Toaster({ ...props }: ToasterProps) {
       }}
       style={
         {
-          '--normal-text': 'var(--foreground)',
-          '--normal-bg': 'var(--background)',
-          '--normal-border': 'var(--border)',
-          '--border-radius': 'var(--radius)',
+          '--normal-text': 'var(--gray-12)',
+          '--normal-bg': 'var(--panel)',
+          '--normal-border': 'var(--gray-6)',
+          '--border-radius': 'var(--radius-xl)',
         } as React.CSSProperties
       }
       {...props}

@@ -1,24 +1,28 @@
 import { isNil } from '@activepieces/core-utils';
-import { ApEdition, ApFlagId } from '@activepieces/shared';
-import { Menu, Search, Unplug } from 'lucide-react';
-import React, { ComponentType, useState } from 'react';
+import { ApEdition, ApFlagId, InviteRewardSurface } from '@activepieces/shared';
+import { Unplug } from 'lucide-react';
+import React, { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useSearchParams } from 'react-router-dom';
-
-import { LoginModal } from '@/components/custom/login-modal';
-import { UserAvatar } from '@/components/custom/user-avatar';
+import { useLocation } from 'react-router-dom';
 
 import { BotIcon } from '@/components/icons/bot';
 import { ChartLineIcon } from '@/components/icons/chart-line';
 import { CompassIcon } from '@/components/icons/compass';
 import { useEmbedding } from '@/components/providers/embed-provider';
-import { Button } from '@/components/ui/button';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar-shadcn';
-import { ManagePlanDialog } from '@/features/billing';
+import {
+  CreditsUsageAlert,
+  SelfServeTrialDialog,
+  SelfServeTrialEndingAlert,
+  ManagePlanDialog,
+} from '@/features/billing';
+import {
+  InviteRewardButton,
+  InviteRewardNotifier,
+  useInviteOffer,
+} from '@/features/members';
 import { projectHooks } from '@/features/projects';
 import { flagsHooks } from '@/hooks/flags-hooks';
-import { userHooks } from '@/hooks/user-hooks';
-import { LAYOUT_BODY_CONTAINER } from '@/lib/layout-constants';
 import { cn } from '@/lib/utils';
 
 import { authenticationSession } from '../../../lib/authentication-session';
@@ -26,7 +30,7 @@ import {
   GlobalSearchProvider,
   useGlobalSearch,
 } from '../global-search/global-search-context';
-import { MobilePrimaryRailSheet, PrimaryRail } from '../primary-rail';
+import { AppSidebar } from '../sidebar/app-sidebar';
 
 import { ProjectDashboardLayoutHeader } from './project-dashboard-layout-header';
 
@@ -81,7 +85,7 @@ export function ProjectDashboardLayout({
     },
     {
       to: '/chat',
-      label: t('Chatbot'),
+      label: t('Chat'),
       show: !isEmbedded,
       icon: CompassIcon,
       hasPermission: true,
@@ -117,7 +121,7 @@ export function ProjectDashboardLayout({
         {children}
       </ProjectDashboardLayoutInner>
       {edition !== ApEdition.COMMUNITY && <ManagePlanDialog />}
-      <GlobalLoginModal />
+      <SelfServeTrialDialog />
     </GlobalSearchProvider>
   );
 
@@ -132,26 +136,6 @@ export function ProjectDashboardLayout({
   );
 }
 
-function GlobalLoginModal() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const isLoggedIn = authenticationSession.isLoggedIn();
-  const isOpen = !isLoggedIn && searchParams.get('login') === 'true';
-
-  return (
-    <LoginModal
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open && searchParams.get('login')) {
-          const newParams = new URLSearchParams(searchParams);
-          newParams.delete('login');
-          setSearchParams(newParams, { replace: true });
-        }
-      }}
-    />
-  );
-}
-
-
 function ProjectDashboardLayoutInner({
   hideHeader,
   isEmbedded,
@@ -163,100 +147,50 @@ function ProjectDashboardLayoutInner({
   currentProjectId: string;
   children: React.ReactNode;
 }) {
-  const { t } = useTranslation();
-  const { open: searchOpen, setOpen: setSearchOpen } = useGlobalSearch();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const branding = flagsHooks.useWebsiteBranding();
-  const { data: currentUser } = userHooks.useCurrentUser();
-
-  const location = useLocation();
-  const isFixedViewportRoute = location.pathname.startsWith('/chat');
-
-  const handleBurgerClick = () => {
-    setMobileNavOpen(true);
-  };
+  const { open: searchOpen } = useGlobalSearch();
+  const inviteOffer = useInviteOffer(InviteRewardSurface.CREDITS_ALERT);
 
   return (
-    <div className="flex flex-col lg:flex-row h-svh w-full overflow-hidden">
-      {!isEmbedded && (
-        <>
-          <PrimaryRail />
-          <MobilePrimaryRailSheet
-            open={mobileNavOpen}
-            onOpenChange={setMobileNavOpen}
-          />
-        </>
+    <div
+      className={cn(
+        'flex h-full w-full overflow-hidden',
+        !isEmbedded && 'max-md:h-svh max-md:flex-col',
       )}
-
-      {/* Mobile / Tablet Top Navigation Bar (screens < 1024px) */}
-      {!isEmbedded && (
-        <header className="sticky top-0 z-30 flex lg:hidden items-center justify-between h-12 px-3 bg-sidebar border-b border-sidebar-border shrink-0 w-full">
-          <div className="flex items-center gap-2 min-w-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleBurgerClick}
-              aria-label={t('Toggle navigation menu')}
-              className="size-9 shrink-0 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent cursor-pointer"
-            >
-              <Menu className="size-5" />
-            </Button>
-            <div className="flex items-center gap-2 min-w-0">
-              <img
-                src={branding.logos.logoIconUrl}
-                alt={branding.websiteName}
-                className="size-5 shrink-0"
-                draggable={false}
-              />
-              <span className="font-semibold text-sm truncate max-w-[150px] sm:max-w-[220px]">
-                {branding.websiteName}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSearchOpen(true)}
-              aria-label={t('Search')}
-              className="size-8 rounded-full text-sidebar-foreground/80 hover:bg-sidebar-accent cursor-pointer"
-            >
-              <Search className="size-4" />
-            </Button>
-          </div>
-        </header>
-      )}
-
+    >
+      {!isEmbedded && <AppSidebar mode="app" />}
       <SidebarProvider
         defaultOpen={false}
         hoverMode={!searchOpen}
-        className="flex-1 min-w-0 w-full h-full min-h-0 will-change-transform"
+        keyboardShortcut={isEmbedded}
+        className={cn(
+          'flex-1 min-w-0 w-auto will-change-transform',
+          !isEmbedded && 'max-md:h-auto max-md:min-h-0',
+        )}
       >
-        <SidebarInset className="flex flex-col h-full flex-1 min-h-0 overflow-hidden bg-sidebar">
+        <SidebarInset className="flex flex-col h-full overflow-hidden bg-gray-2">
           <div
             className={cn(
-              'flex-1 flex flex-col min-h-0 overflow-hidden',
-              LAYOUT_BODY_CONTAINER.OUTER_PADDING,
+              'flex-1 flex flex-col overflow-hidden',
+              !isEmbedded && 'pr-2 pt-3 pb-3 max-md:pl-2 max-md:pt-2',
             )}
           >
             <div
               id="dashboard-content-container"
-              className={LAYOUT_BODY_CONTAINER.CONTENT_CONTAINER}
+              className={cn(
+                'relative flex flex-col h-full bg-gray-1 overflow-clip',
+                !isEmbedded && 'rounded-xl shadow-panel border',
+              )}
             >
+              <SelfServeTrialEndingAlert />
               {!hideHeader && (
                 <ProjectDashboardLayoutHeader key={currentProjectId} />
               )}
-              <div
-                className={cn(
-                  'flex-1 min-h-0',
-                  isFixedViewportRoute
-                    ? 'h-full overflow-hidden flex flex-col'
-                    : 'overflow-auto',
-                )}
-              >
-                {children}
-              </div>
+              <CreditsUsageAlert
+                extraAction={<InviteRewardButton offer={inviteOffer} />}
+              />
+              {inviteOffer.dialog}
+              <InviteRewardNotifier />
+              <div className="flex-1 overflow-auto">{children}</div>
             </div>
           </div>
         </SidebarInset>
@@ -264,4 +198,3 @@ function ProjectDashboardLayoutInner({
     </div>
   );
 }
-

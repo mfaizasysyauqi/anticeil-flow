@@ -34,6 +34,11 @@ export const PieceSetConfig = z.object({
     pieces: PieceSelection.default({ mode: PieceSelectionMode.INCLUDE_ALL, exceptions: [] }),
     selectedActions: z.record(z.string(), z.array(z.string())).default({}),
     selectedTriggers: z.record(z.string(), z.array(z.string())).default({}),
+    requiredActions: z.object({
+        mode: z.enum(RequiredActionsMode).default(RequiredActionsMode.ANY),
+        actions: z.record(z.string(), z.array(z.string())).default({}),
+        triggers: z.record(z.string(), z.array(z.string())).default({}),
+    }).default({ mode: RequiredActionsMode.ANY, actions: {}, triggers: {} }),
 })
 export type PieceSetConfig = z.infer<typeof PieceSetConfig>
 
@@ -54,6 +59,10 @@ export const ComponentIntent = z.discriminatedUnion('mode', [
 ])
 export type ComponentIntent = z.infer<typeof ComponentIntent>
 
+export type ComponentSelection =
+    | { mode: 'all' }
+    | { mode: 'selected', selected: string[] }
+
 export const CreatePieceSetRequestBody = z.object({
     name: z.string().min(1, { message: formErrors.required }),
     key: z.string().optional(),
@@ -66,6 +75,11 @@ export const UpdatePieceSetRequestBody = z.object({
     pieces: PieceSelection.optional(),
     actions: z.record(z.string(), ComponentIntent).optional(),
     triggers: z.record(z.string(), ComponentIntent).optional(),
+    requiredActions: z.object({
+        mode: z.enum(RequiredActionsMode).optional(),
+        actions: z.record(z.string(), z.array(z.string())).optional(),
+        triggers: z.record(z.string(), z.array(z.string())).optional(),
+    }).optional(),
 })
 export type UpdatePieceSetRequestBody = z.infer<typeof UpdatePieceSetRequestBody>
 
@@ -82,8 +96,39 @@ export type AssignProjectsRequestBody = z.infer<typeof AssignProjectsRequestBody
 export const ListPieceSetsRequestQuery = z.object({
     cursor: z.string().optional(),
     limit: z.number().int().min(1).max(100).optional().default(10),
+    name: z.string().optional(),
 })
 export type ListPieceSetsRequestQuery = z.infer<typeof ListPieceSetsRequestQuery>
+
+export type ActionExistence = Record<string, Record<string, boolean>>
+
+export type RequiredActionsCheckResult = {
+    passed: boolean
+    mode: 'any' | 'all'
+    requiredActions: Record<string, string[]>
+    missingActions: Record<string, string[]>
+    skippedActions: Record<string, string[]>
+}
+
+export const pieceSetConfigUtil = {
+    applyUpdate({ current, request }: { current: PieceSetConfig, request: UpdatePieceSetRequestBody }): PieceSetConfig {
+        return {
+            ...current,
+            ...(request.pieces ? { pieces: request.pieces } : {}),
+            ...(request.actions ? { actions: request.actions } : {}),
+            ...(request.triggers ? { triggers: request.triggers } : {}),
+            ...(request.requiredActions
+                ? {
+                    requiredActions: {
+                        mode: request.requiredActions.mode ?? current.requiredActions.mode,
+                        actions: request.requiredActions.actions ?? current.requiredActions.actions,
+                        triggers: request.requiredActions.triggers ?? current.requiredActions.triggers,
+                    },
+                }
+                : {}),
+        }
+    },
+}
 
 export const requiredActionsUtil = {
     findExcludedRequiredActions({
@@ -119,7 +164,10 @@ export const requiredActionsUtil = {
         requiredActions?: unknown,
         flowVersion?: unknown,
         actionExists?: unknown,
-    }): { valid: boolean } {
-        return { valid: true }
+    }): RequiredActionsCheckResult {
+        return { passed: true, mode: 'any', requiredActions: {}, missingActions: {}, skippedActions: {} }
+    },
+    buildRequiredActionsMissingErrorMessage(_result: RequiredActionsCheckResult): string {
+        return 'Flow ini membutuhkan action yang belum tersedia di piece set platform.'
     },
 }

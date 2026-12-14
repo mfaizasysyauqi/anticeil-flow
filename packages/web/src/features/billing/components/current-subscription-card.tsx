@@ -54,3 +54,20 @@ function planTitle(info: PlatformBillingInformation): string {
   }
   return t('{plan} plan', { plan: info.autumnPlanName ?? info.plan.plan });
 }
+
+export function SelfServeTrialSalesLink(_props: Record<string, unknown>) {
+  return null;
+}
+
+export function useSalesLink({
+  onClick,
+}: {
+  locationInWebApp?: unknown;
+  featureKey?: unknown;
+  onClick?: () => void;
+}) {
+  return {
+    href: '#',
+    onClick,
+  };
+}

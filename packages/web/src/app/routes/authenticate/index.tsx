@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 import { authenticationSession } from '@/lib/authentication-session';
+import { federatedLoginRedirect } from '@/lib/federated-login-redirect';
 
 const AuthenticatePage = () => {
   const { t } = useTranslation();
@@ -16,7 +17,7 @@ const AuthenticatePage = () => {
     if (response) {
       const decodedResponse = JSON.parse(response);
       authenticationSession.saveResponse(decodedResponse, false);
-      navigate('/flows');
+      navigate(federatedLoginRedirect.consume() ?? '/flows');
     }
   }, [response]);
 
