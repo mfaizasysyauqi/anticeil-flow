@@ -325,26 +325,31 @@ const resolveConnectionIdentifier = async ({
     }
     switch (usedPieceAuth.type) {
         case PropertyType.OAUTH2: {
-            if (!('access_token' in authValue)) {
+            if (authValue.type !== AppConnectionType.OAUTH2 && authValue.type !== AppConnectionType.CLOUD_OAUTH2 && authValue.type !== AppConnectionType.PLATFORM_OAUTH2) {
                 return { identifier: undefined }
             }
             return { identifier: await usedPieceAuth.getConnectionIdentifier?.({ auth: authValue, server }) }
         }
         case PropertyType.BASIC_AUTH: {
-            if (!('username' in authValue)) {
+            if (authValue.type !== AppConnectionType.BASIC_AUTH) {
                 return { identifier: undefined }
             }
             return { identifier: await usedPieceAuth.getConnectionIdentifier?.({ auth: authValue, server }) }
         }
         case PropertyType.SECRET_TEXT: {
-            if (!('secret_text' in authValue)) {
+            if (authValue.type !== AppConnectionType.SECRET_TEXT) {
                 return { identifier: undefined }
             }
             return { identifier: await usedPieceAuth.getConnectionIdentifier?.({ auth: authValue.secret_text, server }) }
         }
-        case PropertyType.CUSTOM_AUTH:
+        case PropertyType.CUSTOM_AUTH: {
+            if (authValue.type !== AppConnectionType.CUSTOM_AUTH || isNil(authValue.props)) {
+                return { identifier: undefined }
+            }
+            return { identifier: await usedPieceAuth.getConnectionIdentifier?.({ auth: authValue.props, server }) }
+        }
         case PropertyType.OIDC: {
-            if (!('props' in authValue)) {
+            if (authValue.type !== AppConnectionType.OIDC || isNil(authValue.props)) {
                 return { identifier: undefined }
             }
             return { identifier: await usedPieceAuth.getConnectionIdentifier?.({ auth: authValue.props, server }) }
