@@ -145,9 +145,10 @@ const SelectorTabsEditor = ({
   const saveLockedOnCommunity =
     lockedFeature.actionWhenLocked === ActionWhenLocked.SWITCH_EDITION;
   const communityLockedReason = t('Contact sales to unlock the piece selector');
+  const configuredTabs = platform?.pieceSelectorConfig?.tabs;
   const [tabs, setTabs] = useState<PieceSelectorTabConfig[]>(
-    platform.pieceSelectorConfig?.tabs.length
-      ? platform.pieceSelectorConfig.tabs
+    configuredTabs?.length
+      ? configuredTabs
       : pieceSelectorCustomization.getDefaultTabConfigs(),
   );
   const { pieces } = piecesHooks.usePieces({

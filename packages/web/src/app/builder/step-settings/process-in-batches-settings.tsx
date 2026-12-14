@@ -63,7 +63,7 @@ const ProcessInBatchesSettings = React.memo(
               ></TextInputWithMentions>
               <FormDescription>
                 {t(
-                  'The list of items you want to work through — each batch takes a slice of it.',
+                  'The list of items you want to work through â€” each batch takes a slice of it.',
                 )}
               </FormDescription>
               <FormMessage />
@@ -128,7 +128,7 @@ const ProcessInBatchesSettings = React.memo(
           <Activity className="size-3.5 shrink-0 mt-0.5" />
           <span>
             {t(
-              'Inside a batch, the items arrive as a list — loop over them to handle one at a time.',
+              'Inside a batch, the items arrive as a list â€” loop over them to handle one at a time.',
             )}
           </span>
         </div>
@@ -139,7 +139,7 @@ const ProcessInBatchesSettings = React.memo(
             <TriangleAlert />
             <AlertDescription>
               {t(
-                'Retrying re-runs the whole list — anything a successful batch already sent happens again.',
+                'Retrying re-runs the whole list â€” anything a successful batch already sent happens again.',
               )}
             </AlertDescription>
           </Alert>
@@ -175,7 +175,7 @@ const BatchPlanSummary = () => {
   });
   const concurrencyLimit = processInBatchesUtils.resolveConcurrencyLimit({
     isRateLimiterEnabled,
-    workerGroupsEnabled: platform.plan.workerGroupsEnabled,
+    workerGroupsEnabled: platform?.plan?.workerGroupsEnabled,
     maxConcurrentJobs: project.maxConcurrentJobs,
   });
 
@@ -203,7 +203,7 @@ const BatchPlanSummary = () => {
         <div className="flex items-center justify-between gap-2 border-t px-4 py-2.5 text-xs">
           <span className="font-medium">{t('Running at the same time')}</span>
           <span className="text-gray-11">
-            {t("up to {limit} · your project's limit", {
+            {t("up to {limit} Â· your project's limit", {
               limit: concurrencyLimit,
             })}
           </span>
@@ -213,7 +213,7 @@ const BatchPlanSummary = () => {
         <div className="flex items-center gap-2 border-t px-4 py-2 text-xs text-gray-11">
           <FlaskConical className="size-3 shrink-0" />
           <span>
-            {t('Based on your last test run — updates when you test again')}
+            {t('Based on your last test run â€” updates when you test again')}
           </span>
         </div>
       )}
@@ -232,7 +232,7 @@ const PlanStat = ({
 }) => (
   <div className="flex flex-1 flex-col items-center gap-0.5 min-w-0">
     <span className={cn('text-xl font-bold leading-none', className)}>
-      {value === null ? '—' : value.toLocaleString()}
+      {value === null ? 'â€”' : value.toLocaleString()}
     </span>
     <span className="text-xs text-gray-11">{label}</span>
   </div>
@@ -282,10 +282,10 @@ const TimeoutField = ({ readonly }: ProcessInBatchesSettingsProps) => {
           <FormDescription>
             {isNil(maxPausedDays)
               ? t(
-                  'The step stops waiting after this. Whether it fails or carries on with what finished follows If a batch fails above — either way the unfinished batches keep running on their own.',
+                  'The step stops waiting after this. Whether it fails or carries on with what finished follows If a batch fails above â€” either way the unfinished batches keep running on their own.',
                 )
               : t(
-                  'The step stops waiting after this. Whether it fails or carries on with what finished follows If a batch fails above — either way the unfinished batches keep running on their own. Leave empty to wait up to your deployment limit of {days} days.',
+                  'The step stops waiting after this. Whether it fails or carries on with what finished follows If a batch fails above â€” either way the unfinished batches keep running on their own. Leave empty to wait up to your deployment limit of {days} days.',
                   { days: maxPausedDays },
                 )}
           </FormDescription>
