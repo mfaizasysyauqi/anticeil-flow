@@ -98,7 +98,8 @@ export function AppNav() {
 }
 
 function DriversGroup() {
-  const { reachesMcp } = mcpHooks.useMcpReach({ enabled: true });
+  const hasSession = authenticationSession.getToken() !== null;
+  const { reachesMcp } = mcpHooks.useMcpReach({ enabled: hasSession });
   const showChat = useChatOn();
   const chatRoute = chatPanelUtils.useChatRoute();
 
