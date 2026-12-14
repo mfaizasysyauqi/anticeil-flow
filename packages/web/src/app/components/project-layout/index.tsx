@@ -67,6 +67,7 @@ export function ProjectDashboardLayout({
   const isPlatformPage = location.pathname.includes('/platform/');
   const isEmbedded = useEmbedding().embedState.isEmbedded;
   const hasNoProject = isNil(currentProjectId) || currentProjectId === '';
+  const isLoggedIn = !isNil(authenticationSession.getToken());
 
   const itemsWithoutHeader: ProjectDashboardLayoutHeaderTab[] = [
     {
@@ -120,8 +121,8 @@ export function ProjectDashboardLayout({
       >
         {children}
       </ProjectDashboardLayoutInner>
-      {edition !== ApEdition.COMMUNITY && <ManagePlanDialog />}
-      <SelfServeTrialDialog />
+      {isLoggedIn && edition !== ApEdition.COMMUNITY && <ManagePlanDialog />}
+      {isLoggedIn && <SelfServeTrialDialog />}
     </GlobalSearchProvider>
   );
 

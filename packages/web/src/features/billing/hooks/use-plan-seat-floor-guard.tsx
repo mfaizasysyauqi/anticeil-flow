@@ -13,7 +13,7 @@ export const usePlanSeatFloorGuard = ({
   const { platform } = platformHooks.useCurrentPlatform();
   const [request, setRequest] = useState<SeatFloorRequest | null>(null);
   const { data: subscription } = billingQueries.usePlatformSubscription(
-    platform.id,
+    platform?.id ?? '',
     enabled || !isNil(request),
   );
   const activeUsers = subscription?.usage.users ?? 0;
