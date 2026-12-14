@@ -1,5 +1,6 @@
 {
   "AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish.": "AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish.",
+  "API Token": "API Token",
   "To create an API token:\n1. Open **Settings** in Descript.\n2. Select **API tokens** from the sidebar.\n3. Click **Create token**, give it a name, select a Drive, and click **Create token**.\n4. Copy the token and paste it here — you can only view it once.": "To create an API token:\n1. Open **Settings** in Descript.\n2. Select **API tokens** from the sidebar.\n3. Click **Create token**, give it a name, select a Drive, and click **Create token**.\n4. Copy the token and paste it here — you can only view it once.",
   "Import Media": "Import Media",
   "Agent Edit (Underlord)": "Agent Edit (Underlord)",
@@ -125,6 +126,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "Job Completed": "Job Completed",
   "Triggers when a Descript background job (import, agent edit, or publish) finishes.": "Triggers when a Descript background job (import, agent edit, or publish) finishes.",
   "Job Type Filter": "Job Type Filter",

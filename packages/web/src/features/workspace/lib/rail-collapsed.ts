@@ -70,6 +70,11 @@ export function railIsCollapsed({
   return preference || routeHoldsItClosed;
 }
 
+export function useRailOpen(): boolean {
+  const { open } = useRailOpenState();
+  return open;
+}
+
 type RailCollapsedState = {
   preference: boolean;
   setCollapsed: (value: boolean) => void;

@@ -1,5 +1,6 @@
 {
   "Track work, code, and ship software with Azure Boards, Repos, and Pipelines.": "Track work, code, and ship software with Azure Boards, Repos, and Pipelines.",
+  "Connection": "Connection",
   "Organization URL": "Organization URL",
   "Personal Access Token": "Personal Access Token",
   "Your Azure DevOps organization URL (e.g. https://dev.azure.com/mycompany)": "Your Azure DevOps organization URL (e.g. https://dev.azure.com/mycompany)",
@@ -68,6 +69,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New or Updated Work Item (Instant)": "New or Updated Work Item (Instant)",
   "New or Updated Work Item (Polling)": "New or Updated Work Item (Polling)",
   "Fires instantly when a work item is created, updated, or commented on in Azure DevOps via a Service Hooks subscription. Requires a public webhook URL reachable from Azure DevOps.": "Fires instantly when a work item is created, updated, or commented on in Azure DevOps via a Service Hooks subscription. Requires a public webhook URL reachable from Azure DevOps.",

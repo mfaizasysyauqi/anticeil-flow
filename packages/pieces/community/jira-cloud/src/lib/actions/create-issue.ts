@@ -5,7 +5,9 @@ import {
 	formatIssueFields,
 	issueTypeIdProp,
 	createPropertyDefinition,
+	lazyUserFieldOptions,
 	transformCustomFields,
+	withUniqueFieldNames,
 	isFieldAdfCompatible,
 } from '../common/props';
 import { jiraApiCall, jiraPaginatedApiCall } from '../common';
@@ -42,6 +44,22 @@ export const createIssueAction = createAction({
 	},
 	auth: jiraCloudAuth,
 	outputSchema: issueOutputSchema,
+	propertyGroups: [
+		{
+			key: 'destination',
+			display: 'section',
+			label: 'Where',
+			icon: 'inbox',
+			props: ['projectId', 'issueTypeId'],
+		},
+		{
+			key: 'fields',
+			display: 'section',
+			label: 'Issue Fields',
+			icon: 'text',
+			props: ['issueFields'],
+		},
+	],
 	props: {
 		projectId: getProjectIdDropdown(),
 		issueTypeId: issueTypeIdProp('Issue Type'),
@@ -61,21 +79,17 @@ export const createIssueAction = createAction({
 				const projectIdValue =  projectId as unknown as string;
 				const issueTypeIdValue =  issueTypeId as unknown as string;
 
-				const fields = await getFields(authValue, projectIdValue, issueTypeIdValue);
+				const fields = withUniqueFieldNames({ fields: await getFields(authValue, projectIdValue, issueTypeIdValue) });
 
+				const userFieldOptions = lazyUserFieldOptions({ auth: authValue });
 				for (const field of fields) {
-					// skip invalid custom fields
-					if (field.schema.custom) {
-						const customFieldType = field.schema.custom.split(':')[1];
-						if (!VALID_CUSTOM_FIELD_TYPES.includes(customFieldType)) {
-							continue;
-						}
-					}
 					if (['project', 'issuetype'].includes(field.key)) {
 						continue;
 					}
-
-					props[field.key] = await createPropertyDefinition(authValue, field, field.required);
+					const customFieldType = field.schema.custom?.split(':')[1];
+					const supported = isNil(customFieldType) || VALID_CUSTOM_FIELD_TYPES.includes(customFieldType);
+					const prop = supported ? await createPropertyDefinition({ auth: authValue, field, isRequired: field.required, userFieldOptions }) : null;
+					props[field.key] = prop ?? (field.required ? requiredJsonFieldProp({ displayName: field.name }) : null);
 				}
 				// Remove null props
 				return Object.fromEntries(Object.entries(props).filter(([_, prop]) => prop !== null));
@@ -83,9 +97,10 @@ export const createIssueAction = createAction({
 		}),
     adfFields: Property.MultiSelectDropdown({
 		auth: jiraCloudAuth,
-			displayName: 'Fields in JSON Atlassian Document Format',
-			description: 'https://developer.atlassian.com/cloud/jira/platform/apis/document/structure',
+			displayName: 'Fields Given as ADF JSON',
+			description: 'Fields whose value is Atlassian Document Format JSON, not plain text.',
 			required: false,
+			advanced: true,
 			refreshers: ['projectId', 'issueTypeId'],
 			options: async ({ auth, projectId, issueTypeId }) => {
 				if (!auth || !issueTypeId || !projectId) {
@@ -99,7 +114,7 @@ export const createIssueAction = createAction({
 				const projectIdValue =  projectId as unknown as string;
 				const issueTypeIdValue =  issueTypeId as unknown as string;
 
-				const fields = await getFields(authValue, projectIdValue, issueTypeIdValue);
+				const fields = withUniqueFieldNames({ fields: await getFields(authValue, projectIdValue, issueTypeIdValue) });
 				const adfCompatibleFields = fields.filter(isFieldAdfCompatible);
 				const fieldOptions = adfCompatibleFields.map(field => ({
 					label: field.name,
@@ -167,3 +182,12 @@ export const createIssueAction = createAction({
 		};
 	},
 });
+
+function requiredJsonFieldProp({ displayName }: { displayName: string }) {
+	return Property.Json({
+		displayName,
+		description:
+			'Required by Jira. Enter the value as Jira REST API JSON, e.g. {"value": "Parent", "child": {"value": "Child"}} for a cascading select.',
+		required: true,
+	});
+}

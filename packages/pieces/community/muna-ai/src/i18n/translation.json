@@ -1,5 +1,6 @@
 {
   "Run on-device AI predictions using Muna predictors.": "Run on-device AI predictions using Muna predictors.",
+  "API Key": "API Key",
   "Go to [Muna Settings → Developer](https://muna.ai/settings/developer) to generate an access key.": "Go to [Muna Settings → Developer](https://muna.ai/settings/developer) to generate an access key.",
   "Create Prediction": "Create Prediction",
   "Custom API Call": "Custom API Call",
@@ -35,5 +36,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

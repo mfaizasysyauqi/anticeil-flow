@@ -15,8 +15,8 @@ const badgeVariants = cva(
         success: 'bg-success-3 text-success-11 border-success-7',
         warning: 'bg-warning-3 text-warning-11 border-warning-7',
         info: 'bg-accent-3 text-accent-11 border-accent-7',
-    accent: 'bg-accent text-accent-foreground border-border',
-    inverted: 'text-primary bg-primary/10',
+        accent: 'bg-accent text-accent-foreground border-border',
+        inverted: 'text-primary bg-primary/10',
         outline:
           'border-gray-6 text-gray-12 [a&]:hover:bg-gray-4 [a&]:hover:text-gray-12',
         ghost: '[a&]:hover:bg-gray-4 [a&]:hover:text-gray-12',

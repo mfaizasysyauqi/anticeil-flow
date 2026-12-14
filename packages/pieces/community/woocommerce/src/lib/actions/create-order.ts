@@ -98,12 +98,6 @@ export const wooCreateOrder = createAction({
       width: 'half',
       required: false,
     }),
-    payment_method: Property.ShortText({
-      displayName: 'Payment Method ID',
-      description:
-        'Payment gateway id the order is associated with, e.g. bacs, cheque or cod',
-      required: false,
-    }),
     payment_method_title: Property.ShortText({
       displayName: 'Payment Method Title',
       description: 'Name the customer sees, e.g. Direct bank transfer.',

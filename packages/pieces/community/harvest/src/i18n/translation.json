@@ -1,5 +1,6 @@
 {
   "Time Tracking Software with Invoicing": "Time Tracking Software with Invoicing",
+  "Connection": "Connection",
   "Get Clients": "Get Clients",
   "Get Estimates": "Get Estimates",
   "Get Expenses": "Get Expenses",
@@ -99,5 +100,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

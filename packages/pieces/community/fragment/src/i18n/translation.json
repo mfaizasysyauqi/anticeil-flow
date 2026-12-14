@@ -1,4 +1,5 @@
 {
+  "API Token": "API Token",
   "You can obtain your API token by navigating to [Developer Settings](https://app.onfragment.com/settings/account/developers).": "You can obtain your API token by navigating to [Developer Settings](https://app.onfragment.com/settings/account/developers).",
   "Create Task": "Create Task",
   "Update Task": "Update Task",
@@ -64,6 +65,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Task": "New Task",
   "Task Updated": "Task Updated",
   "Triggers when a new task is created.": "Triggers when a new task is created.",

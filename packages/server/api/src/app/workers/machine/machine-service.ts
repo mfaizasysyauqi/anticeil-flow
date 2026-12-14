@@ -71,6 +71,9 @@ export const machineService = (log: FastifyBaseLogger) => {
             await workerMachineCache().delete([request.workerId])
             await workerCapacity.invalidate()
         },
+        async getSettings(): Promise<WorkerSettingsResponse> {
+            return buildSettingsResponse(log)
+        },
         async onConnection(request: WorkerMachineHealthcheckRequest, assignment: WorkerGroupAssignment | null = null): Promise<WorkerSettingsResponse> {
             const existingWorker = await workerMachineCache().findOne(request.workerId)
 

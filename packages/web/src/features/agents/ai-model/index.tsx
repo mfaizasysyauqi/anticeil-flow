@@ -17,9 +17,8 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { SUPPORTED_AI_PROVIDERS } from '@/features/agents/ai-providers';
+import { aiProviderQueries } from '@/features/platform-admin';
 import { cn } from '@/lib/utils';
-
-import { aiModelHooks } from './hooks';
 
 export const PROVIDER_EMBEDDING_MODELS: Partial<
   Record<AIProviderName, string>
@@ -77,9 +76,9 @@ export function AIModelSelector({
   >(defaultConfigId);
 
   const { data: providers = [], isLoading: providersLoading } =
-    aiModelHooks.useListProviders();
+    aiProviderQueries.useAiProviderConfigs();
   const { data: models = [], isLoading: modelsLoading } =
-    aiModelHooks.useGetModelsForProvider(selectedProvider, selectedConfigId);
+    aiProviderQueries.useConfigModels(selectedConfigId);
 
   const getProviderLogo = React.useCallback((providerName: string) => {
     return ALL_PROVIDERS.find((p) => p.provider === providerName)?.logoUrl;

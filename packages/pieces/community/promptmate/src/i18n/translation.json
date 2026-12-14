@@ -1,5 +1,6 @@
 {
   "AI-powered automation platform": "AI-powered automation platform",
+  "API Key": "API Key",
   "Your PromptMate API key": "Your PromptMate API key",
   "List Apps": "List Apps",
   "Run PromptMate App": "Run PromptMate App",
@@ -61,6 +62,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New App Result": "New App Result",
   "Triggers when there is a new app result from PromptMate": "Triggers when there is a new app result from PromptMate",
   "Restrict to Apps": "Restrict to Apps",

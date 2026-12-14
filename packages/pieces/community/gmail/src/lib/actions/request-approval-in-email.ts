@@ -155,11 +155,6 @@ export const requestApprovalInEmail = createAction({
             ? escapeHtml(body).replace(/\r?\n/g, '<br>')
             : body;
 
-        const bodyHtml =
-          context.propsValue.body_type === 'plain_text'
-            ? escapeHtml(body).replace(/\r?\n/g, '<br>')
-            : body;
-
         const htmlBody = `
         <div>
           <div>${bodyHtml}</div>

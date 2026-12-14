@@ -1,5 +1,6 @@
 {
   "Engage users with targeted announcements": "Engage users with targeted announcements",
+  "API Key": "API Key",
   "API key acquired from your Beamer settings": "API key acquired from your Beamer settings",
   "Create Beamer Post ": "Create Beamer Post ",
   "Create New Feature Request ": "Create New Feature Request ",
@@ -82,6 +83,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Beamer Post": "New Beamer Post",
   "Triggers when new post is found in your beamer account": "Triggers when new post is found in your beamer account",
   "Markdown": "Markdown",

@@ -1,5 +1,6 @@
 {
   "Lofty is a product of the technology company Lofty Inc, which offers a complete tech solution for real estate agents.": "Lofty is a product of the technology company Lofty Inc, which offers a complete tech solution for real estate agents.",
+  "API Key": "API Key",
   "API Key for Lofty": "API Key for Lofty",
   "Create Lead": "Create Lead",
   "Create Transaction": "Create Transaction",
@@ -93,5 +94,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

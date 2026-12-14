@@ -1,5 +1,6 @@
 {
   "Let's Calendar is a powerful calendar management tool that helps you organize your schedule, set reminders, and share events with ease.": "Let's Calendar is a powerful calendar management tool that helps you organize your schedule, set reminders, and share events with ease.",
+  "API Key": "API Key",
   "Client Key": "Client Key",
   "Client Secret": "Client Secret",
   "Your Let's Calendar Client Key": "Your Let's Calendar Client Key",
@@ -44,6 +45,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Campaign": "New Campaign",
   "Trigger when a new campaign is created": "Trigger when a new campaign is created"
 }

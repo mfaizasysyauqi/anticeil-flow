@@ -60,11 +60,6 @@ export const listSubscribersAction = createAction({
 			required: false,
 			width: 'half',
 		}),
-		cursor: Property.ShortText({
-			displayName: 'Cursor',
-			description: 'The meta.next_cursor value from the previous page. Leave empty for the first page.',
-			required: false,
-		}),
 	},
 	async run(context) {
 		const client = new MailerLite({ api_key: context.auth.secret_text });

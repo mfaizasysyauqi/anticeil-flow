@@ -1,5 +1,6 @@
 {
   "Company Intelligence Data Source": "Company Intelligence Data Source",
+  "Connection": "Connection",
   "API Key": "API Key",
   "API Token": "API Token",
   "The key of the Predict Leads account.": "The key of the Predict Leads account.",
@@ -144,5 +145,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

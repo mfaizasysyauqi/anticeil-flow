@@ -1,5 +1,6 @@
 {
   "Powerful cold email outreach and lead engagement platform.": "Powerful cold email outreach and lead engagement platform.",
+  "API Key": "API Key",
   "\nYou can obtain an API key from **Settings->Integrations->API Keys**.\n": "\nYou can obtain an API key from **Settings->Integrations->API Keys**.\n",
   "Create Campaign": "Create Campaign",
   "Create Lead List": "Create Lead List",
@@ -94,6 +95,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "Campaign Status Changed": "Campaign Status Changed",
   "New Lead Added": "New Lead Added",
   "Triggers when a campaign status changes (completed, paused, etc.).": "Triggers when a campaign status changes (completed, paused, etc.).",

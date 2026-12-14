@@ -49,6 +49,26 @@ interface PiecesToolDialogsState {
   resetDialogState: () => void;
 }
 
+function pruneRemovedFields({
+  predefinedInputs,
+  actionProps,
+}: {
+  predefinedInputs?: PredefinedInputsStructure;
+  actionProps: object;
+}): PredefinedInputsStructure | undefined {
+  if (isNil(predefinedInputs)) {
+    return undefined;
+  }
+  return {
+    ...predefinedInputs,
+    fields: Object.fromEntries(
+      Object.entries(predefinedInputs.fields).filter(([key]) =>
+        Object.hasOwn(actionProps, key),
+      ),
+    ),
+  };
+}
+
 const initialState = {
   showAddPieceDialog: false,
   selectedPage: 'pieces-list' as SelectedDialogPage,
@@ -152,7 +172,10 @@ export const usePieceToolsDialogStore = create<PiecesToolDialogsState>(
           pieceVersion: savedVersion ?? selectedPiece.pieceVersion,
           pieceName: selectedPiece.pieceName,
           actionName: selectedAction.name,
-          predefinedInput: predefinedInputs || undefined,
+          predefinedInput: pruneRemovedFields({
+            predefinedInputs,
+            actionProps: selectedAction.props,
+          }),
         },
       };
     },
@@ -172,3 +195,5 @@ export const usePieceToolsDialogStore = create<PiecesToolDialogsState>(
     },
   }),
 );
+
+export const piecesToolsUtils = { pruneRemovedFields };

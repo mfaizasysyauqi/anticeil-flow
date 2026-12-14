@@ -1,5 +1,6 @@
 {
   "Content infrastructure for digital teams": "Content infrastructure for digital teams",
+  "Connection": "Connection",
   "Contentful Access Token": "Contentful Access Token",
   "Space": "Space",
   "Environment": "Environment",
@@ -49,5 +50,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

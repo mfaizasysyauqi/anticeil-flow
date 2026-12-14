@@ -1,5 +1,6 @@
 import { ApId } from '@activepieces/core-utils'
 import { z } from 'zod'
+import { CaptchaToken } from '../../core/authentication/dto/captcha'
 import { SignUpRequest } from '../../core/authentication/dto/sign-up-request'
 
 export const VerifyEmailRequestBody = z.object({
@@ -12,6 +13,7 @@ export const ResetPasswordRequestBody = z.object({
     identityId: ApId,
     otp: z.string(),
     newPassword: z.string(),
+    captchaToken: CaptchaToken,
 })
 export type ResetPasswordRequestBody = z.infer<typeof ResetPasswordRequestBody>
 

@@ -21,7 +21,6 @@ function fetcher({ auth, propsValue }: { auth: ForeplayAuthInput; propsValue: Re
 const newSwipefileAd = createTrigger({
   auth: foreplayCoAuth,
   name: 'newSwipefileAd',
-  classification: 'READ',
   displayName: 'New Swipefile Ad',
   description: 'Triggers when a new ad is saved to your swipe file.',
   aiMetadata: {

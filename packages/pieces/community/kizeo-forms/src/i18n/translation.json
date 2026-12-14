@@ -1,5 +1,6 @@
 {
   "Create custom mobile forms": "Create custom mobile forms",
+  "Kizeo Forms API Key": "Kizeo Forms API Key",
   "\nTo connect to Kizeo Forms, you need an API Token provided by their support team.\n": "\nTo connect to Kizeo Forms, you need an API Token provided by their support team.\n",
   "Get Data Definition": "Get Data Definition",
   "Push Data": "Push Data",
@@ -65,6 +66,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "Event On Data": "Event On Data",
   "Event On Data Deleted": "Event On Data Deleted",
   "Event On Data Finished": "Event On Data Finished",

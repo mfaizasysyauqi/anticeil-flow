@@ -1,5 +1,6 @@
 {
   "Build meaningful on-brand scheduling experiences with OnceHubs online appointment booking software": "Build meaningful on-brand scheduling experiences with OnceHubs online appointment booking software",
+  "API Key": "API Key",
   "Oncehub API Key": "Oncehub API Key",
   "Find Contact": "Find Contact",
   "Create Contact": "Create Contact",
@@ -65,6 +66,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "Booking Canceled Then Rescheduled": "Booking Canceled Then Rescheduled",
   "Booking Canceled": "Booking Canceled",
   "Booking Completed": "Booking Completed",

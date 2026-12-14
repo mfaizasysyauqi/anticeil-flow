@@ -1,5 +1,6 @@
 {
   "Connect with TrueLayer to leverage secure open banking services. This integration allows seamless interaction with TrueLayer's API to manage various financial processes.": "Connect with TrueLayer to leverage secure open banking services. This integration allows seamless interaction with TrueLayer's API to manage various financial processes.",
+  "Connection": "Connection",
   "Authentication for TrueLayer API": "Authentication for TrueLayer API",
   "Create payout": "Create payout",
   "Get payout": "Get payout",
@@ -179,5 +180,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

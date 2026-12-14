@@ -3,11 +3,11 @@ import { Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-import { useManagePlanDialogStore } from '@/features/billing';
+import { billingDialogHooks } from '@/features/billing';
 
 export function FeatureBanner({ message }: { message: string }) {
   const { t } = useTranslation();
-  const { openDialog } = useManagePlanDialogStore();
+  const { openDialog } = billingDialogHooks.useManagePlanDialogStore();
 
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-foreground">

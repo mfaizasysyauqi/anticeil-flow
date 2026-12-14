@@ -19,6 +19,7 @@ import {
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { cn } from '@/lib/utils';
 
+import { useAgentsAvailable } from '@/features/agents/hooks/agents-hooks';
 import { getToolCategories } from './utils/mcp-tools-metadata';
 
 type McpToolsProps = {
@@ -35,8 +36,10 @@ export function McpTools({
   const { data: toolSearchEnabled } = flagsHooks.useFlag<boolean>(
     ApFlagId.TOOL_SEARCH_ENABLED,
   );
+  const agentsEnabled = useAgentsAvailable();
   const toolCategories = getToolCategories({
     toolSearchEnabled: toolSearchEnabled ?? false,
+    agentsEnabled,
   });
   const [disabledTools, setDisabledTools] = useState<string[]>(
     () => externalDisabledTools ?? [],

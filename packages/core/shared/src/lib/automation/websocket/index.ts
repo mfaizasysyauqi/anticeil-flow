@@ -78,14 +78,22 @@ export const PresenceUpdatedEvent = z.object({
     users: z.array(PresenceUser),
 })
 
+export enum ResourceChangeOp {
+    CREATE = 'CREATE',
+    UPDATE = 'UPDATE',
+    DELETE = 'DELETE',
+}
+
 export const FlowDraftUpdatedEvent = z.object({
     flowId: z.string(),
     editorSessionId: z.string().nullable(),
+    op: z.enum(ResourceChangeOp).optional(),
 })
 
 export const TableUpdatedEvent = z.object({
     tableId: z.string(),
     editorSessionId: z.string().nullable(),
+    op: z.enum(ResourceChangeOp).optional(),
 })
 
 export const EDITOR_SESSION_ID_HEADER = 'x-ap-editor-session-id'

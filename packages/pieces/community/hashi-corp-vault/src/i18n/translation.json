@@ -1,5 +1,6 @@
 {
   "Securely manage secrets and sensitive data with HashiCorp Vault": "Securely manage secrets and sensitive data with HashiCorp Vault",
+  "Connection": "Connection",
   "Vault URL": "Vault URL",
   "Authentication Method": "Authentication Method",
   "Vault Token": "Vault Token",
@@ -63,5 +64,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

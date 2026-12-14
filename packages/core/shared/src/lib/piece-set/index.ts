@@ -115,8 +115,8 @@ export const pieceSetConfigUtil = {
         return {
             ...current,
             ...(request.pieces ? { pieces: request.pieces } : {}),
-            ...(request.actions ? { actions: request.actions } : {}),
-            ...(request.triggers ? { triggers: request.triggers } : {}),
+            ...(request.actions ? { selectedActions: applyComponentIntents({ current: current.selectedActions, intents: request.actions }) } : {}),
+            ...(request.triggers ? { selectedTriggers: applyComponentIntents({ current: current.selectedTriggers, intents: request.triggers }) } : {}),
             ...(request.requiredActions
                 ? {
                     requiredActions: {
@@ -128,6 +128,16 @@ export const pieceSetConfigUtil = {
                 : {}),
         }
     },
+}
+
+function applyComponentIntents({ current, intents }: { current: Record<string, string[]>, intents: Record<string, ComponentIntent> }): Record<string, string[]> {
+    return Object.entries(intents).reduce<Record<string, string[]>>((acc, [piece, intent]) => {
+        if (intent.mode === 'all') {
+            const { [piece]: _removed, ...rest } = acc
+            return rest
+        }
+        return { ...acc, [piece]: intent.selected }
+    }, current)
 }
 
 export const requiredActionsUtil = {

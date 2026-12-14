@@ -27,11 +27,14 @@ import { agentsApi } from '../api/agents';
 const AGENTS_KEY = 'agents';
 
 export const useAgentsAvailable = (): boolean => {
-  return true;
+  const { platform } = platformHooks.useCurrentPlatform();
+  return platform.plan.agentsEnabled;
 };
 
 export const useAgentsNavVisible = (): boolean => {
-  return true;
+  const available = useAgentsAvailable();
+  const { checkAccess } = useAuthorization();
+  return available && checkAccess(Permission.READ_AGENT);
 };
 
 const AGENTS_PAGE_SIZE = 100;
@@ -185,7 +188,7 @@ export const agentsMutations = {
         await queryClient.invalidateQueries({ queryKey: [AGENTS_KEY] });
         onSuccess?.(agent);
       },
-      onError: onError ?? internalErrorToast,
+      onError: onError ?? ((error) => internalErrorToast({ error })),
     });
   },
   useUpdateAgent: ({ id }: { id: string }) => {
@@ -196,7 +199,7 @@ export const agentsMutations = {
       onSuccess: async () => {
         await queryClient.invalidateQueries({ queryKey: [AGENTS_KEY] });
       },
-      onError: internalErrorToast,
+      onError: (error) => internalErrorToast({ error }),
     });
   },
   useMoveAgent: ({

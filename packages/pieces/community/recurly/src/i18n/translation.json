@@ -1,5 +1,6 @@
 {
   "Manage subscriptions, billing accounts, and recurring revenue with Recurly.": "Manage subscriptions, billing accounts, and recurring revenue with Recurly.",
+  "API Key": "API Key",
   "You can obtain API key from [Developer Settings](https://app.recurly.com/go/developer/api_keys).": "You can obtain API key from [Developer Settings](https://app.recurly.com/go/developer/api_keys).",
   "Create Account": "Create Account",
   "Create Subscription": "Create Subscription",
@@ -61,5 +62,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

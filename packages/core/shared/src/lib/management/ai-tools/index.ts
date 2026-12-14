@@ -15,6 +15,7 @@ export enum AiToolProvider {
     APIFY = 'apify',
     BROWSERLESS = 'browserless',
     CLOUDFLARE_BROWSER = 'cloudflare_browser',
+    SEARXNG = 'searxng',
     FAL = 'fal',
     AI_PROVIDER = 'ai_provider',
 }
@@ -89,3 +90,34 @@ export type AiProviderToolChoices = {
     imageGeneration?: AiProviderToolConfig
     embeddings?: AiProviderToolConfig
 }
+
+export function isAiToolService(provider: string): provider is AiToolService {
+    return Object.hasOwn(AI_TOOL_SERVICES, provider)
+}
+
+export type AiToolService = Exclude<AiToolProvider, AiToolProvider.AI_PROVIDER>
+
+export type AiToolServiceSpec = {
+    name: string
+    capability: AiToolCapability
+    keyOptional?: boolean
+    baseUrl?: boolean
+}
+
+export const AI_TOOL_SERVICES: Record<AiToolService, AiToolServiceSpec> = {
+    [AiToolProvider.TAVILY]: { name: 'Tavily', capability: AiToolCapability.WEB_SEARCH },
+    [AiToolProvider.FIRECRAWL]: { name: 'Firecrawl', capability: AiToolCapability.WEB_SCRAPING },
+    [AiToolProvider.APIFY]: { name: 'Apify', capability: AiToolCapability.WEB_SCRAPING },
+    [AiToolProvider.BROWSERLESS]: { name: 'Browserless', capability: AiToolCapability.WEB_SCRAPING },
+    [AiToolProvider.CLOUDFLARE_BROWSER]: { name: 'Cloudflare Browser', capability: AiToolCapability.WEB_SCRAPING },
+    [AiToolProvider.SEARXNG]: { name: 'SearXNG', capability: AiToolCapability.WEB_SEARCH, keyOptional: true, baseUrl: true },
+    [AiToolProvider.FAL]: { name: 'fal.ai', capability: AiToolCapability.IMAGE_GENERATION },
+}
+
+export const AiToolServiceConfig = z.object({
+    baseUrl: z.url({ protocol: /^https?$/, abort: true }).refine((url) => {
+        const { username, password } = new URL(url)
+        return username === '' && password === ''
+    }),
+})
+export type AiToolServiceConfig = z.infer<typeof AiToolServiceConfig>

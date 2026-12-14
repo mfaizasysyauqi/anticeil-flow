@@ -71,3 +71,5 @@ export function useSalesLink({
     onClick,
   };
 }
+
+export { SelfServeTrialBillingStatus, SelfServeTrialSalesLink } from './self-serve-trial-ce';

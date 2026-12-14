@@ -1,5 +1,6 @@
 {
   "Generate and manage AI avatar videos using HeyGen.": "Generate and manage AI avatar videos using HeyGen.",
+  "API Key": "API Key",
   "You can obtain your API key by navigating to your Space Settings in HeyGen App.": "You can obtain your API key by navigating to your Space Settings in HeyGen App.",
   "Create Video from Template": "Create Video from Template",
   "Retrieve Translated Video Status": "Retrieve Translated Video Status",
@@ -79,6 +80,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Avatar Video Event (Success)": "New Avatar Video Event (Success)",
   "New Avatar Video Event (Fail)": "New Avatar Video Event (Fail)",
   "Triggers when a video is generated successfully.": "Triggers when a video is generated successfully.",

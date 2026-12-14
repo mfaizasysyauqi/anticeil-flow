@@ -1,5 +1,6 @@
 {
   "YouCanBookMe is an online scheduling tool that helps you manage appointments and bookings efficiently.": "YouCanBookMe is an online scheduling tool that helps you manage appointments and bookings efficiently.",
+  "YouCanBookMe API Key": "YouCanBookMe API Key",
   "\n Go to [app.youcanbookme.com](https://app.youcanbook.me/#/account/security/)\n": "\n Go to [app.youcanbookme.com](https://app.youcanbook.me/#/account/security/)\n",
   "Create Profile": "Create Profile",
   "Retrieve Booking by ID": "Retrieve Booking by ID",
@@ -49,6 +50,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Booking": "New Booking",
   "Trigger when a new booking is made": "Trigger when a new booking is made",
   "Markdown": "Markdown",

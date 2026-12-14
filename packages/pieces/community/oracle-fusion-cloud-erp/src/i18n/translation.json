@@ -1,5 +1,6 @@
 {
   "Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more.": "Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more.",
+  "Connection": "Connection",
   "Server URL": "Server URL",
   "Username": "Username",
   "Password": "Password",
@@ -285,5 +286,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

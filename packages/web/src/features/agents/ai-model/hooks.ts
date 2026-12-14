@@ -1,11 +1,16 @@
-import { authenticationSession } from '@/lib/authentication-session';
-import { AIProviderName, isNil } from '@activepieces/core-utils';
+import { AIProviderName } from '@activepieces/core-utils';
 import { ModelOptionsSurface } from '@activepieces/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { aiProviderApi } from '@/features/platform-admin/api/ai-provider-api';
+import { aiProviderQueries } from '@/features/platform-admin/hooks/ai-provider-hooks';
 
 export const aiModelHooks = {
+  useListProviders: () => aiProviderQueries.useAiProviderConfigs(),
+  useGetModelsForProvider: (
+    _provider: AIProviderName | undefined,
+    configId?: string,
+  ) => aiProviderQueries.useConfigModels(configId),
   useModelOptions: ({
     projectId,
     surface,
@@ -26,20 +31,4 @@ export const aiModelHooks = {
           : aiProviderApi.listModelOptions({ projectId, surface, tierId }),
       placeholderData: keepPreviousData,
     }),
-  useListProviders: () =>
-    useQuery({
-      queryKey: ['ai-provider-list'],
-      queryFn: () => aiProviderApi.listConfigs(),
-    }),
-
-  useGetModelsForProvider: (provider?: AIProviderName, configId?: string) => {
-    const projectId = authenticationSession.getProjectId();
-    return useQuery({
-      queryKey: ['ai-provider-models', provider, projectId, configId],
-      queryFn: () =>
-        aiProviderApi.listModelsForProvider(provider ?? '', projectId ?? '', configId),
-      enabled: !isNil(provider) && !isNil(projectId),
-    });
-  },
-
 };

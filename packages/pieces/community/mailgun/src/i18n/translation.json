@@ -1,5 +1,6 @@
 {
   "Email delivery service for sending, receiving, and tracking emails": "Email delivery service for sending, receiving, and tracking emails",
+  "Mailgun Connection": "Mailgun Connection",
   "API Key": "API Key",
   "Region": "Region",
   "Your Mailgun private API key (starts with `key-`)": "Your Mailgun private API key (starts with `key-`)",
@@ -119,6 +120,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Bounce Event": "New Bounce Event",
   "New Complaint Event": "New Complaint Event",
   "New Delivery Event": "New Delivery Event",

@@ -1,4 +1,5 @@
 {
+  "Connection": "Connection",
   "API access key": "API access key",
   "Starts with \"api_\"": "Starts with \"api_\"",
   "API secret": "API secret",
@@ -25,5 +26,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

@@ -223,7 +223,7 @@ function ChatBoxContent({
     async (
       text: string,
       files?: File[],
-      options?: { messageSource?: AgentMessageSource },
+      options?: { messageSource?: AgentMessageSource; pageContext?: unknown },
     ) => {
       if (!text.trim() && (!files || files.length === 0)) return;
       if (pickUnavailable) return;
@@ -632,6 +632,7 @@ function computeClaimedBuildIds(
 
 type AIChatBoxProps = {
   incognito: boolean;
+  compact?: boolean;
   initialPrompt?: string;
   agentId?: string;
   builder?: boolean;

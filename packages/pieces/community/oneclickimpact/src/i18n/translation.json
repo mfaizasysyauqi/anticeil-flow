@@ -1,5 +1,6 @@
 {
   "Make a positive environmental impact with every transaction.": "Make a positive environmental impact with every transaction.",
+  "API Key": "API Key",
   "API Key for authenticating with 1ClickImpact": "API Key for authenticating with 1ClickImpact",
   "Capture carbon": "Capture carbon",
   "Clean ocean": "Clean ocean",
@@ -49,5 +50,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

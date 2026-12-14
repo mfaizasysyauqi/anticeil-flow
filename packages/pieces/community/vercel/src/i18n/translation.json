@@ -1,5 +1,6 @@
 {
   "Deploy projects and manage environment variables on Vercel.": "Deploy projects and manage environment variables on Vercel.",
+  "Connection": "Connection",
   "Vercel Access Token": "Vercel Access Token",
   "Team ID": "Team ID",
   "Team Slug": "Team Slug",
@@ -77,5 +78,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

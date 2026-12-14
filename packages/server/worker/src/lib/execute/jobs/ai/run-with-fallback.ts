@@ -20,17 +20,16 @@ export async function runWithFallback<T>({ candidates, tierName, log, report, at
                 stepFinished = true
             },
         }))
-        const settled = outcome
-        if (settled.ok) {
+        if ('value' in outcome) {
             if (candidate.status !== 'active') {
                 await report({ candidate, signal: { statusCode: 200 } })
             }
             if (index > 0) {
                 log.info({ platformTier: { name: tierName }, candidateIndex: index, model: { id: candidate.modelId } }, '[runWithFallback] A fallback model answered')
             }
-            return settled.value
+            return outcome.value
         }
-        const error = 'error' in settled ? settled.error : new Error('AI call failed')
+        const error = outcome.error
         lastError = error
         const signal = aiProviderSignal.fromError(error)
         if (signal.fromProvider === true) {

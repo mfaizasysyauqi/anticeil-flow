@@ -1,5 +1,6 @@
 {
   "Unified CRM for Marketing, Service & Payments": "Unified CRM for Marketing, Service & Payments",
+  "Connection": "Connection",
   "API Key": "API Key",
   "Workspace ID": "Workspace ID",
   "Channel ID": "Channel ID",
@@ -60,5 +61,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

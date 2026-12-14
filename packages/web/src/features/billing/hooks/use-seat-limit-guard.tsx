@@ -16,8 +16,8 @@ import { platformHooks } from '@/hooks/platform-hooks';
 import { api } from '@/lib/api';
 
 import { OutOfSeatsDialog } from '../components/feature-usage/out-of-seats-dialog';
-import { useManagePlanDialogStore } from '../stores/manage-plan-dialog-state';
 
+import { billingDialogHooks } from './billing-dialog-hooks';
 import { billingQueries } from './billing-hooks';
 
 export const useSeatLimitGuard = () => {
@@ -29,7 +29,7 @@ export const useSeatLimitGuard = () => {
     platform.id,
     isPlatformAdmin,
   );
-  const { openDialog } = useManagePlanDialogStore();
+  const { openDialog } = billingDialogHooks.useManagePlanDialogStore();
   const seatFeature = info?.seatsFeature;
 
   const openSeatLimit = () => {
@@ -62,26 +62,11 @@ export const useSeatLimitGuard = () => {
   const isOutOfSeats = !hasSeatsFor(1);
 
   const ensureSeatsAvailable = (additionalSeats: number): boolean => {
-    const rawPlan = (info?.plan?.plan || platform?.plan?.plan || 'free').toLowerCase();
-    const limit =
-      info?.plan?.usersLimit ??
-      platform?.plan?.usersLimit ??
-      (rawPlan === 'free'
-        ? 1
-        : rawPlan === 'plus'
-        ? 5
-        : rawPlan === 'team'
-        ? 25
-        : null);
-    const currentUsers = info?.usage?.users ?? 1;
-
-    if (!isNil(limit)) {
-      if (currentUsers + additionalSeats > limit) {
-        openSeatLimit();
-        return false;
-      }
+    if (hasSeatsFor(additionalSeats)) {
+      return true;
     }
-    return true;
+    openSeatLimit();
+    return false;
   };
 
   const seatLimitDialog = isPlatformAdmin ? (
