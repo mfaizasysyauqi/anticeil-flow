@@ -11,7 +11,7 @@ export function useCreditsUsage(): CreditsUsage {
   const { platform } = platformHooks.useCurrentPlatform();
   const isPlatformAdmin = useIsPlatformAdmin();
 
-  const usage = platform.usage;
+  const usage = platform?.usage;
   const creditsRemaining = usage?.creditsRemaining ?? null;
   const isUnlimited = isNil(creditsRemaining);
   const creditsUsed = Math.round(usage?.creditsUsed ?? 0);
@@ -19,11 +19,11 @@ export function useCreditsUsage(): CreditsUsage {
   const percentUsed = billingUtils.percentUsed({ used: creditsUsed, total });
 
   return {
-    platformId: platform.id,
+    platformId: platform?.id ?? '',
     usage,
     isPlatformAdmin,
-    isPaid: billingUtils.isPaidPlan(platform.plan.plan),
-    isBillingEnforced: platform.billingEnforced === true,
+    isPaid: billingUtils.isPaidPlan(platform?.plan?.plan),
+    isBillingEnforced: platform?.billingEnforced === true,
     creditsRemaining,
     isUnlimited,
     percentUsed,
