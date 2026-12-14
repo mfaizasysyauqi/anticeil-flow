@@ -1,9 +1,11 @@
 import { isNil } from '@activepieces/core-utils'
 import { apDayjsDuration } from '@activepieces/server-utils'
+import { WorkerGroupScope } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { distributedStore } from '../database/redis-connections'
-import { getPlatformGroupQueueName, QueueName } from '../workers/job'
-import { platformQueueMigrationService } from '../workers/platform-queue-migration.service'
+import { QueueName } from '../workers/job'
+import { platformQueueMigrationService } from '../workers/worker-groups/queue-migration.service'
+import { workerGroupQueues } from '../workers/worker-groups/worker-group-queues'
 import { platformPlanRepo } from './platform-plan.service'
 
 export const CANARY_WORKER_GROUP_ID = 'canary'
@@ -71,8 +73,8 @@ export const workerGroupService = (log: FastifyBaseLogger) => ({
 
     async moveJobsToTargetQueue({ platformId, workerGroupId }: { platformId: string, workerGroupId: string | null }): Promise<void> {
         const currentGroupId = await workerGroupService(log).getWorkerGroupId({ platformId })
-        const targetQueue = isNil(workerGroupId) ? QueueName.WORKER_JOBS : getPlatformGroupQueueName(workerGroupId)
-        const fromQueueName = isNil(currentGroupId) ? QueueName.WORKER_JOBS : getPlatformGroupQueueName(currentGroupId)
+        const targetQueue = isNil(workerGroupId) ? QueueName.WORKER_JOBS : workerGroupQueues.getQueueName({ scope: WorkerGroupScope.PLATFORM, workerGroupId })
+        const fromQueueName = isNil(currentGroupId) ? QueueName.WORKER_JOBS : workerGroupQueues.getQueueName({ scope: WorkerGroupScope.PLATFORM, workerGroupId: currentGroupId })
         await platformQueueMigrationService(log).migrateJobs({ fromQueueName, toQueueName: targetQueue, platformId })
     },
 })

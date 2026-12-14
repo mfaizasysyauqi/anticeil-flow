@@ -1,5 +1,6 @@
 {
   "Customer support software": "Customer support software",
+  "Connection": "Connection",
   "Base URL": "Base URL",
   "API Token": "API Token",
   "Enter the base URL": "Enter the base URL",
@@ -64,5 +65,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

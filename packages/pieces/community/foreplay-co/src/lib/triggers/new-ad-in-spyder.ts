@@ -22,7 +22,6 @@ function fetcher({ auth, propsValue }: { auth: ForeplayAuthInput; propsValue: Re
 const newAdInSpyder = createTrigger({
   auth: foreplayCoAuth,
   name: 'newAdInSpyder',
-  classification: 'READ',
   displayName: 'New Ad in Spyder',
   description: 'Triggers when Spyder finds a new ad for a tracked brand.',
   aiMetadata: {

@@ -1,5 +1,6 @@
 {
   "Lever is a modern, collaborative recruiting platform that powers a more human approach to hiring.": "Lever is a modern, collaborative recruiting platform that powers a more human approach to hiring.",
+  "Connection": "Connection",
   "API key": "API key",
   "Get opportunity": "Get opportunity",
   "Update opportunity stage": "Update opportunity stage",
@@ -45,5 +46,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

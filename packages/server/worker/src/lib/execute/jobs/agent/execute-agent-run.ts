@@ -229,13 +229,13 @@ export const executeAgentRunJob: JobHandler<ExecuteAgentRunJobData, FireAndForge
             const imageGenerator = pickImageGenerator({ falApiKey: aiTools.imageGeneration?.apiKey, imageModelId: config.imageModelId, credentials: imageCredentials, providerConfigId: imageProviderConfigId, billing, readImage })
             const webTools: ToolSet = dryRun ? {} : {
                 ...agentWorkerTools.createWebTools({ taintState }),
-                ...(aiTools.webSearch ? agentWorkerTools.createSearchTools({ webSearch: aiTools.webSearch, taintState }) : {}),
+                ...(aiTools.webSearch ? agentWorkerTools.createSearchTools({ webSearch: { ...aiTools.webSearch, apiKey: aiTools.webSearch.apiKey ?? '' }, taintState }) : {}),
                 ...(providerSearchActive ? agentWorkerTools.createProviderSearchTools({
                     search: (request) => aiUtils.searchWeb({ ...request, credentials: searchCredentials, modelId: config.searchModelId ?? config.fastModelId, billing, turnAlreadyCharged: true, ...spreadIfDefined('providerConfigId', searchProviderConfigId) }),
                     billedAtCost: searchCredentials.provider === AIProviderName.ACTIVEPIECES,
                     taintState,
                 }) : {}),
-                ...(aiTools.webScraping ? agentWorkerTools.createScrapeTools({ scraping: aiTools.webScraping, taintState }) : {}),
+                ...(aiTools.webScraping ? agentWorkerTools.createScrapeTools({ scraping: { ...aiTools.webScraping, apiKey: aiTools.webScraping.apiKey ?? '' }, taintState }) : {}),
                 ...(imageGenerator && !discoveryOnly ? agentWorkerTools.createImageTools({
                     ...imageGenerator,
                     conversationImages: imagesInConversation(config.previousUiMessages),
@@ -896,6 +896,7 @@ function buildToolSet({ ctx, eventEmitter, log, taintState, mcpToolSet, webTools
         source,
         groups: {
             local: localTools,
+            result: {},
             display: displayTools,
             crossProject: crossProjectTools,
             web: webTools,

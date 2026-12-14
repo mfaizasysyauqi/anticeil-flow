@@ -311,6 +311,28 @@ export const userInvitationsService = (log: FastifyBaseLogger) => ({
             .getExists()
         return alreadyReserved ? 0 : 1
     },
+    async withProjectRoles(invitations: UserInvitation[]): Promise<UserInvitation[]> {
+        const roleIds = invitations.map((invitation) => invitation.projectRoleId).filter((id): id is string => !isNil(id))
+        const platformIds = unique(invitations.map((invitation) => invitation.platformId))
+        const roles = roleIds.length > 0 ? await projectRoleRepo().findBy([
+            { id: In(roleIds), platformId: In(platformIds) },
+            { id: In(roleIds), type: RoleType.DEFAULT },
+        ]) : []
+        return invitations.map((invitation) => {
+            if (isNil(invitation.projectRoleId)) {
+                return { ...invitation, projectRole: null }
+            }
+            const projectRole = roles.find((role) => role.id === invitation.projectRoleId)
+            if (isNil(projectRole)) {
+                throw new ActivepiecesError({
+                    code: ErrorCode.ENTITY_NOT_FOUND,
+                    params: { entityType: 'project_role', entityId: invitation.projectRoleId, message: 'Project Role by id not found' },
+                })
+            }
+            return { ...invitation, projectRole }
+        })
+    },
+
     async list(params: ListUserParams): Promise<SeekPage<UserInvitation>> {
         const decodedCursor = paginationHelper.decodeCursor(params.cursor ?? null)
         const paginator = buildPaginator({

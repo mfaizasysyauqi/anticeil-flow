@@ -369,3 +369,8 @@ type SetDefaultProjectsRequest = {
   add: string[];
   remove: string[];
 };
+
+export type ProjectDeleteFailure = {
+  project: ProjectWithLimits;
+  error: unknown;
+};

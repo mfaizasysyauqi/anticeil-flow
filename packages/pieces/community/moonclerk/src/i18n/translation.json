@@ -1,5 +1,6 @@
 {
   "MoonClerk is an easy-to-use payment form builder for Stripe.": "MoonClerk is an easy-to-use payment form builder for Stripe.",
+  "API Key": "API Key",
   "Your Moonclerk API Key. You can find it in your Moonclerk account settings. (https://app.moonclerk.com/settings/api-key)": "Your Moonclerk API Key. You can find it in your Moonclerk account settings. (https://app.moonclerk.com/settings/api-key)",
   "Retrieve Plan": "Retrieve Plan",
   "Custom API Call": "Custom API Call",
@@ -28,6 +29,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Payment": "New Payment",
   "New Plan": "New Plan",
   "Payment Succeeds": "Payment Succeeds",

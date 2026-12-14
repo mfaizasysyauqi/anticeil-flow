@@ -24,9 +24,9 @@ export const aiKeyScope = {
         const parsed = ManualModelsConfig.safeParse(config)
         return parsed.success ? parsed.data.models.map((model) => model.modelId) : undefined
     },
-    keyOffersModel({ key, modelId }: { key: { modelScope?: AiProviderModelScope | null, modelIds?: string[] | null, config?: unknown }, modelId: string }): boolean {
+    keyOffersModel({ key, modelId }: { key: Pick<AIProviderSchema, 'modelScope' | 'modelIds'> & { config?: unknown }, modelId: string }): boolean {
         const manualModelIds = aiKeyScope.manualModelIdsOf({ config: key.config })
-        return aiKeyScope.scopeAllows({ modelScope: key.modelScope ?? 'all', modelIds: key.modelIds ?? [], modelId })
+        return aiKeyScope.scopeAllows({ modelScope: key.modelScope, modelIds: key.modelIds, modelId })
             && (isNil(manualModelIds) || manualModelIds.includes(modelId))
     },
 }

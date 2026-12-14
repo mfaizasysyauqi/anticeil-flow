@@ -1,4 +1,5 @@
 {
+  "Connection": "Connection",
   "Realm Hostname": "Realm Hostname",
   "User Token": "User Token",
   "Enter your Quickbase Realm Hostname (e.g., yourrealm.quickbase.com)": "Enter your Quickbase Realm Hostname (e.g., yourrealm.quickbase.com)",
@@ -68,6 +69,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Record": "New Record",
   "New or Updated Record": "New or Updated Record",
   "Triggers when a new record is created in a Quickbase table": "Triggers when a new record is created in a Quickbase table",

@@ -14,10 +14,18 @@ import { useTheme } from '@/components/providers/theme-provider';
 export const INTERNAL_ERROR_MESSAGE =
   'An unexpected error occurred. Please try again in a moment.';
 
-export function internalErrorToast() {
-  console.error('internalErrorToast', INTERNAL_ERROR_MESSAGE);
-  toast.error('Something went wrong', {
-    description: INTERNAL_ERROR_MESSAGE,
+export function internalErrorMessage(): string {
+  return INTERNAL_ERROR_MESSAGE;
+}
+
+export function internalErrorToast({
+  error,
+  title,
+  fallback,
+}: { error?: unknown; title?: string; fallback?: string } = {}) {
+  console.error('internalErrorToast', error);
+  toast.error(title ?? 'Something went wrong', {
+    description: fallback ?? internalErrorMessage(),
     duration: 3000,
   });
 }

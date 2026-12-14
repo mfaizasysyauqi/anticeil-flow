@@ -1,5 +1,6 @@
 {
   "Privacy-friendly website analytics": "Privacy-friendly website analytics",
+  "API Key": "API Key",
   "To get your API key:\n1. Log in to your Plausible Analytics account\n2. Click your account name in the top-right menu and go to **Settings**\n3. Go to **API Keys** in the left sidebar\n4. Click **New API Key**, choose **Stats API** or **Sites API**, and save the key": "To get your API key:\n1. Log in to your Plausible Analytics account\n2. Click your account name in the top-right menu and go to **Settings**\n3. Go to **API Keys** in the left sidebar\n4. Click **New API Key**, choose **Stats API** or **Sites API**, and save the key",
   "Get Realtime Visitors": "Get Realtime Visitors",
   "Get Aggregate Stats": "Get Aggregate Stats",
@@ -128,6 +129,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "Traffic Spike": "Traffic Spike",
   "Triggers once when current visitors exceed a threshold, then resets when they drop below it": "Triggers once when current visitors exceed a threshold, then resets when they drop below it",
   "Visitor Threshold": "Visitor Threshold",

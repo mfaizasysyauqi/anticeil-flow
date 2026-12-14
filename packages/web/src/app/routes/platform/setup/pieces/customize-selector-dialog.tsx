@@ -60,7 +60,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import {
-  LockedFeatureState,
+  LockedFeature,
   LockedGem,
   ActionWhenLocked,
   useLockedFeature,
@@ -137,7 +137,7 @@ const SelectorTabsEditor = ({
   lockedFeature,
   onClose,
 }: {
-  lockedFeature: LockedFeatureState;
+  lockedFeature: LockedFeature;
   onClose: () => void;
 }) => {
   const { platform, refetch } = platformHooks.useCurrentPlatform();
@@ -156,6 +156,14 @@ const SelectorTabsEditor = ({
   const saveMutation = platformPiecesMutations.useUpdatePieceSelectorConfig({
     platformId: platform.id,
     refetch,
+  });
+  const resetMutation = platformPiecesMutations.useUpdatePieceSelectorConfig({
+    platformId: platform.id,
+    refetch,
+    meta: {
+      inlineError: true,
+      success: { verb: 'cleared', name: t('Piece selector') },
+    },
   });
 
   const updateTab = (id: string, patch: Partial<PieceSelectorTabConfig>) =>
@@ -267,16 +275,18 @@ const SelectorTabsEditor = ({
           </LockedReason>
         ) : (
           <ConfirmationDeleteDialog
+            errorTitle={t("Couldn't reset piece selector")}
             title={t('Reset to default?')}
             message={t('The piece selector will return to its default layout.')}
             warning={t(
               'All your custom tabs and sections will be permanently removed.',
             )}
             buttonText={t('Reset')}
+            pendingText={t('Resetting…')}
             entityName={t('customization')}
             controlId={AdminControl.PIECES_SELECTOR_RESET_CONFIRM}
             mutationFn={async () => {
-              await saveMutation.mutateAsync(null);
+              await resetMutation.mutateAsync(null);
               onClose();
             }}
           >

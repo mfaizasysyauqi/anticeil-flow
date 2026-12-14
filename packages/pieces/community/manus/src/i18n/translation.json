@@ -1,5 +1,6 @@
 {
   "AI-powered automation and task execution platform": "AI-powered automation and task execution platform",
+  "API Key": "API Key",
   "Your Manus API key from https://app.manus.ai/settings/api-keys": "Your Manus API key from https://app.manus.ai/settings/api-keys",
   "Create Task": "Create Task",
   "Get Task": "Get Task",
@@ -67,6 +68,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Task Created": "New Task Created",
   "Task Stopped": "Task Stopped",
   "Triggers when a new task is successfully created in Manus": "Triggers when a new task is successfully created in Manus",

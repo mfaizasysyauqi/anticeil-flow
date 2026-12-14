@@ -102,6 +102,7 @@ export const AUTUMN_FREE_PLAN: PlatformPlanWithOnlyLimits = {
     dedicatedWorkers: null,
     canary: false,
     customDomainsEnabled: false,
+    multipleEmailDomainsEnabled: false,
 }
 
 export const OPEN_SOURCE_PLAN: PlatformPlanWithOnlyLimits = {
@@ -136,6 +137,7 @@ export const OPEN_SOURCE_PLAN: PlatformPlanWithOnlyLimits = {
     dedicatedWorkers: null,
     canary: false,
     customDomainsEnabled: false,
+    multipleEmailDomainsEnabled: false,
 }
 
 export const isCloudPlanButNotEnterprise = (plan?: string | null): boolean => {

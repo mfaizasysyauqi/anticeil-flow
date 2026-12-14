@@ -1,5 +1,6 @@
 {
   "Helpdesk platform for ecommerce teams to manage tickets, customers, and support conversations.": "Helpdesk platform for ecommerce teams to manage tickets, customers, and support conversations.",
+  "Gorgias": "Gorgias",
   "Helpdesk Domain": "Helpdesk Domain",
   "Email Address": "Email Address",
   "API Key": "API Key",
@@ -94,5 +95,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

@@ -1,5 +1,6 @@
 {
   "Dato is a modern headless CMS": "Dato is a modern headless CMS",
+  "Connection": "Connection",
   "API key": "API key",
   "Environment": "Environment",
   "Optional sandbox environment": "Optional sandbox environment",
@@ -25,5 +26,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

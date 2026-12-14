@@ -19,10 +19,11 @@ export const templatesHooks = {
     });
   },
 
-  useTemplate: (id: string) => {
+  useTemplate: (id: string | undefined) => {
     return useQuery<Template, Error>({
       queryKey: ['template', id],
-      queryFn: () => templatesApi.getTemplate(id),
+      queryFn: () => templatesApi.getTemplate(id ?? ''),
+      enabled: id !== undefined,
     });
   },
 

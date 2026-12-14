@@ -1,5 +1,6 @@
 {
   "Triggers and actions for Outseta CRM and Billing": "Triggers and actions for Outseta CRM and Billing",
+  "Outseta Admin API": "Outseta Admin API",
   "Outseta Domain": "Outseta Domain",
   "API Key": "API Key",
   "API Secret": "API Secret",
@@ -330,6 +331,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Account Event": "New Account Event",
   "New Person Event": "New Person Event",
   "New Deal Event": "New Deal Event",

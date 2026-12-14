@@ -27,7 +27,6 @@ function withBoard({ ad, boardId }: { ad: unknown; boardId: string }) {
 const newAdInBoard = createTrigger({
   auth: foreplayCoAuth,
   name: 'newAdInBoard',
-  classification: 'READ',
   displayName: 'New Ad in Board',
   description: 'Triggers when a new ad shows up in the selected board.',
   aiMetadata: {

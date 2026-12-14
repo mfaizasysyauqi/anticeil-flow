@@ -138,6 +138,10 @@ export const authenticationSession = {
     }
     window.location.href = '/sign-in';
   },
+  subscribe(listener: () => void): () => void {
+    window.addEventListener('storage', listener);
+    return () => window.removeEventListener('storage', listener);
+  },
 };
 
 function getDecodedJwt(token: string): Principal {

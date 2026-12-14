@@ -1,5 +1,6 @@
 {
   "OKR & weekly status reporting tool for teams.": "OKR & weekly status reporting tool for teams.",
+  "Connection": "Connection",
   "Create New Item": "Create New Item",
   "Update Item": "Update Item",
   "Create New Objective": "Create New Objective",
@@ -84,6 +85,8 @@
   "PUT": "PUT",
   "DELETE": "DELETE",
   "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send",
   "New Item": "New Item",
   "New Objective": "New Objective",
   "Triggers when a new item is added to a Weekdone report.": "Triggers when a new item is added to a Weekdone report.",

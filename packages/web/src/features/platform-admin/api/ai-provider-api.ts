@@ -74,14 +74,4 @@ export const aiProviderApi = {
   delete(providerId: string): Promise<void> {
     return api.delete(`/v1/ai-providers/${providerId}`);
   },
-  listModelsForProvider(
-    provider: string,
-    projectId: string,
-    configId?: string,
-  ) {
-    return api.get<AIProviderModel[]>(`/v1/ai-providers/${provider}/models`, {
-      projectId,
-      ...(configId === undefined ? {} : { configId }),
-    });
-  },
 };

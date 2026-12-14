@@ -4,6 +4,7 @@ import * as z from 'zod/mini'
 export enum AIProviderModelType {
     IMAGE = 'image',
     TEXT = 'text',
+    EMBEDDING = 'embedding',
 }
 
 export const BaseAIProviderAuthConfig = z.object({
@@ -534,6 +535,20 @@ export const AI_PROVIDER_CAPABILITIES: Record<AIProviderName, AIProviderCapabili
     [AIProviderName.OLLAMA]: buildProviderCapabilities(AIProviderName.OLLAMA),
 }
 
+function embeddingModelIds(key: { provider: AIProviderName, config: unknown }): string[] {
+    const builtIn = buildProviderCapabilities(key.provider).embeddingModels
+    const parsed = z.object({
+        models: z.optional(z.array(z.object({
+            modelId: z.string(),
+            modelType: z.enum(AIProviderModelType),
+        }))),
+    }).safeParse(key.config)
+    const typed = parsed.success
+        ? (parsed.data['models'] ?? []).filter((model) => model.modelType === AIProviderModelType.EMBEDDING).map((model) => model.modelId)
+        : []
+    return [...builtIn, ...typed]
+}
+
 export const aiProviderUtils = {
     getMaxContextTokens,
     getCuratedChatModels,
@@ -543,6 +558,7 @@ export const aiProviderUtils = {
     isManagedChatModelId,
     canDisableReasoning,
     isChatModelId,
+    embeddingModelIds,
 }
 
 export const AI_PROVIDER_ENTITY_TYPES = {

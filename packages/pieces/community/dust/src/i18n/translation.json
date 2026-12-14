@@ -1,5 +1,6 @@
 {
   "Secure messaging and collaboration": "Secure messaging and collaboration",
+  "Connection": "Connection",
   "API key": "API key",
   "Dust workspace ID": "Dust workspace ID",
   "Region": "Region",
@@ -65,5 +66,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

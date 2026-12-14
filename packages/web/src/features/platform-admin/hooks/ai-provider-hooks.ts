@@ -115,11 +115,13 @@ export const aiProviderMutations = {
   useUpdateAiProvider: ({
     onSuccess,
     onError,
+    meta,
   }: {
     onSuccess: () => void;
     onError?: (
       error: AxiosError<{ message?: string; params?: { message: string } }>,
     ) => void;
+    meta?: { inlineError?: boolean };
   }) => {
     return useMutation({
       mutationFn: ({
@@ -131,6 +133,7 @@ export const aiProviderMutations = {
       }) => aiProviderApi.update(providerId, request),
       onSuccess,
       onError,
+      meta,
     });
   },
   useUpsertAiProvider: ({

@@ -93,6 +93,7 @@ type UsePiecesProps = {
   isTableQuery?: boolean;
   skipProjectFilter?: boolean;
   suggestionType?: SuggestionType;
+  audience?: PieceAudienceFilter;
   enabled?: boolean;
   keepPreviousResults?: boolean;
 };
@@ -164,6 +165,15 @@ export const piecesHooks = {
       refetch: query.refetch,
     };
   },
+  useLatestPieceVersion: (pieceName: string | undefined) => {
+    const { pieces } = piecesHooks.usePieces({
+      enabled: !isNil(pieceName),
+    });
+    if (isNil(pieceName)) {
+      return undefined;
+    }
+    return pieces?.find((piece) => piece.name === pieceName)?.version;
+  },
   usePieceModelForStepSettings: ({
     name,
     version,
@@ -229,6 +239,7 @@ export const piecesHooks = {
     isTableQuery = false,
     skipProjectFilter = false,
     suggestionType,
+    audience,
     enabled = true,
     keepPreviousResults = false,
   }: UsePiecesProps) => {
@@ -241,6 +252,7 @@ export const piecesHooks = {
         isTableQuery,
         skipProjectFilter,
         suggestionType,
+        audience,
         locale: i18n.language as LocalesEnum,
         keepPreviousResults,
       }),
@@ -249,6 +261,7 @@ export const piecesHooks = {
     return {
       pieces: query.data,
       isLoading: query.isLoading,
+      isLoadingError: query.isLoadingError,
       isError: query.isError,
       error: query.error,
       refetch: query.refetch,
@@ -703,6 +716,7 @@ function piecesQueryOptions({
   isTableQuery,
   skipProjectFilter,
   suggestionType,
+  audience,
   locale,
   keepPreviousResults = false,
 }: {
@@ -712,6 +726,7 @@ function piecesQueryOptions({
   isTableQuery: boolean;
   skipProjectFilter: boolean;
   suggestionType?: SuggestionType;
+  audience?: PieceAudienceFilter;
   locale: LocalesEnum;
   keepPreviousResults?: boolean;
 }) {
@@ -734,6 +749,7 @@ function piecesQueryOptions({
         searchQuery,
         includeHidden,
         suggestionType,
+        audience,
         locale,
       }),
     staleTime: searchQuery ? SEARCH_RESULTS_STALE_TIME_MS : Infinity,

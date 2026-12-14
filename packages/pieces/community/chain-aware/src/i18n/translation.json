@@ -1,5 +1,6 @@
 {
   "Detect risky wallet behavior": "Detect risky wallet behavior",
+  "API Key": "API Key",
   "Enter your ChainAware API key.": "Enter your ChainAware API key.",
   "Audit Wallet Address": "Audit Wallet Address",
   "Credit Score": "Credit Score",
@@ -37,5 +38,7 @@
   "PATCH": "PATCH",
   "PUT": "PUT",
   "DELETE": "DELETE",
-  "HEAD": "HEAD"
+  "HEAD": "HEAD",
+  "Request": "Request",
+  "Data to send": "Data to send"
 }

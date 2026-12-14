@@ -71,6 +71,7 @@ interface DataTableProps<
 > {
   columns: ColumnDef<RowDataWithActions<TData>, TValue>[];
   page: SeekPage<TData> | undefined;
+  pageInBrowser?: boolean;
   onRowClick?: (
     row: RowDataWithActions<TData>,
     newWindow: boolean,
@@ -768,5 +769,7 @@ export function DataTable<
 
 const STICKY_HEADER_CLASS_NAME =
   'sticky top-0 z-10 border-t-0 bg-[color-mix(in_srgb,var(--gray-3)_70%,var(--gray-1))] shadow-[inset_0_1px_0_var(--gray-6),inset_0_-1px_0_var(--gray-6)] [&>tr]:border-b-0';
+
+export const PAGE_SIZE_OPTIONS = [10, 30, 50];
 
 export type { DataTableProps };

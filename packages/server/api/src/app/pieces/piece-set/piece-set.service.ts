@@ -1,5 +1,5 @@
 import { ActivepiecesError, apId, ErrorCode, isNil, kebabCase, SeekPage, spreadIfDefined, tryCatch } from '@activepieces/core-utils'
-import { CreatePieceSetRequestBody, PieceSet, PieceSetConfig, UpdatePieceSetRequestBody } from '@activepieces/shared'
+import { CreatePieceSetRequestBody, PieceSet, PieceSetConfig, requiredActionsUtil, UpdatePieceSetRequestBody } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { EntityManager, In, QueryFailedError } from 'typeorm'
 import { repoFactory } from '../../core/db/repo-factory'
@@ -132,7 +132,7 @@ export const pieceSetService = (log: FastifyBaseLogger) => ({
     async update({ id, platformId, request }: UpdateParams): Promise<PieceSet> {
         const existing = await this.getOne({ id, platformId })
 
-        const updatedConfig = pieceSetConfig.applyUpdate({ current: existing.config, request })
+        const updatedConfig = this.nextConfigOrThrow({ current: existing.config, request })
 
         const { error } = await tryCatch(() => pieceSetRepo().update({ id, platformId }, {
             ...spreadIfDefined('name', request.name),
@@ -144,6 +144,29 @@ export const pieceSetService = (log: FastifyBaseLogger) => ({
         }
 
         return this.getOne({ id, platformId })
+    },
+
+    nextConfigOrThrow({ current, request }: { current: PieceSet['config'], request: UpdatePieceSetRequestBody }): PieceSetConfig {
+        const updatedConfig = pieceSetConfig.applyUpdate({ current, request })
+        const excludedRequired = requiredActionsUtil.findExcludedRequiredActions({
+            config: updatedConfig,
+            requiredActions: request.requiredActions?.actions ?? {},
+        })
+        if (Object.keys(excludedRequired).length > 0) {
+            throw new ActivepiecesError({
+                code: ErrorCode.VALIDATION,
+                params: {
+                    message: requiredActionsUtil.buildRequiredActionsMissingErrorMessage({
+                        passed: false,
+                        mode: 'any',
+                        requiredActions: {},
+                        missingActions: excludedRequired,
+                        skippedActions: {},
+                    }),
+                },
+            })
+        }
+        return updatedConfig
     },
 
     async delete({ id, platformId }: DeleteParams): Promise<void> {

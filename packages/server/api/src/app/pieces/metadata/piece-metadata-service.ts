@@ -202,7 +202,7 @@ export const pieceMetadataService = (log: FastifyBaseLogger) => {
     }
 }
 
-async function findFlowsUsingPiece({ pieceName, platformId, log }: FindFlowsUsingPieceParams): Promise<string[]> {
+export async function findFlowsUsingPiece({ pieceName, platformId, log }: FindFlowsUsingPieceParams): Promise<string[]> {
     const projectIds = await projectService(log).getProjectIdsByPlatform(platformId)
     if (projectIds.length === 0) {
         return []

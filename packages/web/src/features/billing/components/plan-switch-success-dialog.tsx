@@ -3,16 +3,9 @@ import { t } from 'i18next';
 import { Check } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { platformHooks } from '@/hooks/platform-hooks';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
-import { billingQueries } from '../hooks/billing-hooks';
-import { usePlanSwitchSuccessDialogStore } from '../stores/plan-switch-success-dialog-state';
+import { billingDialogHooks } from '../hooks/billing-dialog-hooks';
 
 import {
   planSelectorUtils,
@@ -23,23 +16,14 @@ const HIGHLIGHT_COUNT = 3;
 
 function resolveEntry(planId: string): PlanCatalogEntry | undefined {
   const key = planId.replace(/_annual$/, '');
-  return planSelectorUtils.PLAN_CATALOG.find((entry) => entry.key === key);
+  return planSelectorUtils.planCatalog().find((entry) => entry.key === key);
 }
 
 export function PlanSwitchSuccessDialog() {
-  const { payload: planId, closeDialog } = usePlanSwitchSuccessDialogStore();
-  const { platform } = platformHooks.useCurrentPlatform();
-  const { data: plans } = billingQueries.useListPlans(
-    platform?.id ?? '',
-    !isNil(planId) && !isNil(platform?.id),
-  );
+  const { planId, closeDialog } =
+    billingDialogHooks.usePlanSwitchSuccessDialogStore();
   const entry = isNil(planId) ? undefined : resolveEntry(planId);
-  const features = isNil(entry)
-    ? []
-    : planSelectorUtils.resolveFeatures({
-        entry,
-        apiPlan: plans?.find((plan) => plan.id === planId),
-      });
+  const features = entry?.features ?? [];
 
   return (
     <Dialog
@@ -49,14 +33,14 @@ export function PlanSwitchSuccessDialog() {
       <DialogContent showCloseButton={false} className="max-w-md">
         {!isNil(entry) && (
           <div className="flex flex-col items-center gap-5 py-4 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-success-600">
-              <Check className="size-7 text-white" strokeWidth={3} />
+            <span className="flex size-14 items-center justify-center rounded-full bg-success-9">
+              <Check className="size-7 text-on-success" strokeWidth={3} />
             </span>
             <div className="flex flex-col gap-2">
-              <DialogTitle className="text-xl font-semibold">
-                {t("You're on the {plan} plan", { plan: t(entry.name) })}
-              </DialogTitle>
-              <DialogDescription className="text-sm text-muted-foreground">
+              <h2 className="text-xl font-semibold">
+                {t("You're on the {plan} plan", { plan: entry.name })}
+              </h2>
+              <p className="text-sm text-gray-11">
                 {t('You now have access to {benefits}.', {
                   benefits: new Intl.ListFormat(undefined, {
                     style: 'long',
@@ -64,18 +48,12 @@ export function PlanSwitchSuccessDialog() {
                   }).format(
                     features
                       .slice(0, HIGHLIGHT_COUNT)
-                      .map((feature) => t(feature.label)),
+                      .map((feature) => feature.label),
                   ),
                 })}
-              </DialogDescription>
+              </p>
             </div>
-            <Button
-              className="w-full"
-              onClick={() => {
-                closeDialog();
-                window.location.reload();
-              }}
-            >
+            <Button className="w-full" onClick={closeDialog}>
               {t('Got it')}
             </Button>
           </div>
