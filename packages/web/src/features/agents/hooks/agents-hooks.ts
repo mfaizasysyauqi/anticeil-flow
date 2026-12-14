@@ -28,7 +28,7 @@ const AGENTS_KEY = 'agents';
 
 export const useAgentsAvailable = (): boolean => {
   const { platform } = platformHooks.useCurrentPlatform();
-  return platform.plan.agentsEnabled;
+  return Boolean(platform?.plan?.agentsEnabled);
 };
 
 export const useAgentsNavVisible = (): boolean => {
