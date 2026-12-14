@@ -12,10 +12,10 @@ export function useInviteRewards(): InviteRewardsState {
   const { platform } = platformHooks.useCurrentPlatform();
   const isPlatformAdmin = useIsPlatformAdmin();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
-  const hasPendingInvites = (platform.usage?.invitedSeats ?? 0) > 0;
+  const hasPendingInvites = (platform?.usage?.invitedSeats ?? 0) > 0;
 
   const { data } = useQuery({
-    queryKey: billingKeys.platformSubscription(platform.id),
+    queryKey: billingKeys.platformSubscription(platform?.id ?? ''),
     queryFn: platformBillingApi.getSubscriptionInfo,
     enabled: edition === ApEdition.CLOUD && isPlatformAdmin,
     staleTime: INVITE_REWARDS_STALE_MS,
@@ -29,18 +29,18 @@ export function useInviteRewards(): InviteRewardsState {
   const rewardedInvitesLeft = data?.rewardedInvitesLeft ?? null;
 
   const seatLimits = [
-    platform.plan.usersLimit,
-    platform.plan.scheduledUsersLimit,
+    platform?.plan?.usersLimit,
+    platform?.plan?.scheduledUsersLimit,
   ].filter((limit): limit is number => !isNil(limit));
   const usersLimit = seatLimits.length === 0 ? null : Math.min(...seatLimits);
   const seatsLeft = isNil(usersLimit)
     ? Number.POSITIVE_INFINITY
-    : Math.max(0, usersLimit - (platform.usage?.users ?? 0));
+    : Math.max(0, usersLimit - (platform?.usage?.users ?? 0));
 
   return {
     visible:
       !isNil(rewardedInvitesLeft) && rewardedInvitesLeft > 0 && seatsLeft > 0,
-    platformId: platform.id,
+    platformId: platform?.id ?? '',
     creditsPerInvite: INVITE_REWARD_CREDITS,
     rewardedInvitesLeft,
   };

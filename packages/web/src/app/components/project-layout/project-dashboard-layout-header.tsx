@@ -131,7 +131,7 @@ export const ProjectDashboardLayoutHeader = () => {
       hasPermission:
         !isFetchingProjectRole &&
         checkAccess(Permission.PUBLISH_SENSITIVE_FLOW_ACCESS),
-      show: !!platform.plan.environmentsEnabled && !!project.sensitive,
+      show: !!platform?.plan?.environmentsEnabled && !!project.sensitive,
       badgeCount: pendingCount,
     },
   ];
