@@ -159,7 +159,7 @@ function ProjectDashboardLayoutInner({
         !isEmbedded && 'max-md:h-svh max-md:flex-col',
       )}
     >
-      {!isEmbedded && isLoggedIn && <AppSidebar mode="app" />}
+      {!isEmbedded && <AppSidebar mode="app" />}
       <SidebarProvider
         defaultOpen={false}
         hoverMode={!searchOpen}
