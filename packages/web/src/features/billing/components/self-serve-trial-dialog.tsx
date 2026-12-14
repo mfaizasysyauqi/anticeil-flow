@@ -176,7 +176,9 @@ export function TrialTimeline({
   endsAt?: string | null;
 }) {
   const { platform } = platformHooks.useCurrentPlatform();
-  const { data: info } = billingQueries.usePlatformSubscription(platform.id);
+  const { data: info } = billingQueries.usePlatformSubscription(
+    platform?.id ?? '',
+  );
   const endDate = isNil(endsAt)
     ? dayjs().add(SELF_SERVE_TRIAL_DAYS, 'day')
     : dayjs(endsAt);

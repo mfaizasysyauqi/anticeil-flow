@@ -149,6 +149,7 @@ function ProjectDashboardLayoutInner({
 }) {
   const { open: searchOpen } = useGlobalSearch();
   const inviteOffer = useInviteOffer(InviteRewardSurface.CREDITS_ALERT);
+  const isLoggedIn = !isNil(authenticationSession.getToken());
 
   return (
     <div
@@ -157,7 +158,7 @@ function ProjectDashboardLayoutInner({
         !isEmbedded && 'max-md:h-svh max-md:flex-col',
       )}
     >
-      {!isEmbedded && <AppSidebar mode="app" />}
+      {!isEmbedded && isLoggedIn && <AppSidebar mode="app" />}
       <SidebarProvider
         defaultOpen={false}
         hoverMode={!searchOpen}
@@ -181,15 +182,17 @@ function ProjectDashboardLayoutInner({
                 !isEmbedded && 'rounded-xl shadow-panel border',
               )}
             >
-              <SelfServeTrialEndingAlert />
+              {isLoggedIn && <SelfServeTrialEndingAlert />}
               {!hideHeader && (
                 <ProjectDashboardLayoutHeader key={currentProjectId} />
               )}
-              <CreditsUsageAlert
-                extraAction={<InviteRewardButton offer={inviteOffer} />}
-              />
-              {inviteOffer.dialog}
-              <InviteRewardNotifier />
+              {isLoggedIn && (
+                <CreditsUsageAlert
+                  extraAction={<InviteRewardButton offer={inviteOffer} />}
+                />
+              )}
+              {isLoggedIn && inviteOffer.dialog}
+              {isLoggedIn && <InviteRewardNotifier />}
               <div className="flex-1 overflow-auto">{children}</div>
             </div>
           </div>
