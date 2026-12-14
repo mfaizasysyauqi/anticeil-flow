@@ -64,14 +64,28 @@ function buildGuardedCallbackLookup({ policy, boundLookup }: BuildCallbackLookup
 }
 
 function buildGuardedPromiseLookup({ policy, boundPromisesLookup }: BuildPromiseLookupParams): GuardedPromiseLookup {
-    return async function promiseLookup(hostname, options) {
-        const allEntries = await boundPromisesLookup(hostname, { ...options, all: true })
+    async function promiseLookup(hostname: string, family: number): Promise<dns.LookupAddress>
+    async function promiseLookup(hostname: string, options: dns.LookupOneOptions): Promise<dns.LookupAddress>
+    async function promiseLookup(hostname: string, options: dns.LookupAllOptions): Promise<dns.LookupAddress[]>
+    async function promiseLookup(hostname: string, options: dns.LookupOptions): Promise<dns.LookupAddress | dns.LookupAddress[]>
+    async function promiseLookup(hostname: string): Promise<dns.LookupAddress>
+    async function promiseLookup(hostname: string, options?: number | dns.LookupOptions): Promise<dns.LookupAddress | dns.LookupAddress[]> {
+        const normalizedOptions = typeof options === 'number' ? { family: options } : options
+        const allEntries = await boundPromisesLookup(hostname, { ...normalizedOptions, all: true })
         const blocked = findBlockedEntry({ entries: allEntries, allowList: policy.allowList })
         if (blocked) {
             throw buildBlockedError({ host: hostname, ip: blocked.address })
         }
-        return options?.all ? allEntries : allEntries[0]
+        if (normalizedOptions?.all) {
+            return allEntries
+        }
+        const first = allEntries[0]
+        if (!first) {
+            throw new Error(`DNS lookup returned no address for ${hostname}`)
+        }
+        return first
     }
+    return promiseLookup
 }
 
 function toAddressList({ address, family }: ToAddressListParams): dns.LookupAddress[] {
