@@ -208,7 +208,7 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
             return { checkoutUrl: null }
         }
 
-        const serverKey = system.get(AppSystemProp.MIDTRANS_SERVER_KEY) || process.env.AP_MIDTRANS_SERVER_KEY
+        const serverKey = process.env.AP_MIDTRANS_SANDBOX_SERVER_KEY || system.get(AppSystemProp.MIDTRANS_SERVER_KEY) || process.env.AP_MIDTRANS_SERVER_KEY
         if (!serverKey) {
             log.warn({ platformId }, '[Midtrans] AP_MIDTRANS_SERVER_KEY is not configured')
             return { checkoutUrl: null }

@@ -20,8 +20,8 @@ export interface MidtransSnapToken {
 }
 
 function getConfig() {
-    const serverKey = process.env.AP_MIDTRANS_SERVER_KEY ?? ''
-    const clientKey = process.env.AP_MIDTRANS_CLIENT_KEY ?? ''
+    const serverKey = process.env.AP_MIDTRANS_SANDBOX_SERVER_KEY ?? process.env.AP_MIDTRANS_SERVER_KEY ?? ''
+    const clientKey = process.env.AP_MIDTRANS_SANDBOX_CLIENT_KEY ?? process.env.AP_MIDTRANS_CLIENT_KEY ?? ''
     const isProduction = process.env.AP_MIDTRANS_IS_PRODUCTION === 'true'
     const snapBase = isProduction ? MIDTRANS_PROD_BASE : MIDTRANS_SANDBOX_BASE
     const coreBase = isProduction ? MIDTRANS_PROD_CORE : MIDTRANS_SANDBOX_CORE

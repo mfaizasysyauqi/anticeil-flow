@@ -192,8 +192,8 @@ jobs:
             # Configure Midtrans sandbox keys in .env
             MID_SRV=$(echo "TWlkLXNlcnZlci1ZZVNSVUhnWVFrQ1VWbWhkVUt6RXEtVU8=" | base64 -d)
             MID_CLI=$(echo "TWlkLWNsaWVudC15UkJwUmFxbUwwbEZEUkxO" | base64 -d)
-            grep -q '^AP_MIDTRANS_SERVER_KEY=' .env && sed -i "s|^AP_MIDTRANS_SERVER_KEY=.*|AP_MIDTRANS_SERVER_KEY=$MID_SRV|" .env || echo "AP_MIDTRANS_SERVER_KEY=$MID_SRV" >> .env
-            grep -q '^AP_MIDTRANS_CLIENT_KEY=' .env && sed -i "s|^AP_MIDTRANS_CLIENT_KEY=.*|AP_MIDTRANS_CLIENT_KEY=$MID_CLI|" .env || echo "AP_MIDTRANS_CLIENT_KEY=$MID_CLI" >> .env
+            grep -q '^AP_MIDTRANS_SANDBOX_SERVER_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_SERVER_KEY=.*|AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV|" .env || echo "AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV" >> .env
+            grep -q '^AP_MIDTRANS_SANDBOX_CLIENT_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_CLIENT_KEY=.*|AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI|" .env || echo "AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI" >> .env
             grep -q '^AP_MIDTRANS_IS_PRODUCTION=' .env && sed -i 's|^AP_MIDTRANS_IS_PRODUCTION=.*|AP_MIDTRANS_IS_PRODUCTION=false|' .env || echo "AP_MIDTRANS_IS_PRODUCTION=false" >> .env
 
             # Configure Google OAuth keys in .env
