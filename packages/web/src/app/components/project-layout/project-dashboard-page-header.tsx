@@ -73,7 +73,7 @@ export const ProjectDashboardPageHeader = ({
   const userCanInviteToProject =
     userHasPermissionToInviteUser &&
     project.type === ProjectType.TEAM &&
-    platform.plan.projectRolesEnabled;
+    platform?.plan?.projectRolesEnabled;
   const userCanInviteToPlatform = user?.platformRole === PlatformRole.ADMIN;
   const showInviteUserButton =
     userCanInviteToProject || userCanInviteToPlatform;

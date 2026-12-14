@@ -56,12 +56,12 @@ export const platformHooks = {
     const { platform } = platformHooks.useCurrentPlatform();
     return {
       personalProjectsActive: newMemberSettingsUtils.personalProjectsActive({
-        autoCreatePersonalProjects: platform.autoCreatePersonalProjects,
-        projectRolesEnabled: platform.plan.projectRolesEnabled,
+        autoCreatePersonalProjects: platform?.autoCreatePersonalProjects,
+        projectRolesEnabled: platform?.plan?.projectRolesEnabled,
       }),
       activeDefaultProjectIds: newMemberSettingsUtils.activeDefaultProjectIds({
-        defaultProjectIds: platform.defaultProjectIds,
-        projectRolesEnabled: platform.plan.projectRolesEnabled,
+        defaultProjectIds: platform?.defaultProjectIds ?? [],
+        projectRolesEnabled: platform?.plan?.projectRolesEnabled,
       }),
     };
   },
