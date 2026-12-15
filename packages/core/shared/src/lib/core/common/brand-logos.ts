@@ -1,5 +1,5 @@
 export const DEFAULT_BRAND_LOGOS = {
-    fullLogoUrl: 'https://cdn.activepieces.com/brand/full-logo.png',
-    favIconUrl: 'https://cdn.activepieces.com/brand/logo.svg',
-    logoIconUrl: 'https://cdn.activepieces.com/brand/logo.svg',
+    fullLogoUrl: 'https://anticeil.com/logo.png',
+    favIconUrl: 'https://anticeil.com/logo.svg',
+    logoIconUrl: 'https://anticeil.com/logo.svg',
 } as const
