@@ -22,35 +22,32 @@ export const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={true}
-        className="sm:max-w-[425px] p-6 sm:p-7 gap-5 rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
+        overlayClassName="auth-overlay"
+        className="anticeil-auth auth-dialog sm:max-w-[425px] p-6 sm:p-7 gap-5 shadow-2xl"
       >
-        {/* Header with Logo, Title, Subtitle */}
         <div className="flex flex-col items-center text-center gap-2 pt-1">
           <FullLogo className="h-8 mb-1" />
-          <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
+          <DialogTitle className="text-xl font-bold tracking-tight text-[var(--auth-card-foreground)]">
             {t('Welcome to Anticeil')}
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground leading-normal max-w-[280px]">
+          <DialogDescription className="text-sm text-[var(--auth-muted-foreground)] leading-normal max-w-[280px]">
             {t(
               'Automate anything. Bring your own API key from Plus plan and above.',
             )}
           </DialogDescription>
         </div>
 
-
-        {/* OAuth Form */}
         <ThirdPartyLogin
           isSignUp={false}
           onSamlClick={() => {}}
           hideSaml={true}
         />
 
-        {/* Guest Footer */}
-        <div className="pt-2 text-center border-t border-border/60">
+        <div className="pt-2 text-center border-t border-[var(--auth-border)]">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hover:underline cursor-pointer"
+            className="auth-guest-link text-xs font-medium transition-colors hover:underline cursor-pointer"
           >
             {t('Or explore templates as Guest (Read-Only) →')}
           </button>
@@ -59,5 +56,3 @@ export const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
     </Dialog>
   );
 };
-
-

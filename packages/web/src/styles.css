@@ -1273,3 +1273,69 @@
     --admin-card-border: var(--gray-6);
   }
 }
+
+/* Anticeil auth surfaces - mirrors the anticeil-chat palette in light and dark. */
+:root,
+[data-theme='light'] {
+  --auth-background: #fafafa;
+  --auth-foreground: #27272a;
+  --auth-card: #ffffff;
+  --auth-card-foreground: #18181b;
+  --auth-muted: #f4f4f5;
+  --auth-muted-foreground: #475569;
+  --auth-accent: #f4f4f5;
+  --auth-accent-foreground: #18181b;
+  --auth-border: #cbd5e1;
+  --auth-input: #f4f4f5;
+  --auth-input-border: #7b8794;
+  --auth-primary: hsl(211 98% 45%);
+  --auth-primary-foreground: #ffffff;
+  --auth-backdrop: rgba(15, 23, 42, 0.55);
+}
+
+[data-theme='dark'] {
+  --auth-background: #09090b;
+  --auth-foreground: #dbdee1;
+  --auth-card: #18181b;
+  --auth-card-foreground: #f2f3f5;
+  --auth-muted: #111214;
+  --auth-muted-foreground: #949ba4;
+  --auth-accent: #27272a;
+  --auth-accent-foreground: #ffffff;
+  --auth-border: #27272a;
+  --auth-input: #111214;
+  --auth-input-border: #6b7280;
+  --auth-primary: hsl(211 98% 46.5%);
+  --auth-primary-foreground: #ffffff;
+  --auth-backdrop: rgba(0, 0, 0, 0.78);
+}
+
+.auth-dialog {
+  background-color: var(--auth-card);
+  color: var(--auth-card-foreground);
+  border: 1px solid var(--auth-border);
+  border-radius: 0.75rem;
+}
+
+.auth-overlay {
+  background-color: var(--auth-backdrop);
+}
+
+.auth-dialog [data-slot='button'] {
+  border: 1px solid var(--auth-border);
+  background-color: var(--auth-card);
+  color: var(--auth-card-foreground);
+}
+
+.auth-dialog [data-slot='button']:hover {
+  background-color: var(--auth-accent);
+  color: var(--auth-accent-foreground);
+}
+
+.anticeil-auth .auth-guest-link {
+  color: var(--auth-muted-foreground);
+}
+
+.anticeil-auth .auth-guest-link:hover {
+  color: var(--auth-foreground);
+}
