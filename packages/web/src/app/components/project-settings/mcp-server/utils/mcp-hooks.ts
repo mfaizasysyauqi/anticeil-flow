@@ -15,8 +15,8 @@ const MCP_REACH_QUERY_KEY = ['mcp-reach'];
 
 export const mcpHooks = {
   useMcpReach(options: { enabled?: boolean } = {}): McpReach {
-    const enabled =
-      (options.enabled ?? true) && authenticationSession.getToken() !== null;
+    const hasSession = authenticationSession.getToken() !== null;
+    const enabled = (options.enabled ?? true) && hasSession;
     const { data, error, isLoading } = useQuery({
       queryKey: MCP_REACH_QUERY_KEY,
       queryFn: () => mcpApi.reach(),
@@ -29,7 +29,9 @@ export const mcpHooks = {
       projectIds,
       isResolved: enabled && !isLoading,
       reachesMcp:
-        !isReachRefused(error) && (isNil(projectIds) || projectIds.length > 0),
+        hasSession &&
+        !isReachRefused(error) &&
+        (isNil(projectIds) || projectIds.length > 0),
     };
   },
 

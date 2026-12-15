@@ -12,7 +12,7 @@ const systemThemeQuery = '(prefers-color-scheme: dark)';
 
 export function ThemeProvider({
   children,
-  defaultPreference = 'light',
+  defaultPreference = 'dark',
   storageKey = 'ap-ui-theme',
   ...props
 }: ThemeProviderProps) {
