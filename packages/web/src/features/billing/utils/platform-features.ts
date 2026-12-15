@@ -7,12 +7,12 @@ function planThatHasFeature({
   featureKey: FeatureKey | undefined;
 }): PlanName {
   if (featureKey === undefined) {
-    return PlanName.ENTERPRISE;
+    return PlanName.TEAM;
   }
   const feature: PlatformFeature | undefined = Object.values(
     PLATFORM_FEATURES,
   ).find((platformFeature) => platformFeature.featureKey === featureKey);
-  return feature?.planThatHasFeature ?? PlanName.ENTERPRISE;
+  return feature?.planThatHasFeature ?? PlanName.TEAM;
 }
 
 function includedInPlanLabel(plan: PlanName): string {
@@ -78,31 +78,31 @@ export const PLATFORM_FEATURES = {
   },
   secretManagers: {
     featureKey: 'SECRET_MANAGERS',
-    planThatHasFeature: PlanName.ENTERPRISE,
+    planThatHasFeature: PlanName.TEAM,
   },
   auditLogs: {
     featureKey: 'AUDIT_LOGS',
-    planThatHasFeature: PlanName.ENTERPRISE,
+    planThatHasFeature: PlanName.TEAM,
   },
   eventStreaming: {
     featureKey: 'EVENT_DESTINATIONS',
-    planThatHasFeature: PlanName.ENTERPRISE,
+    planThatHasFeature: PlanName.TEAM,
   },
   templates: {
     featureKey: 'TEMPLATES',
-    planThatHasFeature: PlanName.ENTERPRISE,
+    planThatHasFeature: PlanName.TEAM,
   },
   embedding: {
     featureKey: 'SIGNING_KEYS',
-    planThatHasFeature: PlanName.ENTERPRISE,
+    planThatHasFeature: PlanName.TEAM,
   },
   branding: {
     featureKey: 'BRANDING',
-    planThatHasFeature: PlanName.ENTERPRISE,
+    planThatHasFeature: PlanName.TEAM,
   },
   pieces: {
     featureKey: 'PIECES',
-    planThatHasFeature: PlanName.ENTERPRISE,
+    planThatHasFeature: PlanName.TEAM,
   },
   aiProviders: {
     featureKey: 'UNIVERSAL_AI',
