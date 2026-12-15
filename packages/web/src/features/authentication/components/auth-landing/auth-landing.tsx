@@ -26,7 +26,10 @@ export function AuthLanding({ initialMode = 'signin' }: AuthLandingProps) {
   }
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-background">
+    <div
+      className="relative h-dvh w-full overflow-hidden"
+      style={{ backgroundColor: 'var(--auth-background)' }}
+    >
       <AuthBackdrop />
       <LoginModal
         open={true}
