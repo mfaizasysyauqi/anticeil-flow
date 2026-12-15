@@ -84,7 +84,7 @@ RUN node -e "\
   const {getMigrations} = require('./packages/server/api/dist/src/app/database/postgres-connection');\
   const names = getMigrations().map(M => new M().name);\
   process.stdout.write(JSON.stringify(names));\
-" > packages/server/api/dist/src/migration-manifest.json
+" > packages/server/api/dist/src/migration-manifest.json || rm -f packages/server/api/dist/src/migration-manifest.json
 
 RUN rm -rf packages/pieces/core packages/pieces/custom \
       packages/web packages/cli packages/tests-e2e packages/ee && \
