@@ -34,11 +34,8 @@ function computePricing({
   entry: PlanCatalogEntry;
   apiPlan?: PurchasablePlan;
 }): PlanPricing | null {
-  if (entry.key === 'enterprise') {
-    return null;
-  }
   if (entry.key === 'free') {
-    return { amount: '$0' };
+    return { amount: formatIdr(0) };
   }
   if (isNil(apiPlan)) {
     return null;
@@ -46,7 +43,7 @@ function computePricing({
   if (apiPlan.interval !== ANNUAL_INTERVAL) {
     const amount = isNil(apiPlan.price)
       ? apiPlan.priceDisplay ?? ''
-      : `$${apiPlan.price}`;
+      : formatIdr(apiPlan.price);
     return { amount, note: t('flat per month, billed monthly') };
   }
   if (isNil(apiPlan.price)) {
@@ -54,7 +51,7 @@ function computePricing({
   }
   const perMonth = Math.floor(apiPlan.price / 12);
   return {
-    amount: `$${perMonth.toLocaleString()}`,
+    amount: formatIdr(perMonth),
     note: t('flat per month, billed yearly'),
   };
 }
@@ -257,49 +254,8 @@ function planCatalog(): PlanCatalogEntry[] {
       blurb: t(
         'For organizations that require enterprise-grade security, compliance, and dedicated support.',
       ),
-      featuresHeader: t('Everything in Team, plus'),
-      features: [
-        {
-          label: t('Credits sized to you, yearly'),
-          tooltip: t(
-            'Your allowance runs across the whole year, so a heavy month is covered by a quiet month, and we size the volume to how you run.',
-          ),
-        },
-        {
-          label: t('Dedicated workers'),
-          tooltip: t(
-            'Your own isolated workers on cloud, not shared with anyone else.',
-          ),
-        },
-        {
-          label: t('Execution priority'),
-          tooltip: t(
-            'Set execution priority per project, so the flows that matter run first.',
-          ),
-        },
-        {
-          label: t('SCIM and custom roles'),
-          tooltip: t(
-            'Provision users automatically and define exactly what each role is allowed to do.',
-          ),
-        },
-        {
-          label: t('Releases and Git Sync'),
-          tooltip: t(
-            'Promote changes across environments and keep every flow versioned in your own Git repo.',
-          ),
-        },
-        {
-          label: t('Audit logs and secrets'),
-          tooltip: t(
-            'Track every action, connect your own secret manager, and govern the whole platform centrally.',
-          ),
-        },
-        {
-          label: t('Dedicated support'),
-          tooltip: t('A dedicated contact and priority help from our team.'),
-        },
-      ],
+      featuresHeader: '',
+      features: [],
     },
   ];
 }

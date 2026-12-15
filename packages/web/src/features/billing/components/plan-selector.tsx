@@ -1,8 +1,5 @@
 import { isNil } from '@activepieces/core-utils';
-import {
-  PurchasablePlan,
-  SalesLinkLocationInWebApp,
-} from '@activepieces/shared';
+import { PurchasablePlan } from '@activepieces/shared';
 import { t } from 'i18next';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
@@ -25,7 +22,6 @@ import { useCancelSubscriptionGuard } from '../hooks/use-cancel-subscription-gua
 import { usePlanSeatFloorGuard } from '../hooks/use-plan-seat-floor-guard';
 
 import { CancelSubscriptionDialog } from './cancel-subscription-dialog';
-import { useSalesLink } from './current-subscription-card';
 import { KeepPlanDialog } from './keep-plan-dialog';
 import {
   planSelectorUtils,
@@ -230,14 +226,13 @@ function PlanColumn({
   onDowngrade,
 }: PlanColumnProps) {
   const isFree = entry.key === 'free';
-  const isEnterprise = entry.key === 'enterprise';
   const isCurrent = !isNil(apiPlan) && apiPlan.id === currentPlanId;
   const isOnPaidPlan =
     !isNil(currentPlanId) && currentPlanId !== planSelectorUtils.FREE_PLAN_ID;
 
   const chargeAmount = isNil(apiPlan?.price)
     ? apiPlan?.priceDisplay ?? ''
-    : `$${apiPlan.price.toLocaleString()}`;
+    : planSelectorUtils.formatIdr(apiPlan.price);
   const handleCtaCheckout = (planId: string, action: CheckoutAction) =>
     onCheckout({
       planId,
@@ -284,7 +279,6 @@ function PlanColumn({
 
       <PlanCta
         isFree={isFree}
-        isEnterprise={isEnterprise}
         isCurrent={isCurrent}
         isOnPaidPlan={isOnPaidPlan}
         hasScheduledChange={hasScheduledChange}
@@ -298,40 +292,41 @@ function PlanColumn({
         onDowngrade={onDowngrade}
       />
 
-      <div className="flex flex-col gap-3">
-        <span className="text-sm font-medium">{entry.featuresHeader}</span>
-        <ul className="flex flex-col gap-2.5">
-          {[
-            ...entry.features.slice(0, 1),
-            ...planSelectorUtils.creditTopUpFeature(apiPlan),
-            ...entry.features.slice(1),
-          ].map((feature) => (
-            <li
-              key={feature.label}
-              className="flex items-center gap-2 text-sm text-gray-12"
-            >
-              <Check className="size-4 shrink-0 text-accent-11" />
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="cursor-help underline decoration-gray-9 decoration-dotted underline-offset-4">
-                    {feature.label}
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[220px]">
-                  {feature.tooltip}
-                </TooltipContent>
-              </Tooltip>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {entry.features.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <span className="text-sm font-medium">{entry.featuresHeader}</span>
+          <ul className="flex flex-col gap-2.5">
+            {[
+              ...entry.features.slice(0, 1),
+              ...planSelectorUtils.creditTopUpFeature(apiPlan),
+              ...entry.features.slice(1),
+            ].map((feature) => (
+              <li
+                key={feature.label}
+                className="flex items-center gap-2 text-sm text-gray-12"
+              >
+                <Check className="size-4 shrink-0 text-accent-11" />
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="cursor-help underline decoration-gray-9 decoration-dotted underline-offset-4">
+                      {feature.label}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-[220px]">
+                    {feature.tooltip}
+                  </TooltipContent>
+                </Tooltip>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
 
 function PlanCta({
   isFree,
-  isEnterprise,
   isCurrent,
   isOnPaidPlan,
   hasScheduledChange,
@@ -344,26 +339,6 @@ function PlanCta({
   onKeepPlan,
   onDowngrade,
 }: PlanCtaProps) {
-  const salesLink = useSalesLink({
-    locationInWebApp: SalesLinkLocationInWebApp.PLAN_SELECTOR,
-  });
-  if (isEnterprise) {
-    return (
-      <Button
-        variant="default"
-        className="w-full bg-gray-12 text-gray-1 hover:bg-gray-12/90"
-        asChild
-      >
-        <a
-          {...salesLink}
-          {...adminControl(AdminControl.BILLING_PLAN_SALES_LINK)}
-        >
-          {t('Talk to sales')}
-        </a>
-      </Button>
-    );
-  }
-
   if (isCurrent) {
     if (hasScheduledChange) {
       return (
@@ -442,7 +417,6 @@ type PlanColumnProps = {
 
 type PlanCtaProps = {
   isFree: boolean;
-  isEnterprise: boolean;
   isCurrent: boolean;
   isOnPaidPlan: boolean;
   hasScheduledChange: boolean;
