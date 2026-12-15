@@ -4,7 +4,7 @@ import { create } from 'zustand';
 
 import { routesThatRequireProjectId } from '@/lib/route-utils';
 
-const STORAGE_KEY = 'primary-rail-collapsed';
+const STORAGE_KEY = 'primary-rail-collapsed-v2';
 
 // Inside one agent the rail is furniture: the page has its own header, its own
 // conversation list and its own panel. The route only asks for it closed, so an
