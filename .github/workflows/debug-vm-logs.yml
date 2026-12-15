@@ -7,7 +7,7 @@ jobs:
   logs:
     runs-on: ubuntu-24.04
     steps:
-      - name: Print recent app, worker and migration logs
+      - name: Inspect migration state and run pending migrations
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.ORACLE_VM_HOST }}
@@ -16,12 +16,13 @@ jobs:
           port: ${{ secrets.ORACLE_VM_PORT || 22 }}
           script: |
             cd ~/anticeil
-            echo "=== app errors (last 90m) ==="
-            docker logs activepieces-app --since 90m 2>&1 | grep -iE "error|exception|QueryFailed|500|platform-billing" | tail -40 || true
-            echo "=== platform_plan columns ==="
             PG_CTR=$(docker ps -q -f name=postgres | head -1)
-            docker exec "$PG_CTR" psql -U postgres -d activepieces -Atc "SELECT column_name FROM information_schema.columns WHERE table_name='platform_plan' ORDER BY 1;" || true
-            echo "=== last migrations ==="
-            docker exec "$PG_CTR" psql -U postgres -d activepieces -Atc "SELECT name FROM migrations ORDER BY id DESC LIMIT 8;" || true
-            echo "=== app log tail ==="
-            docker logs activepieces-app --tail 30 2>&1 || true
+            echo "=== migration count and tail ==="
+            docker exec "$PG_CTR" psql -U postgres -d activepieces -Atc "SELECT count(*) FROM migrations;" || true
+            docker exec "$PG_CTR" psql -U postgres -d activepieces -Atc "SELECT id, name FROM migrations ORDER BY id DESC LIMIT 3;" || true
+            echo "=== run pending migrations inside the app container ==="
+            docker exec activepieces-app node packages/server/api/dist/src/migrate.js 2>&1 | tail -60 || true
+            echo "=== migration tail after ==="
+            docker exec "$PG_CTR" psql -U postgres -d activepieces -Atc "SELECT name FROM migrations ORDER BY id DESC LIMIT 5;" || true
+            echo "=== platform_plan has the column now? ==="
+            docker exec "$PG_CTR" psql -U postgres -d activepieces -Atc "SELECT column_name FROM information_schema.columns WHERE table_name='platform_plan' AND column_name='multipleEmailDomainsEnabled';" || true
