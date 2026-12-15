@@ -1,46 +1,131 @@
-FROM ghcr.io/activepieces/activepieces:0.92.2
+FROM node:24.22.1-bookworm-slim AS base
 
-# Layer custom Anticeil backend patches onto official image
-COPY docker-patches-ai-provider-service.js /usr/src/app/packages/server/api/dist/src/app/ai/ai-provider-service.js
-COPY docker-patches-agent-model-resolution.js /usr/src/app/packages/server/api/dist/src/app/ee/agent/agent-model-resolution.js
-COPY docker-patches-agent-module.js /usr/src/app/packages/server/api/dist/src/app/ee/agent/agent.module.js
-COPY docker-patches-agent-module.js /usr/src/app/packages/server/api/dist/src/app/agent/agent.module.js
-COPY docker-patches-autumn-billing.js /usr/src/app/packages/server/api/dist/src/app/ee/platform/platform-plan/billing-providers/autumn-billing.js
-COPY docker-patches-autumn-utils.js /usr/src/app/packages/server/api/dist/src/app/ee/platform/platform-plan/billing-providers/autumn-utils.js
-COPY docker-patches-platform-plan-controller.js /usr/src/app/packages/server/api/dist/src/app/ee/platform/platform-plan/platform-plan.controller.js
-COPY docker-patches-machine-service.js /usr/src/app/packages/server/api/dist/src/app/workers/machine/machine-service.js
-COPY docker-patches-ai-providers-index.js /usr/src/app/packages/server/api/dist/src/app/ai/providers/index.js
-COPY docker-patches-federated-authn-service.js /usr/src/app/packages/server/api/dist/src/app/ee/authentication/federated-authn/federated-authn-service.js
-COPY docker-patches-federated-authn-service.js /usr/src/app/packages/server/api/dist/src/app/authentication/federated-authn/federated-authn-service.js
-COPY docker-patches-github-authn-provider.js /usr/src/app/packages/server/api/dist/src/app/ee/authentication/federated-authn/github-authn-provider.js
-COPY docker-patches-github-authn-provider.js /usr/src/app/packages/server/api/dist/src/app/authentication/federated-authn/github-authn-provider.js
-COPY docker-patches-authorize.js /usr/src/app/packages/server/api/dist/src/app/core/security/v2/authz/authorize.js
-COPY docker-patches-ai-provider-controller.js /usr/src/app/packages/server/api/dist/src/app/ai/ai-provider-controller.js
-COPY docker-patches-piece-set-controller.js /usr/src/app/packages/server/api/dist/src/app/ee/pieces/piece-set/piece-set.controller.js
-COPY docker-patches-signing-key-controller.js /usr/src/app/packages/server/api/dist/src/app/signing-key/signing-key-controller.js
-COPY docker-patches-signing-key-module.js /usr/src/app/packages/server/api/dist/src/app/signing-key/signing-key-module.js
-COPY docker-patches-ee-authorization.js /usr/src/app/packages/server/api/dist/src/app/authentication/ee-authorization.js
-COPY docker-patches-ee-authorization.js /usr/src/app/packages/server/api/dist/src/app/ee/authentication/ee-authorization.js
-COPY docker-patches-platform-project-service.js /usr/src/app/packages/server/api/dist/src/app/ee/projects/platform-project-service.js
-COPY docker-patches-platform-user-controller.js /usr/src/app/packages/server/api/dist/src/app/user/platform/platform-user-controller.js
-COPY docker-patches-presence-module.js /usr/src/app/packages/server/api/dist/src/app/core/collaborative/presence/presence.module.js
-COPY docker-patches-piece-sync-service.js /usr/src/app/packages/server/api/dist/src/app/pieces/piece-sync-service.js
-COPY docker-patches-piece-bundle.js /usr/src/app/packages/server/api/dist/src/app/pieces/piece-bundle.js
-COPY docker-patches-engine-controller.js /usr/src/app/packages/server/api/dist/src/app/workers/engine-controller.js
-COPY docker-patches-community-templates-service.js /usr/src/app/packages/server/api/dist/src/app/template/community-templates.service.js
-COPY docker-patches-embed-security.js /usr/src/app/packages/server/api/dist/src/app/helper/embed-security.js
-# Layer custom Anticeil frontend build onto official stable Activepieces image
-COPY dist/packages/web/ /usr/src/app/dist/packages/web/
+# C.UTF-8 ships with Debian, so no locale generation is needed.
+# REDISMS_VERSION pins the Redis that redis-memory-server (AP_REDIS_TYPE=MEMORY)
+# compiles at image build and looks up at runtime.
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    REDISMS_VERSION=7.4.2
 
-# Tolerant AI model catalog parsing to prevent crash on new providers
-RUN sed -i 's/partialRecord(zod_1.z.enum(core_utils_1.AIProviderName)/record(zod_1.z.string()/g' /usr/src/app/packages/server/utils/dist/src/model-catalog.js 2>/dev/null || true
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        openssh-client \
+        python3 \
+        g++ \
+        build-essential \
+        git \
+        poppler-utils \
+        poppler-data \
+        procps \
+        tini \
+        unzip \
+        curl \
+        ca-certificates \
+        iptables \
+        libcap2 && \
+    rm -rf /var/lib/apt/lists/*
 
-# Layer custom Anticeil prompts onto official image
-COPY packages/server/api/src/assets/prompts/ /usr/src/app/packages/server/api/src/assets/prompts/
+RUN export ARCH=$(uname -m) && \
+    if [ "$ARCH" = "x86_64" ]; then \
+      curl -fSL --retry 5 --retry-delay 2 https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-x64-baseline.zip -o bun.zip; \
+    elif [ "$ARCH" = "aarch64" ]; then \
+      curl -fSL --retry 5 --retry-delay 2 https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-aarch64.zip -o bun.zip; \
+    fi && \
+    unzip bun.zip && \
+    mv bun-*/bun /usr/local/bin/bun && \
+    chmod +x /usr/local/bin/bun && \
+    rm -rf bun.zip bun-* && \
+    bun --version
 
-# Layer custom Anticeil native pieces onto official image
-COPY packages/pieces/community/anticeil-chat /usr/src/app/packages/pieces/community/anticeil-chat
-COPY packages/pieces/community/anticeil-chat/dist /usr/src/app/dist/packages/pieces/community/anticeil-chat
-COPY packages/pieces/community/anticeil-chat/activepieces-piece-anticeil-chat-0.1.0.tgz /usr/src/app/activepieces-piece-anticeil-chat-0.1.0.tgz
+RUN export ARCH=$(uname -m) && \
+    if [ "$ARCH" = "x86_64" ]; then \
+      curl -fSL https://github.com/denoland/deno/releases/download/v2.9.3/deno-x86_64-unknown-linux-gnu.zip -o deno.zip; \
+    elif [ "$ARCH" = "aarch64" ]; then \
+      curl -fSL https://github.com/denoland/deno/releases/download/v2.9.3/deno-aarch64-unknown-linux-gnu.zip -o deno.zip; \
+    fi && \
+    unzip deno.zip -d /usr/local/bin && \
+    chmod +x /usr/local/bin/deno && \
+    rm -f deno.zip && \
+    deno --version
+ENV AP_DENO_PATH=/usr/local/bin/deno
 
+RUN --mount=type=cache,target=/root/.npm \
+    npm install -g --no-fund --no-audit \
+    node-gyp \
+    npm@11.11.0 \
+    esbuild@0.25.0
 
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    cd /usr/src && bun install isolated-vm@6.2.0
+
+### STAGE 1: Build ###
+FROM base AS build
+
+WORKDIR /usr/src/app
+
+COPY .npmrc package.json bun.lock bunfig.toml ./
+COPY packages/ ./packages/
+
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
+
+COPY . .
+
+RUN NODE_OPTIONS=--max-old-space-size=4096 npx turbo run build --filter=web --filter=@activepieces/engine --filter=api --filter=worker --filter=@activepieces/piece-anticeil-chat
+
+RUN find dist/packages/web -name '*.map' -delete
+
+RUN node -e "\
+  const {getMigrations} = require('./packages/server/api/dist/src/app/database/postgres-connection');\
+  const names = getMigrations().map(M => new M().name);\
+  process.stdout.write(JSON.stringify(names));\
+" > packages/server/api/dist/src/migration-manifest.json
+
+RUN rm -rf packages/pieces/core packages/pieces/custom \
+      packages/web packages/cli packages/tests-e2e packages/ee && \
+    find packages/pieces/community -mindepth 1 -maxdepth 1 -type d \
+      ! -name slack \
+      ! -name square \
+      ! -name facebook-leads \
+      ! -name intercom \
+      ! -name microsoft-teams-bot \
+      ! -name anticeil-chat \
+      -exec rm -rf {} + && \
+    node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.workspaces=p.workspaces.filter(w=>fs.existsSync(w.replace('/*','')));fs.writeFileSync('package.json',JSON.stringify(p,null,2))" && \
+    node -e "const fs=require('fs');const f='packages/server/engine/package.json';const p=JSON.parse(fs.readFileSync(f,'utf8'));p.devDependencies=Object.fromEntries(Object.entries(p.devDependencies).filter(([n])=>!n.startsWith('@activepieces/piece-')));fs.writeFileSync(f,JSON.stringify(p,null,2))" && \
+    rm -f bun.lock && bun install
+
+### STAGE 2: Run ###
+FROM base AS run
+
+WORKDIR /usr/src/app
+
+COPY --from=build /usr/src/app/packages/server/api/src/assets/default.cf /usr/local/etc/isolate
+COPY docker-entrypoint.sh .
+
+COPY --from=build /usr/src/app/package.json ./
+COPY --from=build /usr/src/app/.npmrc ./
+COPY --from=build /usr/src/app/bun.lock ./
+COPY --from=build /usr/src/app/bunfig.toml ./
+COPY --from=build /usr/src/app/LICENSE .
+
+COPY --from=build /usr/src/app/packages ./packages
+
+COPY --from=build /usr/src/app/dist/packages/engine/ ./dist/packages/engine/
+
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --production
+
+COPY --from=build /usr/src/app/docs/admin-guide ./docs/admin-guide
+
+COPY --from=build /usr/src/app/dist/packages/web ./dist/packages/web/
+
+ENV NODE_ENV=production
+
+LABEL service=activepieces
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=5 \
+    CMD [ "$AP_CONTAINER_TYPE" = "WORKER" ] && exit 0 || curl -fsS "http://localhost:${AP_PORT:-80}/api/v1/health" || exit 1
+
+ENTRYPOINT ["tini", "--", "./docker-entrypoint.sh"]
+EXPOSE 80
