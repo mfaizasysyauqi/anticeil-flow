@@ -5,7 +5,7 @@ import { CHAT_ALLOWED, useShellHandle } from '@/lib/shell-handle';
 export function useChatEnabled(): boolean {
   const embedded = useEmbedding().embedState.isEmbedded;
   const { platform } = platformHooks.useCurrentPlatform();
-  return Boolean(platform?.plan?.chatEnabled) && !embedded;
+  return platform?.plan?.chatEnabled !== false && !embedded;
 }
 
 export function useChatOn(): boolean {
@@ -13,7 +13,7 @@ export function useChatOn(): boolean {
   const { platform } = platformHooks.useCurrentPlatform();
   const { shell, chat } = useShellHandle();
   return (
-    Boolean(platform?.plan?.chatEnabled) &&
+    platform?.plan?.chatEnabled !== false &&
     CHAT_ALLOWED[shell] &&
     (!embedded || chat === 'full')
   );
