@@ -451,7 +451,7 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
                 } catch (e) {}
             }
             if (!platformId && orderId) {
-                const match = orderId.match(/^AC-([a-zA-Z0-9]+)-/)
+                const match = orderId.match(/^(?:AC|ANTICEIL)-([a-zA-Z0-9]+)-/)
                 if (match) {
                     const short = match[1]
                     const allPlatforms = await platformService(request.log).getAll()
