@@ -57,7 +57,7 @@ function globalErrorHandler(error: AxiosError) {
     ) {
       authenticationSession.logOut();
       console.log(errorCode);
-      window.location.href = '/templates?login=true';
+      window.location.href = '/sign-in';
     }
   }
 }
