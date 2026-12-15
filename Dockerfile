@@ -69,6 +69,8 @@ COPY packages/ ./packages/
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile
 
+RUN find node_modules -type d -path 'node_modules/*/node_modules/@ai-sdk/provider' -prune -exec rm -rf {} +
+
 COPY . .
 
 RUN NODE_OPTIONS=--max-old-space-size=4096 npx turbo run build --filter=web --filter=@activepieces/engine --filter=api --filter=worker --filter=@activepieces/piece-anticeil-chat
@@ -115,6 +117,8 @@ COPY --from=build /usr/src/app/dist/packages/engine/ ./dist/packages/engine/
 
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --production
+
+RUN find node_modules -type d -path 'node_modules/*/node_modules/@ai-sdk/provider' -prune -exec rm -rf {} +
 
 COPY --from=build /usr/src/app/docs/admin-guide ./docs/admin-guide
 
