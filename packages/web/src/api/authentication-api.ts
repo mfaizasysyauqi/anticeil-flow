@@ -46,6 +46,12 @@ export const authenticationApi = {
       request,
     );
   },
+  claimSsoToken(request: { token: string }) {
+    return api.post<AuthenticationResponse>(
+      '/v1/authentication/sso-claim',
+      request,
+    );
+  },
   requestEmailCode(request: RequestEmailCodeRequest) {
     return api.post<void>('/v1/authentication/otp/request', request);
   },
