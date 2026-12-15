@@ -69,7 +69,10 @@ COPY packages/ ./packages/
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile
 
-RUN find node_modules -type d -path 'node_modules/*/node_modules/@ai-sdk/provider' -prune -exec rm -rf {} +
+RUN find node_modules -type d -path 'node_modules/*/node_modules/@ai-sdk/provider' -prune -exec rm -rf {} + ; \
+    find packages -type d -path '*/node_modules/@ai-sdk/provider' -prune -exec rm -rf {} + ; \
+    find node_modules -type d -path 'node_modules/*/node_modules/axios' -prune -exec rm -rf {} + ; \
+    find packages -type d -path '*/node_modules/axios' -prune -exec rm -rf {} +
 
 COPY . .
 
@@ -118,7 +121,10 @@ COPY --from=build /usr/src/app/dist/packages/engine/ ./dist/packages/engine/
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --production
 
-RUN find node_modules -type d -path 'node_modules/*/node_modules/@ai-sdk/provider' -prune -exec rm -rf {} +
+RUN find node_modules -type d -path 'node_modules/*/node_modules/@ai-sdk/provider' -prune -exec rm -rf {} + ; \
+    find packages -type d -path '*/node_modules/@ai-sdk/provider' -prune -exec rm -rf {} + ; \
+    find node_modules -type d -path 'node_modules/*/node_modules/axios' -prune -exec rm -rf {} + ; \
+    find packages -type d -path '*/node_modules/axios' -prune -exec rm -rf {} +
 
 COPY --from=build /usr/src/app/docs/admin-guide ./docs/admin-guide
 
