@@ -1,0 +1,26 @@
+name: Debug VM logs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  logs:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Print recent app, worker and migration logs
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.ORACLE_VM_HOST }}
+          username: ${{ secrets.ORACLE_VM_USER }}
+          key: ${{ secrets.ORACLE_VM_SSH_KEY }}
+          port: ${{ secrets.ORACLE_VM_PORT || 22 }}
+          script: |
+            cd ~/anticeil
+            echo "=== app errors (last 90m) ==="
+            docker logs activepieces-app --since 90m 2>&1 | grep -iE "error|exception|QueryFailed|500|platform-billing" | tail -60 || true
+            echo "=== migrations (last boot) ==="
+            docker logs activepieces-app 2>&1 | grep -iE "migration|runMigrations" | tail -30 || true
+            echo "=== worker errors (last 90m) ==="
+            docker compose logs worker --since 90m 2>&1 | grep -iE "error|exception" | tail -20 || true
+            echo "=== app log tail ==="
+            docker logs activepieces-app --tail 40 2>&1 || true
