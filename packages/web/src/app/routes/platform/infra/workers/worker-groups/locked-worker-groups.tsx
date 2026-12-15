@@ -52,7 +52,7 @@ export function LockedWorkerGroups({
               ) : (
                 <Badge variant="info">
                   <Gem />
-                  {t('Enterprise plan')}
+                  {t('Team plan')}
                 </Badge>
               )}
             </div>
@@ -109,16 +109,11 @@ function lockCopy(reason: WorkerGroupsLockReason): LockCopy {
       };
     case WorkerGroupsLockReason.COMMUNITY:
       return {
-        title: t('Worker groups need the Enterprise edition'),
+        title: t('Worker groups need a paid plan'),
         description: t(
-          'Switch your Activepieces to the Enterprise edition to use them.',
+          'Upgrade your plan to use them, then follow the setup guide to start your first group.',
         ),
-        guide: {
-          label: t('How to switch'),
-          href: adminDocs.url(
-            'install/configure-operate/enterprise-license#billing-page-not-showing',
-          ),
-        },
+        guide: setupGuide,
       };
     case WorkerGroupsLockReason.NOT_IN_PLAN:
       return {
