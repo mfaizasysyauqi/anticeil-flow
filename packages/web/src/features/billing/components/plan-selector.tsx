@@ -143,14 +143,11 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {planSelectorUtils.planCatalog().map((entry) => {
-          const apiPlan =
-            entry.key === 'enterprise'
-              ? undefined
-              : planSelectorUtils.findPurchasablePlan({
-                  plans: allPlans,
-                  key: entry.key,
-                  cycle: entry.key === 'free' ? 'month' : billingCycle,
-                });
+          const apiPlan = planSelectorUtils.findPurchasablePlan({
+            plans: allPlans,
+            key: entry.key,
+            cycle: entry.key === 'free' ? 'month' : billingCycle,
+          });
           return (
             <PlanColumn
               key={entry.key}
