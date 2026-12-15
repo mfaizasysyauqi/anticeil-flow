@@ -421,15 +421,47 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
             aiUsageHooks.set(agentConversationCreditsHooks)
             break
         case ApEdition.COMMUNITY:
+            await app.register(pieceUpgradeModule)
+            await app.register(platformPlanModule)
             await app.register(platformProjectModule)
-            await app.register(communityPiecesModule)
-            await app.register(otpModule)
-            await app.register(federatedAuthModule)
-            await app.register(aiToolConfigModule)
+            await app.register(projectMemberModule)
+            await app.register(signingKeyModule)
+            await app.register(authnSsoSamlModule)
+            await app.register(managedAuthnModule)
             await app.register(oauthAppModule)
+            await app.register(platformPieceModule)
+            await app.register(pieceSetModule)
+            await app.register(otpModule)
+            await app.register(enterpriseLocalAuthnModule)
+            await app.register(federatedAuthModule)
+            await app.register(apiKeyModule)
+            await app.register(gitRepoModule)
+            await app.register(auditEventModule)
+            await app.register(platformWebhooksModule)
+            await app.register(projectRoleModule)
+            await app.register(projectReleaseModule)
+            await app.register(projectReplaceModule)
+            await app.register(globalConnectionModule)
+            await app.register(secretManagersModule)
+            await app.register(scimModule)
+            await app.register(flowApprovalModule)
+            await app.register(embedSubdomainModule)
             await app.register(agentModule)
             await app.register(agentEvalModule)
+            await app.register(aiToolConfigModule)
+            await app.register(communityPiecesModule)
             setPlatformOAuthService(platformOAuth2Service(app.log))
+            projectHooks.set(projectEnterpriseHooks)
+            flagHooks.set(enterpriseFlagsHooks)
+            publishHooksFactory.set(eeFlowPublishHook)
+            billingProvider.set(midtransBillingProvider)
+            resumePageHooks.set((log) => ({
+                getTheme: (params) => appearanceHelper.getTheme({ ...params, log }),
+                getPublicApiBaseUrl: (params) => embedSubdomainService(log).getPublicApiBaseUrl(params),
+            }))
+            flowPublishHooks.set(() => ({ assertReferencesResolve: assertAgentsResolveInProject,
+                findMissingRequiredActions: async () => null }))
+            aiUsageHooks.set(agentConversationCreditsHooks)
             break
     }
 

@@ -45,7 +45,7 @@ import { UsageTab } from './usage-tab';
 
 export function BillingPlanTab() {
   return (
-    <BillingPageShell lockTitle={t('Unlock Billing & Usage')}>
+    <BillingPageShell>
       {({ platform, info }) => (
         <AdminPage>
           <AdminPageHeader
@@ -65,7 +65,7 @@ export function BillingPlanTab() {
 
 export function BillingUsageTab() {
   return (
-    <BillingPageShell lockTitle={t('Unlock Billing & Usage')}>
+    <BillingPageShell>
       {({ platform, info }) => <UsageTab platform={platform} info={info} />}
     </BillingPageShell>
   );
