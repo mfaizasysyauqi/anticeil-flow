@@ -36,10 +36,6 @@ export function useActionWhenLocked({
   const isPlatformAdmin = useIsPlatformAdmin();
   const { embedState } = useEmbedding();
   const shouldOfferTrial = selfServeTrialHooks.useShouldOfferTrial();
-  const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
-  if (edition === ApEdition.COMMUNITY) {
-    return ActionWhenLocked.SWITCH_EDITION;
-  }
   if (!isPlatformAdmin || embedState.isEmbedded) {
     return ActionWhenLocked.ASK_ADMIN;
   }
@@ -99,7 +95,6 @@ function useCanManageSelfServeTrial(): boolean {
 
 function useOpenLockedFeature({ featureKey }: { featureKey: FeatureKey }) {
   const actionWhenLocked = useActionWhenLocked({ featureKey });
-  const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const { openDialog } = billingDialogHooks.useSelfServeTrialDialogStore();
   const upgradeClick = useUpgradeClick();
 
@@ -109,7 +104,6 @@ function useOpenLockedFeature({ featureKey }: { featureKey: FeatureKey }) {
         feature: payload.featureKey,
         plan: platformFeatures.planThatHasFeature({
           featureKey: payload.featureKey,
-          edition,
         }),
         locationInWebApp: UpgradeLocationInWebApp.DIALOG,
       });

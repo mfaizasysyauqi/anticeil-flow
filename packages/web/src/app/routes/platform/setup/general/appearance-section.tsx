@@ -1,6 +1,5 @@
 import { isNil } from '@activepieces/core-utils';
 import {
-  ApEdition,
   ApFlagId,
   brandColors,
   formErrors,
@@ -9,7 +8,6 @@ import {
   PlatformThemeColors,
   StatusColors,
   StatusScale,
-  SalesLinkLocationInWebApp,
 } from '@activepieces/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -39,7 +37,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
-  SelfServeTrialSalesLink,
   LockedGem,
   PlanBadge,
   useLockedFeature,
@@ -59,7 +56,6 @@ export const AppearanceSection = ({
   const queryClient = useQueryClient();
   const { platform } = platformHooks.useCurrentPlatform();
   const branding = flagsHooks.useWebsiteBranding();
-  const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const { data: maxFileSizeMb } = flagsHooks.useFlag<number>(
     ApFlagId.MAX_FILE_SIZE_MB,
   );
@@ -221,35 +217,28 @@ export const AppearanceSection = ({
 
   const lockedSave: SaveBarLock | undefined = previewingLockedBranding
     ? {
-        message: t('Try it now. Saving needs the Enterprise plan.'),
+        message: t('Try it now. Saving needs a higher plan.'),
         canSaveRest: nameDirty,
-        action:
-          edition === ApEdition.COMMUNITY ? (
-            <SelfServeTrialSalesLink
-              locationInWebApp={SalesLinkLocationInWebApp.LOCKED_FEATURE}
-              variant="default"
-              featureKey="BRANDING"
-            />
-          ) : (
-            <Button
-              {...adminControl(AdminControl.GENERAL_BRANDING_UPGRADE_OPEN)}
-              type="button"
-              onClick={() => {
-                if (!brandingIsComplete()) {
-                  return;
-                }
-                lockedFeature.runOrShowLockedDialog(() =>
-                  form.handleSubmit(
-                    () => updatePlatformAsync({ includeBranding: true }),
-                    rejectInvalidBranding,
-                  )(),
-                );
-              }}
-            >
-              <LockedGem />
-              {t('Save branding')}
-            </Button>
-          ),
+        action: (
+          <Button
+            {...adminControl(AdminControl.GENERAL_BRANDING_UPGRADE_OPEN)}
+            type="button"
+            onClick={() => {
+              if (!brandingIsComplete()) {
+                return;
+              }
+              lockedFeature.runOrShowLockedDialog(() =>
+                form.handleSubmit(
+                  () => updatePlatformAsync({ includeBranding: true }),
+                  rejectInvalidBranding,
+                )(),
+              );
+            }}
+          >
+            <LockedGem />
+            {t('Save branding')}
+          </Button>
+        ),
       }
     : undefined;
 

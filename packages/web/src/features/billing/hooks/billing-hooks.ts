@@ -89,11 +89,9 @@ function restoreBillingSubscription(
 export function usePlanThatHasFeature(
   featureKey: FeatureKey | undefined,
 ): PlanThatHasFeatureInfo {
-  const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const { platform } = platformHooks.useCurrentPlatform();
   const planThatHasFeature = platformFeatures.planThatHasFeature({
     featureKey,
-    edition,
   });
   const projectLimit = platform.plan.billedTeamProjectsLimit;
   const reachedOwnPlanLimit =
