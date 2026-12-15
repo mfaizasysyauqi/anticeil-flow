@@ -1,0 +1,38 @@
+name: DB console
+
+on:
+  workflow_dispatch:
+    inputs:
+      sql_base64:
+        description: SQL to run, base64 encoded
+        required: false
+      dump:
+        description: Take a full database backup first
+        type: boolean
+        default: false
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Run against the production database
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.ORACLE_VM_HOST }}
+          username: ${{ secrets.ORACLE_VM_USER }}
+          key: ${{ secrets.ORACLE_VM_SSH_KEY }}
+          port: ${{ secrets.ORACLE_VM_PORT || 22 }}
+          script: |
+            set -e
+            cd ~/anticeil
+            PG_CTR=$(docker ps -q -f name=postgres | head -1)
+            if [ "${{ inputs.dump }}" = "true" ]; then
+              mkdir -p ~/anticeil-backups
+              STAMP=$(date +%Y%m%d-%H%M%S)
+              docker exec "$PG_CTR" pg_dump -U postgres -d activepieces -Fc > ~/anticeil-backups/activepieces-$STAMP.dump || docker exec "$PG_CTR" pg_dump -U activepieces -d activepieces -Fc > ~/anticeil-backups/activepieces-$STAMP.dump
+              ls -lh ~/anticeil-backups | tail -3
+            fi
+            if [ -n "${{ inputs.sql_base64 }}" ]; then
+              SQL=$(printf '%s' '${{ inputs.sql_base64 }}' | base64 -d)
+              docker exec -i "$PG_CTR" psql -U postgres -d activepieces -Atc "$SQL" || docker exec -i "$PG_CTR" psql -U activepieces -d activepieces -Atc "$SQL"
+            fi
