@@ -1,9 +1,11 @@
 import { Permission } from '@activepieces/core-utils';
 import { lazy, Suspense } from 'react';
 import {
+  Navigate,
   RouterProvider,
   createBrowserRouter,
   createMemoryRouter,
+  useLocation,
 } from 'react-router-dom';
 
 import { PageTitle } from '@/app/components/page-title';
@@ -135,11 +137,7 @@ const routes = [
   },
   {
     path: '/*',
-    element: (
-      <PageTitle title="Redirect">
-        <DefaultRoute></DefaultRoute>
-      </PageTitle>
-    ),
+    element: <SsoTokenRedirect />,
   },
 ];
 
@@ -150,6 +148,21 @@ const routesWithErrorBoundary = routes.map((route) => ({
 
 export const memoryRouter = createMemoryRouter(routesWithErrorBoundary);
 const browserRouter = createBrowserRouter(routesWithErrorBoundary);
+
+function SsoTokenRedirect() {
+  const location = useLocation();
+  const token = new URLSearchParams(location.search).get('token');
+  if (token) {
+    return (
+      <Navigate to={`/sso?token=${encodeURIComponent(token)}`} replace />
+    );
+  }
+  return (
+    <PageTitle title="Redirect">
+      <DefaultRoute />
+    </PageTitle>
+  );
+}
 
 const ApRouter = () => {
   const { embedState } = useEmbedding();

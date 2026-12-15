@@ -1,9 +1,11 @@
-import { isNil } from '@activepieces/core-utils'
+import { ActivepiecesError, ErrorCode, isNil } from '@activepieces/core-utils'
 import { attributionUtils, CompleteSignUpRequest, PrincipalType, SignInRequest, SignUpMethod, SignUpRequest, SwitchPlatformRequest, TelemetryEventName, UserIdentityProvider } from '@activepieces/shared'
 import { FastifyRequest } from 'fastify'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
+import { z } from 'zod'
 import { securityAccess } from '../core/security/authorization/fastify-security'
 import { authnRateLimit } from '../core/security/rate-limit'
+import { jwtUtils } from '../helper/jwt-utils'
 import { networkUtils } from '../helper/network-utils'
 import { rejectedPromiseHandler } from '../helper/promise-handler'
 import { system } from '../helper/system/system'
@@ -97,6 +99,30 @@ export const authenticationController: FastifyPluginAsyncZod = async (
         return response
     })
 
+    app.post('/sso-claim', SsoClaimRequestOptions, async (request) => {
+        const secret = await jwtUtils.getJwtSecret()
+        const principal = await jwtUtils.decodeAndVerify<SsoPrincipal>({
+            jwt: request.body.token,
+            key: secret,
+        })
+        if (principal.type !== PrincipalType.USER || isNil(principal.email) || principal.email.trim().length === 0) {
+            throw new ActivepiecesError({
+                code: ErrorCode.INVALID_BEARER_TOKEN,
+                params: { message: 'The SSO token does not identify a user' },
+            })
+        }
+        const { response } = await authenticationService(request.log).federatedAuthn({
+            email: principal.email,
+            firstName: principal.email.split('@')[0],
+            lastName: '',
+            newsLetter: false,
+            trackEvents: false,
+            provider: UserIdentityProvider.JWT,
+            predefinedPlatformId: principal.platform?.id ?? null,
+        })
+        return response
+    })
+
     app.post('/complete-sign-up', CompleteSignUpRequestOptions, async (request) => {
         const { response, signedUp, provider } = await passwordlessAuthService(request.log).completeSignUp({
             identityId: request.principal.id,
@@ -186,4 +212,24 @@ const SignInRequestOptions = {
     schema: {
         body: SignInRequest,
     },
+}
+
+const SsoClaimRequestOptions = {
+    config: {
+        security: securityAccess.public(),
+        rateLimit: authnRateLimit,
+    },
+    schema: {
+        body: z.object({
+            token: z.string().min(1),
+        }),
+    },
+}
+
+type SsoPrincipal = {
+    type?: string
+    email?: string
+    platform?: {
+        id?: string
+    }
 }

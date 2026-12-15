@@ -6,6 +6,7 @@ import { ChangePasswordPage } from './change-password';
 import { CreatePlatformPage } from './create-platform';
 import { ResetPasswordPage } from './forget-password';
 import { SignInPage } from './sign-in';
+import { SsoPage } from './sso';
 import { SignUpPage } from './sign-up';
 
 export const authRoutes = [
@@ -30,6 +31,14 @@ export const authRoutes = [
     element: (
       <PageTitle title="Sign In">
         <SignInPage />
+      </PageTitle>
+    ),
+  },
+  {
+    path: '/sso',
+    element: (
+      <PageTitle title="Sign In">
+        <SsoPage />
       </PageTitle>
     ),
   },
