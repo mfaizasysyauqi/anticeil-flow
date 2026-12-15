@@ -171,7 +171,7 @@ function AppShell({ handle }: { handle: RouteHandle }) {
                   embedded && isBuilder && 'border-l',
                 )}
               >
-                {chatOn && (
+                {chatOn && !isPlatform && (
                   <ErrorBoundary
                     fallbackRender={({ resetErrorBoundary }) => (
                       <ChatPanelError
@@ -209,7 +209,7 @@ function AppShell({ handle }: { handle: RouteHandle }) {
                   </div>
                 </ChatContentColumn>
               </div>
-              {chatOn && (
+              {chatOn && !isPlatform && (
                 <ChatNotch
                   className={
                     isBuilder ? 'bottom-1.5 left-1.5' : 'bottom-3 left-0'
