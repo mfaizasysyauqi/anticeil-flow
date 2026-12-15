@@ -214,7 +214,19 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
             return { checkoutUrl: null }
         }
         const orderId = `ANTICEIL-${platformId.substring(0, 8)}-${rawPlan}-${Date.now()}`
-        const finishUrl = successUrl || `${system.get(AppSystemProp.FRONTEND_URL) || 'https://anticeil.com'}/platform/billing?status=success`
+        const baseFinishUrl = successUrl || `${system.get(AppSystemProp.FRONTEND_URL) || 'https://anticeil.com'}/platform/billing/success?action=upgrade`
+        const finishUrl = `${baseFinishUrl}${baseFinishUrl.includes('?') ? '&' : '?'}order_id=${encodeURIComponent(orderId)}`
+
+        await distributedStore.put(
+            `anticeil:midtrans:order:${orderId}`,
+            { platformId, planKey: rawPlan, cycle: isAnnual ? 'year' : 'month' },
+            MIDTRANS_ORDER_TTL_SECONDS,
+        )
+        await distributedStore.put(
+            `anticeil:midtrans:platform_latest_order:${platformId}`,
+            orderId,
+            MIDTRANS_ORDER_TTL_SECONDS,
+        )
 
         const snapPayload = {
             transaction_details: {
@@ -390,3 +402,5 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
         return { total: usage, byProject: [] }
     },
 })
+
+const MIDTRANS_ORDER_TTL_SECONDS = 60 * 60 * 24
