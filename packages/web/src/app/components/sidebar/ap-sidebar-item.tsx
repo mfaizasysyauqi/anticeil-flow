@@ -1,5 +1,5 @@
 import { isNil } from '@activepieces/core-utils';
-import { ApEdition, ApFlagId, TelemetryEventName } from '@activepieces/shared';
+import { TelemetryEventName } from '@activepieces/shared';
 import { t } from 'i18next';
 import { ChevronRight } from 'lucide-react';
 import React, { ComponentType, ReactNode, useRef, useState } from 'react';
@@ -21,7 +21,6 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { FeatureKey, platformFeatures } from '@/features/billing';
-import { flagsHooks } from '@/hooks/flags-hooks';
 import { cn } from '@/lib/utils';
 
 import { sidebarItemUtils } from './ap-sidebar-item-utils';
@@ -54,7 +53,6 @@ export const ApSidebarItem = (item: SidebarItemType) => {
   const isRowHighlighted = hasSubItems
     ? isLinkActive && !showSubItems
     : isLinkActive;
-  const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const parentFeatureKey =
     item.featureKey ?? subItems.find(isSubItemLocked)?.featureKey;
 
@@ -65,7 +63,7 @@ export const ApSidebarItem = (item: SidebarItemType) => {
         path,
         tier: isNil(featureKey)
           ? undefined
-          : platformFeatures.planThatHasFeature({ featureKey, edition }),
+          : platformFeatures.planThatHasFeature({ featureKey }),
       },
     });
 
@@ -254,12 +252,11 @@ export const ApSidebarItem = (item: SidebarItemType) => {
 };
 
 function LockedText({ featureKey }: { featureKey?: FeatureKey }) {
-  const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   if (featureKey === undefined) {
     return t('Not included in your plan');
   }
   return platformFeatures.includedInPlanLabel(
-    platformFeatures.planThatHasFeature({ featureKey, edition }),
+    platformFeatures.planThatHasFeature({ featureKey }),
   );
 }
 

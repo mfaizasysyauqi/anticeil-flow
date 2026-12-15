@@ -110,7 +110,7 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
 
   if (isLoading || isNil(plans)) {
     return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 4 }).map((_, index) => (
           <PlanColumnSkeleton key={index} />
         ))}
@@ -141,7 +141,7 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
           </TabsList>
         </Tabs>
       )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {planSelectorUtils.planCatalog().map((entry) => {
           const apiPlan = planSelectorUtils.findPurchasablePlan({
             plans: allPlans,

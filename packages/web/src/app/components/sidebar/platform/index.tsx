@@ -111,18 +111,15 @@ export function PlatformNav() {
           icon: SparklesIcon,
           locked: !platform?.plan?.aiProvidersEnabled,
           featureKey: PLATFORM_FEATURES.aiProviders.featureKey,
-          subItems:
-            edition === ApEdition.COMMUNITY
-              ? undefined
-              : [
-                  { to: '/platform/ai', label: t('Providers'), end: true },
-                  { to: '/platform/ai/tiers', label: t('Tiers') },
-                  {
-                    to: '/platform/ai/capabilities',
-                    label: t('Capabilities'),
-                  },
-                  { to: '/platform/ai/usage', label: t('Usage') },
-                ],
+          subItems: [
+            { to: '/platform/ai', label: t('Providers'), end: true },
+            { to: '/platform/ai/tiers', label: t('Tiers') },
+            {
+              to: '/platform/ai/capabilities',
+              label: t('Capabilities'),
+            },
+            { to: '/platform/ai/usage', label: t('Usage') },
+          ],
         },
       ],
     },
@@ -254,13 +251,11 @@ export function PlatformNav() {
           to: '/platform/billing',
           label: t('Billing & subscription'),
           icon: ReceiptIcon,
-          locked: edition === ApEdition.COMMUNITY,
         },
         {
           to: '/platform/usage',
           label: t('Usage'),
           icon: GaugeIcon,
-          locked: edition === ApEdition.COMMUNITY,
         },
         ...(edition === ApEdition.CLOUD
           ? []

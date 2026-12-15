@@ -1,14 +1,12 @@
-import { ApEdition, PlanName } from '@activepieces/shared';
+import { PlanName } from '@activepieces/shared';
 import { t } from 'i18next';
 
 function planThatHasFeature({
   featureKey,
-  edition,
 }: {
   featureKey: FeatureKey | undefined;
-  edition: ApEdition | null | undefined;
 }): PlanName {
-  if (edition !== ApEdition.CLOUD || featureKey === undefined) {
+  if (featureKey === undefined) {
     return PlanName.ENTERPRISE;
   }
   const feature: PlatformFeature | undefined = Object.values(
