@@ -95,7 +95,6 @@ function BillingRefreshButton() {
 function PlanTab({ platform, info }: PlanTabProps) {
   const { openDialog } = billingDialogHooks.useManagePlanDialogStore();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
-  const isCommunity = edition === ApEdition.COMMUNITY;
   const { mutate: redirectToPortalSession, isPending: isOpeningPortal } =
     billingMutations.usePortalLink();
   const [isKeepPlanOpen, setIsKeepPlanOpen] = useState(false);
@@ -144,68 +143,62 @@ function PlanTab({ platform, info }: PlanTabProps) {
       )}
       <SelfServeTrialBillingStatus />
       <div className="flex flex-col gap-6">
-        {!isCommunity && (
-          <BillingSection
-            title={t('Current subscription')}
-            description={
-              <div className="flex flex-col gap-2">
-                <span>
-                  {t('Your current plan is {plan}.', {
-                    plan: info.autumnPlanName ?? t('Free'),
-                  })}{' '}
-                  {t(
-                    'Upgrade anytime to get more credits and unlock features.',
-                  )}
-                </span>
-                <LinkButton
-                  {...adminControl(AdminControl.BILLING_PLANS_OPEN)}
-                  onClick={openDialog}
-                >
-                  {t('Explore plans')}
-                </LinkButton>
-              </div>
-            }
-          >
-            <CurrentSubscriptionCard info={info} onExplorePlans={openDialog} />
-            <SubscriptionScheduleNotice info={info} />
-          </BillingSection>
-        )}
+        <BillingSection
+          title={t('Current subscription')}
+          description={
+            <div className="flex flex-col gap-2">
+              <span>
+                {t('Your current plan is {plan}.', {
+                  plan: info.autumnPlanName ?? t('Free'),
+                })}{' '}
+                {t('Upgrade anytime to get more credits and unlock features.')}
+              </span>
+              <LinkButton
+                {...adminControl(AdminControl.BILLING_PLANS_OPEN)}
+                onClick={openDialog}
+              >
+                {t('Explore plans')}
+              </LinkButton>
+            </div>
+          }
+        >
+          <CurrentSubscriptionCard info={info} onExplorePlans={openDialog} />
+          <SubscriptionScheduleNotice info={info} />
+        </BillingSection>
 
-        {!isCommunity && <Separator />}
+        <Separator />
 
-        {!isCommunity && (
-          <BillingSection
-            title={t('Credits')}
-            description={
-              <div className="flex flex-col gap-2">
-                <span>
-                  {t(
-                    'Credits are what you spend to run flows, AI steps, and chat. See how they add up and how to get more.',
-                  )}
-                </span>
-                <CreditsInfoDialog />
-              </div>
-            }
-          >
-            <CreditsCard
-              info={info}
-              className={adminSurface.card}
-              footerExtra={<InviteRewardBillingLink />}
-            />
-            {isPaid &&
-              isNil(info.trialEndsAt) &&
-              !isNil(displayedCreditsFeature) && (
-                <AutoRechargeCard
-                  feature={displayedCreditsFeature}
-                  hasCard={info.hasPaymentMethod}
-                  note={autoRechargeNote}
-                  className={adminSurface.card}
-                />
-              )}
-          </BillingSection>
-        )}
+        <BillingSection
+          title={t('Credits')}
+          description={
+            <div className="flex flex-col gap-2">
+              <span>
+                {t(
+                  'Credits are what you spend to run flows, AI steps, and chat. See how they add up and how to get more.',
+                )}
+              </span>
+              <CreditsInfoDialog />
+            </div>
+          }
+        >
+          <CreditsCard
+            info={info}
+            className={adminSurface.card}
+            footerExtra={<InviteRewardBillingLink />}
+          />
+          {isPaid &&
+            isNil(info.trialEndsAt) &&
+            !isNil(displayedCreditsFeature) && (
+              <AutoRechargeCard
+                feature={displayedCreditsFeature}
+                hasCard={info.hasPaymentMethod}
+                note={autoRechargeNote}
+                className={adminSurface.card}
+              />
+            )}
+        </BillingSection>
 
-        {!isCommunity && !isNil(seatsFeature) && (
+        {!isNil(seatsFeature) && (
           <>
             <Separator />
             <BillingSection
@@ -241,7 +234,7 @@ function PlanTab({ platform, info }: PlanTabProps) {
                     loading={isOpeningPortal}
                     onClick={() => redirectToPortalSession()}
                   >
-                    {t('Manage subscription in Stripe')}
+                    {t('Manage subscription')}
                     <ExternalLink className="size-3.5" />
                   </Button>
                 )}

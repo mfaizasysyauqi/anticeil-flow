@@ -1,7 +1,5 @@
 import { isNil } from '@activepieces/core-utils';
 import {
-  ApEdition,
-  ApFlagId,
   InviteRewardSurface,
   TemplateType,
 } from '@activepieces/shared';
@@ -33,7 +31,6 @@ import { useChatPanel } from '@/features/workspace/lib/chat-panel-open';
 import { layoutMove } from '@/features/workspace/lib/layout-move';
 import { useChatOn } from '@/features/workspace/lib/use-chat-on';
 import { useIsPlatformAdmin } from '@/hooks/authorization-hooks';
-import { flagsHooks } from '@/hooks/flags-hooks';
 import { useSessionProjectId } from '@/hooks/use-session-project-id';
 import { authenticationSession } from '@/lib/authentication-session';
 import { errorReporting } from '@/lib/error-reporting';
@@ -107,7 +104,6 @@ function BarePage() {
 }
 
 function AppShell({ handle }: { handle: RouteHandle }) {
-  const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const embedded = useEmbedding().embedState.isEmbedded;
   const chatOn = useChatOn();
   const projectId = useSessionProjectId();
@@ -220,7 +216,7 @@ function AppShell({ handle }: { handle: RouteHandle }) {
           </SidebarInset>
         </div>
       </div>
-      {edition !== ApEdition.COMMUNITY && <ManagePlanDialog />}
+      <ManagePlanDialog />
       <SelfServeTrialDialog />
     </GlobalSearchProvider>
   );

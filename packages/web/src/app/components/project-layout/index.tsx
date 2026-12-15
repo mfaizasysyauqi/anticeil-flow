@@ -1,5 +1,5 @@
 import { isNil } from '@activepieces/core-utils';
-import { ApEdition, ApFlagId, InviteRewardSurface } from '@activepieces/shared';
+import { InviteRewardSurface } from '@activepieces/shared';
 import { Unplug } from 'lucide-react';
 import React, { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +22,6 @@ import {
   useInviteOffer,
 } from '@/features/members';
 import { projectHooks } from '@/features/projects';
-import { flagsHooks } from '@/hooks/flags-hooks';
 import { cn } from '@/lib/utils';
 
 import { authenticationSession } from '../../../lib/authentication-session';
@@ -60,7 +59,6 @@ export function ProjectDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const currentProjectId = authenticationSession.getProjectId();
   const { t } = useTranslation();
   const location = useLocation();
@@ -121,7 +119,7 @@ export function ProjectDashboardLayout({
       >
         {children}
       </ProjectDashboardLayoutInner>
-      {isLoggedIn && edition !== ApEdition.COMMUNITY && <ManagePlanDialog />}
+      {isLoggedIn && <ManagePlanDialog />}
       {isLoggedIn && <SelfServeTrialDialog />}
     </GlobalSearchProvider>
   );
