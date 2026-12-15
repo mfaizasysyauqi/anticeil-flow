@@ -21,6 +21,7 @@ const SettingsBilling = React.lazy(() =>
 const SettingsUsage = React.lazy(() =>
   import('./platform/billing').then((m) => ({ default: m.BillingUsageTab })),
 );
+const AnalyticsPage = React.lazy(() => import('./impact'));
 const EventDestinationsPage = React.lazy(
   () => import('./platform/infra/event-destinations'),
 );
@@ -129,6 +130,16 @@ export const platformRoutes = [
         <PageTitle title="Projects">
           <SuspenseWrapper>
             <ProjectsPage />
+          </SuspenseWrapper>
+        </PageTitle>
+    ),
+  },
+  {
+    path: '/platform/analytics',
+    element: (
+        <PageTitle title="Analytics">
+          <SuspenseWrapper>
+            <AnalyticsPage />
           </SuspenseWrapper>
         </PageTitle>
     ),
