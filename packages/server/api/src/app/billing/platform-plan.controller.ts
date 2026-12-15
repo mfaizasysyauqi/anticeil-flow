@@ -573,11 +573,12 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
 
 async function getBillingInformation(log: FastifyBaseLogger, platformId: string): Promise<PlatformBillingInformation> {
     const platform = await platformService(log).getOneOrThrow(platformId)
-    const [platformPlan, usage, overview, billingEnforced] = await Promise.all([
+    const [platformPlan, usage, overview, billingEnforced, selfServeTrial] = await Promise.all([
         platformPlanService(log).getOrCreateForPlatform(platform.id),
         platformPlanService(log).getUsage(platform.id),
         billingProvider.get(log).getBillingOverview(platform.id),
         billingProvider.get(log).isBillingEnforced(platform.id),
+        billingProvider.get(log).getSelfServeTrialInfo({ platformId: platform.id }),
     ])
 
     const { startDate: billingPeriodStart, endDate: nextBillingDate, nextBillingAmount, cancelAt, trialEndsAt, planName: autumnPlanName, scheduledPlanName, creditsResetInterval, planInterval, creditsFeature, appSumoCreditsFeature, seatsFeature, includedSeats, additionalSeats, unavailable: billingUnavailable } = overview
@@ -617,6 +618,8 @@ async function getBillingInformation(log: FastifyBaseLogger, platformId: string)
         hasPaymentMethod: false,
         includedSeats,
         additionalSeats,
+        selfServeTrial,
+        rewardedInvitesLeft: null,
     }
 }
 
