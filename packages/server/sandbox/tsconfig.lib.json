@@ -1,7 +1,9 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": "../../..",
+    "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {},
     "outDir": "./dist",
     "declaration": true,
     "declarationMap": true,
