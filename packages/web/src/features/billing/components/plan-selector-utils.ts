@@ -252,7 +252,7 @@ function planCatalog(): PlanCatalogEntry[] {
       key: 'enterprise',
       name: t('Enterprise'),
       blurb: t(
-        'For organizations that require enterprise-grade security, compliance, and dedicated support.',
+        'For organizations that need more capacity and a managed deployment.',
       ),
       featuresHeader: '',
       features: [],
