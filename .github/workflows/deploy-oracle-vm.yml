@@ -183,6 +183,10 @@ jobs:
             # Tag as local anticeil:latest
             docker tag ghcr.io/${{ github.repository_owner }}/anticeil:latest anticeil:latest
 
+            # Drop the old enterprise base image and dangling layers
+            docker image rm ghcr.io/activepieces/activepieces:0.92.2 2>/dev/null || true
+            docker image prune -f >/dev/null 2>&1 || true
+
             # Pull standalone chat image if available
             docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest || true
 
@@ -195,6 +199,9 @@ jobs:
             grep -q '^AP_MIDTRANS_SANDBOX_SERVER_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_SERVER_KEY=.*|AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV|" .env || echo "AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV" >> .env
             grep -q '^AP_MIDTRANS_SANDBOX_CLIENT_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_CLIENT_KEY=.*|AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI|" .env || echo "AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI" >> .env
             grep -q '^AP_MIDTRANS_IS_PRODUCTION=' .env && sed -i 's|^AP_MIDTRANS_IS_PRODUCTION=.*|AP_MIDTRANS_IS_PRODUCTION=false|' .env || echo "AP_MIDTRANS_IS_PRODUCTION=false" >> .env
+
+            # Run the community edition: no enterprise code or license paths
+            grep -q '^AP_EDITION=' .env && sed -i 's|^AP_EDITION=.*|AP_EDITION=ce|' .env || echo "AP_EDITION=ce" >> .env
 
             # Configure Google OAuth keys in .env
             G_P1="672254808015-pqt0dkasvp8s0tfadtbde5esuv6kalvi"
