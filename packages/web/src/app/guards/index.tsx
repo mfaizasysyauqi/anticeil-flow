@@ -14,10 +14,11 @@ import { publicRoutes } from '@/app/routes/public-routes';
 import { RouteLoadingBar } from '@/components/custom/route-loading-bar';
 import { useEmbedding } from '@/components/providers/embed-provider';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { shellHandles } from '@/lib/shell-handle';
 
+import { AppShellRoute } from '../components/app-shell';
 import { AllowOnlyLoggedInUserOnlyGuard } from '../components/allow-logged-in-user-only-guard';
 import { RouteErrorBoundary } from '../components/global-error-boundary';
-import { ProjectDashboardLayout } from '../components/project-layout';
 
 import { AgentsFlagGuard } from './agents-flag-guard';
 import { DefaultRoute } from './default-route';
@@ -35,20 +36,22 @@ const ChatWithAIPage = lazyWithRetry(
 function chatElement() {
   return (
     <AllowOnlyLoggedInUserOnlyGuard>
-      <ProjectDashboardLayout>
-        <PageTitle title="Chatbot">
-          <Suspense fallback={<RouteLoadingBar />}>
-            <ChatWithAIPage />
-          </Suspense>
-        </PageTitle>
-      </ProjectDashboardLayout>
+      <PageTitle title="Chatbot">
+        <Suspense fallback={<RouteLoadingBar />}>
+          <ChatWithAIPage />
+        </Suspense>
+      </PageTitle>
     </AllowOnlyLoggedInUserOnlyGuard>
   );
 }
 
 const chatRoutes = [
-  { path: '/chat', element: chatElement() },
-  { path: '/chat/:conversationId', element: chatElement() },
+  { path: '/chat', handle: shellHandles.chat, element: chatElement() },
+  {
+    path: '/chat/:conversationId',
+    handle: shellHandles.chat,
+    element: chatElement(),
+  },
 ];
 
 const AgentsPage = lazyWithRetry(
@@ -61,18 +64,17 @@ const AgentsPage = lazyWithRetry(
 const agentRoutes = [
   {
     path: '/agents',
+    handle: shellHandles.project,
     element: (
       <AllowOnlyLoggedInUserOnlyGuard>
         <AgentsFlagGuard>
-          <ProjectDashboardLayout>
-            <RoutePermissionGuard requiredPermissions={[Permission.READ_AGENT]}>
-              <PageTitle title="Agents">
-                <Suspense fallback={<RouteLoadingBar />}>
-                  <AgentsPage />
-                </Suspense>
-              </PageTitle>
-            </RoutePermissionGuard>
-          </ProjectDashboardLayout>
+          <RoutePermissionGuard requiredPermissions={[Permission.READ_AGENT]}>
+            <PageTitle title="Agents">
+              <Suspense fallback={<RouteLoadingBar />}>
+                <AgentsPage />
+              </Suspense>
+            </PageTitle>
+          </RoutePermissionGuard>
         </AgentsFlagGuard>
       </AllowOnlyLoggedInUserOnlyGuard>
     ),
@@ -101,12 +103,12 @@ const devRoutes =
       ]
     : [];
 
-const routes = [
-  ...devRoutes,
-  ...publicRoutes,
+const shellRoutes = [
   ...projectRoutes,
-  ...authRoutes,
-  ...platformRoutes,
+  {
+    handle: shellHandles.platform,
+    children: platformRoutes,
+  },
   ...chatRoutes,
   ...agentRoutes,
   {
@@ -116,6 +118,20 @@ const routes = [
         <DefaultRoute></DefaultRoute>
       </TokenCheckerWrapper>
     ),
+  },
+];
+
+const routes = [
+  ...devRoutes,
+  ...publicRoutes,
+  ...authRoutes,
+  {
+    element: <AppShellRoute />,
+    errorElement: <RouteErrorBoundary />,
+    children: shellRoutes.map((route) => ({
+      errorElement: <RouteErrorBoundary />,
+      ...route,
+    })),
   },
   {
     path: '/*',
