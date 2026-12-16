@@ -1,8 +1,7 @@
 import { ApEdition } from '../core/flag/flag'
 
-function resolveChatEnabled({ edition, isEmbedded, planChatEnabled }: ResolveChatEnabledParams): boolean {
-    const chatUnavailable = isEmbedded || edition === ApEdition.COMMUNITY
-    return !chatUnavailable && planChatEnabled
+function resolveChatEnabled({ isEmbedded, planChatEnabled }: ResolveChatEnabledParams): boolean {
+    return !isEmbedded && planChatEnabled
 }
 
 export const chatVisibility = {
