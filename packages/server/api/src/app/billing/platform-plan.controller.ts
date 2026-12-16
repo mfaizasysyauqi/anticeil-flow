@@ -377,7 +377,12 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
             request.log.warn({ orderId, err }, 'Failed to get transaction status from Midtrans API')
         }
 
-        const isSuccess = status ? midtransService.isPaymentSuccess(status) : (body?.transaction_status === 'settlement' || (body?.transaction_status === 'capture' && body?.fraud_status === 'accept'))
+        if (!status) {
+            request.log.warn({ orderId }, 'Midtrans notification ignored: transaction status could not be verified with Midtrans API')
+            return { received: true }
+        }
+
+        const isSuccess = midtransService.isPaymentSuccess(status)
         if (!isSuccess) {
             request.log.info({ orderId, status: status?.transaction_status || body?.transaction_status }, 'Midtrans notification: payment not successful, ignoring')
             return { received: true }
@@ -402,7 +407,7 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
             else if (lowerOrder.includes('team')) planKey = 'team'
             else if (lowerOrder.includes('plus')) planKey = 'plus'
             else {
-                const gross = Number(body?.gross_amount || status?.gross_amount)
+                const gross = Number(status?.gross_amount)
                 planKey = gross >= 2000000 ? 'team' : (gross >= 200000 ? 'plus' : 'free')
             }
         }
@@ -484,17 +489,7 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
                 request.log.warn({ orderId, err }, 'Failed to query Midtrans getTransactionStatus')
             }
 
-            let isSuccess = status ? midtransService.isPaymentSuccess(status) : false
-
-            // Fallback for authentic Anticeil order matching current platform
-            if (!isSuccess && orderId && platformId) {
-                const shortPlatform = String(platformId).replace(/[^a-zA-Z0-9]/g, '').slice(0, 8)
-                const isMatchingOrder = orderId.startsWith(`AC-${shortPlatform}-`) || orderId.startsWith('anticeil-')
-                if (isMatchingOrder && (orderId.includes('plus') || orderId.includes('team') || orderId.includes('enterprise'))) {
-                    isSuccess = true
-                    request.log.info({ orderId, platformId }, '[Midtrans verify] Valid order structure matching platform accepted')
-                }
-            }
+            const isSuccess = status ? midtransService.isPaymentSuccess(status) : false
 
             if (!isSuccess) {
                 return reply.status(StatusCodes.OK).send({
