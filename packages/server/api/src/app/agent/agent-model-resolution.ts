@@ -66,8 +66,8 @@ function managedModelCandidates({ surface, modelScope, modelIds }: { surface: Mo
         ...aiProviderUtils.managedChatModelIds(),
         ...modelTierCatalog.current(surface).tiers.map((tier) => tier.modelId),
     ])
-    const preferred = preferredGatewayModelId()
-    const withPreferred = isNil(preferred) || managed.includes(preferred) ? managed : [preferred, ...managed]
+    const preferred = preferredGatewayModelIds().filter((id) => !managed.includes(id))
+    const withPreferred = [...preferred, ...managed]
     return modelScope === 'selected' && !isNil(modelIds) ? withPreferred.filter((id) => modelIds.includes(id)) : withPreferred
 }
 
@@ -82,6 +82,15 @@ function preferredGatewayModelId(): string | null {
         return model.slice('openrouter/'.length)
     }
     return model
+}
+
+function preferredGatewayModelIds(): string[] {
+    const preferred = preferredGatewayModelId()
+    if (isNil(preferred)) {
+        return []
+    }
+    const withoutPrefix = preferred.replace(/^openrouter\//, '')
+    return withoutPrefix === preferred ? [preferred] : [preferred, withoutPrefix]
 }
 
 function isTierId({ modelName }: { modelName: string }): boolean {

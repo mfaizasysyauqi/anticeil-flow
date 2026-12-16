@@ -140,25 +140,21 @@ function openRouterWebSearchResults(options?: WebSearchOptions): number {
 }
 
 function managedModelIds(): string[] {
-    const preferred = gatewayPreferredModelId()
     return [
         ...aiProviderUtils.managedChatModelIds(),
         ...(['flow', 'chat'] as const).flatMap((surface) => modelTierCatalog.current(surface).tiers.map((tier) => tier.modelId)),
-        ...(isNil(preferred) ? [] : [preferred]),
+        ...gatewayPreferredModelIds(),
     ]
 }
 
-function gatewayPreferredModelId(): string | null {
+function gatewayPreferredModelIds(): string[] {
     const configured = process.env['AP_OMNIROUTE_TEXT_MODEL']
     if (isNil(configured) || configured.trim() === '') {
-        return null
+        return []
     }
     const model = configured.trim()
-    const base = process.env['AP_OMNIROUTE_BASE_URL']
-    if ((isNil(base) || base.trim() === '') && model.startsWith('openrouter/')) {
-        return model.slice('openrouter/'.length)
-    }
-    return model
+    const withoutPrefix = model.replace(/^openrouter\//, '')
+    return withoutPrefix === model ? [model] : [model, withoutPrefix]
 }
 
 function managedImageModelIds(): string[] {
