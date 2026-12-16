@@ -36,6 +36,27 @@ exports.aiProviders = {
         async validateConnection(_authConfig, _config, _log) {
             // Anticeil provider is managed internally, no external validation needed
         },
+        async listModels(authConfig, config) {
+            const baseUrl = process.env.AP_OMNIROUTE_BASE_URL;
+            if (!baseUrl) {
+                return openrouter_provider_1.openRouterProvider.listModels(authConfig, config);
+            }
+            const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/models`, {
+                headers: authConfig?.apiKey ? { Authorization: `Bearer ${authConfig.apiKey}` } : {},
+            });
+            if (!response.ok) {
+                throw new Error(`OmniRoute model catalog failed with HTTP ${response.status}`);
+            }
+            const body = await response.json();
+            const data = Array.isArray(body?.data) ? body.data : [];
+            return data.map((model) => ({
+                id: model.id,
+                name: model.name ?? model.id,
+                type: Array.isArray(model.architecture?.output_modalities) && model.architecture.output_modalities.includes('image')
+                    ? core_utils_1.AIProviderModelType.IMAGE
+                    : core_utils_1.AIProviderModelType.TEXT,
+            }));
+        },
     },
 };
 //# sourceMappingURL=index.js.map
