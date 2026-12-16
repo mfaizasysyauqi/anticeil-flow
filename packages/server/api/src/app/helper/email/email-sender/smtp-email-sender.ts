@@ -4,7 +4,7 @@ import { ApEdition, ApEnvironment, PlatformWithoutFederatedAuth } from '@activep
 import { FastifyBaseLogger } from 'fastify'
 import Mustache from 'mustache'
 import nodemailer, { Transporter } from 'nodemailer'
-import { defaultTheme } from '../../../flags/theme'
+import { defaultTheme, sanitizeLogoUrl } from '../../../flags/theme'
 import { system } from '../../../helper/system/system'
 import { AppSystemProp } from '../../../helper/system/system-props'
 import { platformService } from '../../../platform/platform.service'
@@ -86,6 +86,14 @@ const getPlatform = async (platformId: string | undefined, log: FastifyBaseLogge
     return platformId ? platformService(log).getOne(platformId) : null
 }
 
+const toAbsoluteLogoUrl = (url: string): string => {
+    if (/^https?:\/\//i.test(url)) {
+        return url
+    }
+    const frontendUrl = system.get(AppSystemProp.FRONTEND_URL)
+    return frontendUrl ? new URL(url, frontendUrl).toString() : url
+}
+
 const renderEmailBody = async ({ platform, templateData }: RenderEmailBodyArgs): Promise<string> => {
     const templatePath = `packages/server/api/src/assets/emails/${templateData.name}.html`
     const footerPath = 'packages/server/api/src/assets/emails/footer.html'
@@ -94,7 +102,7 @@ const renderEmailBody = async ({ platform, templateData }: RenderEmailBodyArgs):
     const edition = system.getEdition()
     const primaryColor = platform?.primaryColor ?? defaultTheme.colors.primary.default
     const primaryColorLight = hexToLightTint({ hex: primaryColor, opacity: 0.08 })
-    const fullLogoUrl = platform?.fullLogoUrl ?? defaultTheme.logos.fullLogoUrl
+    const fullLogoUrl = toAbsoluteLogoUrl(sanitizeLogoUrl(platform?.fullLogoUrl ?? defaultTheme.logos.fullLogoUrl))
     const platformName = platform?.name ?? defaultTheme.websiteName
 
     return Mustache.render(template, {
