@@ -529,33 +529,50 @@ function toConfigResponse({ row, enabledForChat }: { row: AIProviderSchema, enab
 }
 
 async function ensureManagedProviderRow({ platformId }: { platformId: PlatformId }): Promise<void> {
-    const exists = await aiProviderRepo().existsBy({ platformId, provider: AIProviderName.ACTIVEPIECES })
-    if (exists) {
+    const staticKey = managedProviderKey() ?? ''
+    const existing = await aiProviderRepo().findOneBy({ platformId, provider: AIProviderName.ACTIVEPIECES })
+    if (existing) {
+        if (staticKey) {
+            await aiProviderRepo().update(existing.id, {
+                auth: await encryptUtils.encryptObject({ apiKey: staticKey, apiKeyHash: '' }),
+                enabledForChat: true,
+                displayName: 'Anticeil AI',
+            })
+        }
         return
     }
-    // Two concurrent readers both miss the existsBy above, so the row is inserted with
+    // Two concurrent readers both miss the lookup above, so the row is inserted with
     // ON CONFLICT DO NOTHING and idx_ai_provider_platform_id_managed - a partial unique
     // index on (platformId) WHERE provider = 'activepieces' - decides which one lands.
     await aiProviderRepo().createQueryBuilder()
         .insert()
         .values({
             id: apId(),
-            auth: await encryptUtils.encryptObject({}),
+            auth: await encryptUtils.encryptObject({ apiKey: staticKey, apiKeyHash: '' }),
             config: {},
             provider: AIProviderName.ACTIVEPIECES,
-            displayName: 'Activepieces',
+            displayName: 'Anticeil AI',
             platformId,
             modelScope: 'all',
             modelIds: [],
             projectScope: 'all',
             projectIds: [],
+            enabledForChat: true,
         })
         .orIgnore()
         .execute()
 }
 
+function managedProviderKey(): string | undefined {
+    const omnirouteKey = system.get(AppSystemProp.OMNIROUTE_API_KEY)
+    if (!isNil(omnirouteKey) && omnirouteKey.trim() !== '') {
+        return omnirouteKey.trim()
+    }
+    return system.get(AppSystemProp.OPENROUTER_API_KEY)
+}
+
 async function listVisibleRows({ platformId, log }: { platformId: PlatformId, log: FastifyBaseLogger }): Promise<AIProviderSchema[]> {
-    if (flagService(log).aiCreditsEnabled()) {
+    if (flagService(log).aiCreditsEnabled() || !isNil(managedProviderKey())) {
         await ensureManagedProviderRow({ platformId })
     }
     const rows = await aiProviderRepo().findBy({ platformId })
@@ -607,6 +624,9 @@ async function assertCapabilitiesKeepKey({ manager, platformId, providerId, requ
 }
 
 async function findEligibleRow({ platformId, provider, scope }: { platformId: PlatformId, provider: AIProviderName, scope: ProviderScope }): Promise<AIProviderSchema | null> {
+    if (provider === AIProviderName.ACTIVEPIECES && !isNil(managedProviderKey())) {
+        await ensureManagedProviderRow({ platformId })
+    }
     const rows = await aiProviderRepo().findBy({ platformId, provider })
     const eligible = rows.filter((row) => aiKeyScope.rowAllowsScope({ row, scope }))
     return rankRows({ rows: eligible, scope })[0] ?? null
@@ -705,6 +725,13 @@ function appliesChatModelIdRule({ provider, config }: { provider: AIProviderName
 async function decryptRowAuth({ aiProvider, platformId, log }: { aiProvider: AIProviderSchema, platformId: PlatformId, log: FastifyBaseLogger }): Promise<AIProviderAuthConfig> {
     const auth = await encryptUtils.decryptObject<AIProviderAuthConfig>(aiProvider.auth)
     if (aiProvider.provider === AIProviderName.ACTIVEPIECES && !hasManagedKey(auth)) {
+        const staticKey = managedProviderKey()
+        if (!isNil(staticKey) && staticKey !== '') {
+            return { apiKey: staticKey, apiKeyHash: '' }
+        }
+        if (!flagService(log).aiCreditsEnabled()) {
+            return { apiKey: '', apiKeyHash: '' }
+        }
         return enrichWithKeysIfNeeded({ providerId: aiProvider.id, platformId, log })
     }
     return auth
@@ -715,7 +742,7 @@ function hasManagedKey(auth: AIProviderAuthConfig | null): auth is AIProviderAut
 }
 
 async function findAvailableChatProviderRow({ platformId, scope, log }: { platformId: PlatformId, scope: ProviderScope, log: FastifyBaseLogger }): Promise<AIProviderSchema | null> {
-    if (flagService(log).aiCreditsEnabled()) {
+    if (flagService(log).aiCreditsEnabled() || !isNil(managedProviderKey())) {
         await ensureManagedProviderRow({ platformId })
     }
     const candidates = await aiProviderRepo().findBy([
@@ -738,8 +765,11 @@ function pickChatRow(rows: AIProviderSchema[]): AIProviderSchema | null {
 }
 
 async function isActivepiecesAiProviderHidden({ platformId, log }: { platformId: PlatformId, log: FastifyBaseLogger }): Promise<boolean> {
-    if (!flagService(log).aiCreditsEnabled()) {
+    if (!flagService(log).aiCreditsEnabled() && isNil(managedProviderKey())) {
         return true
+    }
+    if (!isNil(managedProviderKey())) {
+        return false
     }
     return shouldHideActivepiecesAiProvider({ platformId, log })
 }

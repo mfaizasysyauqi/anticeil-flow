@@ -2,6 +2,8 @@ import { ActivepiecesError, AIProviderName, ErrorCode, isNil, tryCatchSync, uniq
 import { ModelTier, modelTierCatalog, ModelTierSurface } from '@activepieces/server-utils'
 import { ACTIVEPIECES_CHAT_TIERS, AgentRunSource, AI_PROVIDER_ENTITY_TYPES, AiProviderCredentials, AiProviderModelScope, AIProviderModelType, aiProviderUtils } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
+import { system } from '../helper/system/system'
+import { AppSystemProp } from '../helper/system/system-props'
 
 function surfaceOf({ source }: { source: AgentRunSource | undefined }): ModelTierSurface {
     return source === AgentRunSource.FLOW_STEP || source === AgentRunSource.AGENT ? 'flow' : 'chat'
@@ -64,7 +66,14 @@ function managedModelCandidates({ surface, modelScope, modelIds }: { surface: Mo
         ...aiProviderUtils.managedChatModelIds(),
         ...modelTierCatalog.current(surface).tiers.map((tier) => tier.modelId),
     ])
-    return modelScope === 'selected' && !isNil(modelIds) ? managed.filter((id) => modelIds.includes(id)) : managed
+    const preferred = surface === 'chat' ? preferredGatewayModelId() : null
+    const withPreferred = isNil(preferred) || managed.includes(preferred) ? managed : [preferred, ...managed]
+    return modelScope === 'selected' && !isNil(modelIds) ? withPreferred.filter((id) => modelIds.includes(id)) : withPreferred
+}
+
+function preferredGatewayModelId(): string | null {
+    const configured = system.get(AppSystemProp.OMNIROUTE_TEXT_MODEL)
+    return isNil(configured) || configured.trim() === '' ? null : configured.trim()
 }
 
 function isTierId({ modelName }: { modelName: string }): boolean {
@@ -128,7 +137,7 @@ function resolveModelIdForProvider({ provider, selectedModel, surface, config, m
     }
     const tier = resolveTier({ tierId: selectedModel, surface })
     if (provider === AIProviderName.ACTIVEPIECES || provider === AIProviderName.OPENROUTER) {
-        return tier.modelId
+        return surface === 'chat' ? (preferredGatewayModelId() ?? tier.modelId) : tier.modelId
     }
     const candidates = aiProviderUtils.runnableChatModelIds({ provider })
     const preferred = selectedModel && candidates.includes(selectedModel) ? selectedModel : nativeModelIdFor({ tier })

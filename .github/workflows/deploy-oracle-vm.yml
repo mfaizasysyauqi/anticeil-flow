@@ -232,7 +232,12 @@ jobs:
             upsert_env "LIVEKIT_API_SECRET" '${{ secrets.LIVEKIT_API_SECRET }}'
             upsert_env "GITHUB_CLIENT_ID" '${{ secrets.GH_OAUTH_CLIENT_ID }}'
             upsert_env "GITHUB_CLIENT_SECRET" '${{ secrets.GH_OAUTH_CLIENT_SECRET }}'
-            echo "Secrets synced -> MAYAR:$(grep -c '^MAYAR_API_KEY=.' .env || echo 0) LIVEKIT:$(grep -c '^LIVEKIT_API_KEY=.' .env || echo 0) GITHUB:$(grep -c '^GITHUB_CLIENT_ID=.' .env || echo 0)"
+            upsert_env "AP_OMNIROUTE_BASE_URL" '${{ secrets.AP_OMNIROUTE_BASE_URL }}'
+            upsert_env "AP_OMNIROUTE_API_KEY" '${{ secrets.AP_OMNIROUTE_API_KEY }}'
+            OMNIROUTE_MODEL_VAL='${{ secrets.AP_OMNIROUTE_TEXT_MODEL }}'
+            upsert_env "AP_OMNIROUTE_TEXT_MODEL" "${OMNIROUTE_MODEL_VAL:-openrouter/meta/muse-ember-1.1:free}"
+            upsert_env "AP_OPENROUTER_API_KEY" '${{ secrets.AP_OPENROUTER_API_KEY }}'
+            echo "Secrets synced -> MAYAR:$(grep -c '^MAYAR_API_KEY=.' .env || echo 0) LIVEKIT:$(grep -c '^LIVEKIT_API_KEY=.' .env || echo 0) GITHUB:$(grep -c '^GITHUB_CLIENT_ID=.' .env || echo 0) OMNIROUTE:$(grep -c '^AP_OMNIROUTE_API_KEY=.' .env || echo 0) OPENROUTER:$(grep -c '^AP_OPENROUTER_API_KEY=.' .env || echo 0)"
 
             # Stop app, workers, chat, and livekit before cache wipe
             docker compose stop app worker chat livekit || true
