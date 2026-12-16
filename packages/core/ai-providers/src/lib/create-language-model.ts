@@ -302,12 +302,14 @@ function createOpenRouterChatModel({ apiKey, modelId, options }: {
     modelId: string
     options: LanguageModelOptions
 }): LanguageModel {
+    const baseUrl = omnirouteBaseUrl()
+    const resolvedModelId = isNil(baseUrl) ? modelId.replace(/^openrouter\//, '') : modelId
     return createOpenRouter({
         apiKey: apiKey ?? '',
-        ...spreadIfDefined('baseURL', omnirouteBaseUrl()),
+        ...spreadIfDefined('baseURL', baseUrl),
         ...spreadIfDefined('headers', options.extraHeaders),
         ...spreadIfDefined('fetch', observedProviderFetch(options.onOutcome)),
-    }).chat(modelId, options.openRouterSettings) as LanguageModel
+    }).chat(resolvedModelId, options.openRouterSettings) as LanguageModel
 }
 
 function omnirouteBaseUrl(): string | undefined {

@@ -66,14 +66,22 @@ function managedModelCandidates({ surface, modelScope, modelIds }: { surface: Mo
         ...aiProviderUtils.managedChatModelIds(),
         ...modelTierCatalog.current(surface).tiers.map((tier) => tier.modelId),
     ])
-    const preferred = surface === 'chat' ? preferredGatewayModelId() : null
+    const preferred = preferredGatewayModelId()
     const withPreferred = isNil(preferred) || managed.includes(preferred) ? managed : [preferred, ...managed]
     return modelScope === 'selected' && !isNil(modelIds) ? withPreferred.filter((id) => modelIds.includes(id)) : withPreferred
 }
 
 function preferredGatewayModelId(): string | null {
     const configured = system.get(AppSystemProp.OMNIROUTE_TEXT_MODEL)
-    return isNil(configured) || configured.trim() === '' ? null : configured.trim()
+    if (isNil(configured) || configured.trim() === '') {
+        return null
+    }
+    const model = configured.trim()
+    const base = system.get(AppSystemProp.OMNIROUTE_BASE_URL)
+    if ((isNil(base) || base.trim() === '') && model.startsWith('openrouter/')) {
+        return model.slice('openrouter/'.length)
+    }
+    return model
 }
 
 function isTierId({ modelName }: { modelName: string }): boolean {
@@ -137,7 +145,7 @@ function resolveModelIdForProvider({ provider, selectedModel, surface, config, m
     }
     const tier = resolveTier({ tierId: selectedModel, surface })
     if (provider === AIProviderName.ACTIVEPIECES || provider === AIProviderName.OPENROUTER) {
-        return surface === 'chat' ? (preferredGatewayModelId() ?? tier.modelId) : tier.modelId
+        return preferredGatewayModelId() ?? tier.modelId
     }
     const candidates = aiProviderUtils.runnableChatModelIds({ provider })
     const preferred = selectedModel && candidates.includes(selectedModel) ? selectedModel : nativeModelIdFor({ tier })
