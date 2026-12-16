@@ -115,7 +115,9 @@ function resolveNamedModelId({ provider, modelName, surface, modelScope, modelId
         }
         return modelName
     }
-    const requested = isTierId({ modelName }) ? publishedTierModelId({ tierId: modelName, surface, log }) : modelName
+    const requested = isTierId({ modelName })
+        ? (preferredGatewayModelId() ?? publishedTierModelId({ tierId: modelName, surface, log }))
+        : modelName
     const candidates = managedModelCandidates({ surface, modelScope, modelIds })
     if (!candidates.includes(requested)) {
         const message = `The model "${modelName}" is not available on Activepieces AI credits. Available models: ${candidates.join(', ')}`
@@ -129,6 +131,11 @@ function resolveNamedModelId({ provider, modelName, surface, modelScope, modelId
 
 function resolvePinnedModelId({ provider, modelName, config, modelScope, modelIds, log }: { provider: AIProviderName, modelName: string, config?: AiProviderCredentials['config'], modelScope?: AiProviderModelScope, modelIds?: string[], log: FastifyBaseLogger }): string | null {
     const managed = provider === AIProviderName.ACTIVEPIECES || provider === AIProviderName.OPENROUTER
+    const preferred = provider === AIProviderName.ACTIVEPIECES ? preferredGatewayModelId() : null
+    if (!isNil(preferred) && isTierId({ modelName })) {
+        const excluded = modelScope === 'selected' && !isNil(modelIds) && !modelIds.includes(preferred)
+        return excluded ? null : preferred
+    }
     if (managed && isTierId({ modelName })) {
         const modelId = findTier({ tierId: modelName, surface: 'chat' })?.modelId
         const excluded = modelScope === 'selected' && !isNil(modelIds) && !isNil(modelId) && !modelIds.includes(modelId)
