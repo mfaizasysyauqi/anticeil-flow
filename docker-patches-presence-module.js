@@ -171,7 +171,14 @@ const presenceModule = async (app) => {
                 if (clientId) {
                     socket.data.clientId = clientId;
                 }
-                socket.data.presenceResourceId = resourceId;
+                if (socket.data.presenceResourceId !== resourceId) {
+                    const resource = await collaborative_resource_1.collaborativeResource.resolve({ resourceId, projectId });
+                    if ((0, core_utils_1.isNil)(resource)) {
+                        app.log.warn({ resourceId, user: { id: principal.id }, project: { id: projectId } }, '[MOVE_CURSOR] Denied: resource does not belong to this project');
+                        return;
+                    }
+                    socket.data.presenceResourceId = resourceId;
+                }
                 const displayName = socket.data.userDisplayName || 'Collaborator';
 
                 // Broadcast cursor position and selected step to other collaborators in the project room

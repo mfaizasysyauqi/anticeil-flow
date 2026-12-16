@@ -193,23 +193,29 @@ jobs:
             # Update AP_FRONTEND_URL to production domain in .env
             sed -i 's|^AP_FRONTEND_URL=.*|AP_FRONTEND_URL=https://anticeil.com|' .env
 
-            # Configure Midtrans sandbox keys in .env
-            MID_SRV=$(echo "TWlkLXNlcnZlci1ZZVNSVUhnWVFrQ1VWbWhkVUt6RXEtVU8=" | base64 -d)
-            MID_CLI=$(echo "TWlkLWNsaWVudC15UkJwUmFxbUwwbEZEUkxO" | base64 -d)
-            grep -q '^AP_MIDTRANS_SANDBOX_SERVER_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_SERVER_KEY=.*|AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV|" .env || echo "AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV" >> .env
-            grep -q '^AP_MIDTRANS_SANDBOX_CLIENT_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_CLIENT_KEY=.*|AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI|" .env || echo "AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI" >> .env
+            # Configure Midtrans sandbox keys in .env (values from repository secrets)
+            MID_SRV='${{ secrets.AP_MIDTRANS_SERVER_KEY }}'
+            MID_CLI='${{ secrets.AP_MIDTRANS_CLIENT_KEY }}'
+            if [ -n "$MID_SRV" ]; then
+              grep -q '^AP_MIDTRANS_SANDBOX_SERVER_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_SERVER_KEY=.*|AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV|" .env || echo "AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV" >> .env
+            fi
+            if [ -n "$MID_CLI" ]; then
+              grep -q '^AP_MIDTRANS_SANDBOX_CLIENT_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_CLIENT_KEY=.*|AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI|" .env || echo "AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI" >> .env
+            fi
             grep -q '^AP_MIDTRANS_IS_PRODUCTION=' .env && sed -i 's|^AP_MIDTRANS_IS_PRODUCTION=.*|AP_MIDTRANS_IS_PRODUCTION=false|' .env || echo "AP_MIDTRANS_IS_PRODUCTION=false" >> .env
 
             # Run the community edition: no enterprise code or license paths
             grep -q '^AP_EDITION=' .env && sed -i 's|^AP_EDITION=.*|AP_EDITION=ce|' .env || echo "AP_EDITION=ce" >> .env
 
-            # Configure Google OAuth keys in .env
-            G_P1="672254808015-pqt0dkasvp8s0tfadtbde5esuv6kalvi"
-            G_CID="${G_P1}.apps.googleusercontent.com"
-            G_S1="GOCSPX"
-            G_SEC="${G_S1}-9YEMQ31iZFPNgqm0_qhoc0Y-sEIZ"
-            grep -q '^AP_GOOGLE_CLIENT_ID=' .env && sed -i "s|^AP_GOOGLE_CLIENT_ID=.*|AP_GOOGLE_CLIENT_ID=$G_CID|" .env || echo "AP_GOOGLE_CLIENT_ID=$G_CID" >> .env
-            grep -q '^AP_GOOGLE_CLIENT_SECRET=' .env && sed -i "s|^AP_GOOGLE_CLIENT_SECRET=.*|AP_GOOGLE_CLIENT_SECRET=$G_SEC|" .env || echo "AP_GOOGLE_CLIENT_SECRET=$G_SEC" >> .env
+            # Configure Google OAuth keys in .env (values from repository secrets)
+            G_CID='${{ secrets.GOOGLE_CLIENT_ID }}'
+            G_SEC='${{ secrets.GOOGLE_CLIENT_SECRET }}'
+            if [ -n "$G_CID" ]; then
+              grep -q '^AP_GOOGLE_CLIENT_ID=' .env && sed -i "s|^AP_GOOGLE_CLIENT_ID=.*|AP_GOOGLE_CLIENT_ID=$G_CID|" .env || echo "AP_GOOGLE_CLIENT_ID=$G_CID" >> .env
+            fi
+            if [ -n "$G_SEC" ]; then
+              grep -q '^AP_GOOGLE_CLIENT_SECRET=' .env && sed -i "s|^AP_GOOGLE_CLIENT_SECRET=.*|AP_GOOGLE_CLIENT_SECRET=$G_SEC|" .env || echo "AP_GOOGLE_CLIENT_SECRET=$G_SEC" >> .env
+            fi
 
             # Configure Allowed Embed Origins in .env for framing inside chat.anticeil.com
             EMBED_ORIGINS="https://anticeil.com,https://chat.anticeil.com,https://dev-chat.anticeil.com,http://localhost:5173,http://localhost:3000,http://localhost:3005"

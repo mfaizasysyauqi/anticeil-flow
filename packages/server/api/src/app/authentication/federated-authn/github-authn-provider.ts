@@ -99,8 +99,7 @@ export const githubAuthnProvider = (log: FastifyBaseLogger) => ({
                 }>
                 const primaryVerified = emails.find((e) => e.primary && e.verified)
                 const anyVerified = emails.find((e) => e.verified)
-                const fallback = emails[0]
-                userEmail = (primaryVerified || anyVerified || fallback)?.email
+                userEmail = (primaryVerified || anyVerified)?.email
             }
         }
 
