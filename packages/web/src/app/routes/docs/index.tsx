@@ -1948,7 +1948,7 @@ export function DocsPage() {
               <Search className="w-4 h-4" />
             </button>
             <a
-              href="https://github.com/mfaizasysyauqi/anticeil"
+              href="https://github.com/mfaizasysyauqi/anticeil-flow"
               target="_blank"
               rel="noreferrer"
               className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors hidden lg:inline-flex items-center gap-1.5"
@@ -2349,7 +2349,7 @@ export function DocsPage() {
             </div>
             <div className="flex items-center gap-4">
               <a
-                href={`https://github.com/mfaizasysyauqi/anticeil/edit/main/docs/${currentPage.slug}.mdx`}
+                href={`https://github.com/mfaizasysyauqi/anticeil-flow/edit/main/docs/${currentPage.slug}.mdx`}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-primary transition-colors inline-flex items-center gap-1"
@@ -2358,7 +2358,7 @@ export function DocsPage() {
                 <ExternalLink className="w-3 h-3" />
               </a>
               <a
-                href="https://github.com/mfaizasysyauqi/anticeil/issues/new"
+                href="https://github.com/mfaizasysyauqi/anticeil-flow/issues/new"
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-primary transition-colors"

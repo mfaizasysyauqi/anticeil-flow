@@ -282,7 +282,7 @@ function toConfigResponse({ row, enabledForChat }) {
     };
 }
 function getDefaultOpenRouterKey() {
-    return process.env.AP_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || process.env.AP_OPENROUTER_KEY || '';
+    return process.env.AP_OMNIROUTE_API_KEY || process.env.AP_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || process.env.AP_OPENROUTER_KEY || '';
 }
 async function ensureManagedProviderRow({ platformId }) {
     const defaultKey = getDefaultOpenRouterKey();
