@@ -2,12 +2,16 @@ name: Logs check
 
 on:
   workflow_dispatch:
+    inputs:
+      script_base64:
+        description: Shell script to run on the VM, base64 encoded
+        required: false
 
 jobs:
   run:
     runs-on: ubuntu-24.04
     steps:
-      - name: Read the production container logs
+      - name: Run on the production VM
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.ORACLE_VM_HOST }}
@@ -17,10 +21,4 @@ jobs:
           script: |
             set -e
             cd ~/anticeil
-            echo "--- images ---"
-            docker inspect -f '{{.Name}} {{.Created}}' $(docker ps -q --filter name=activepieces-app) 2>/dev/null || true
-            echo "--- worker env ---"
-            W=$(docker ps -q -f name=worker | head -1)
-            docker exec "$W" sh -c 'env | grep -E "^AP_(OMNIROUTE|OPENROUTER)" | sed -E "s/(API_KEY|PROVISION_KEY)=.*/\1=<masked>/"' || true
-            echo "--- recent errors ---"
-            docker compose logs --since 5h --no-color app worker 2>&1 | grep -E "not available on Activepieces|requires more credits|muse-ember|glm-5.3" | tail -n 60 || true
+            $(printf '%s' '${{ inputs.script_base64 }}' | base64 -d)
