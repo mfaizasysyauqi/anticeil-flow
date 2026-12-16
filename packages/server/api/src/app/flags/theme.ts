@@ -73,6 +73,20 @@ export function generateTheme({
     }
 }
 
+export function sanitizeLogoUrl(url: string): string {
+    const trimmed = url.trim()
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+        return trimmed
+    }
+    try {
+        const parsed = new URL(trimmed)
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? trimmed : DEFAULT_BRAND_LOGOS.fullLogoUrl
+    }
+    catch {
+        return DEFAULT_BRAND_LOGOS.fullLogoUrl
+    }
+}
+
 export const defaultTheme = generateTheme({
     primaryColor: '#6e41e2',
     websiteName: 'Activepieces',
