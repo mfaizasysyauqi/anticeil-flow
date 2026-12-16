@@ -5,20 +5,23 @@ const core_utils_1 = require("@activepieces/core-utils");
 const shared_1 = require("@activepieces/shared");
 
 function getOpenRouterModelForTier(tierId) {
+    if (process.env.AP_OMNIROUTE_TEXT_MODEL) {
+        return process.env.AP_OMNIROUTE_TEXT_MODEL;
+    }
     if (process.env.AP_OPENROUTER_MODEL) {
         return process.env.AP_OPENROUTER_MODEL;
     }
     switch (tierId) {
         case 'fast':
-            return process.env.AP_OPENROUTER_FAST_MODEL || 'openrouter/free';
+            return process.env.AP_OPENROUTER_FAST_MODEL || 'openrouter/meta/muse-ember-1.1:free';
         case 'smart':
         case 'expert':
-            return process.env.AP_OPENROUTER_SMART_MODEL || process.env.AP_OPENROUTER_EXPERT_MODEL || 'openrouter/free';
+            return process.env.AP_OPENROUTER_SMART_MODEL || process.env.AP_OPENROUTER_EXPERT_MODEL || 'openrouter/meta/muse-ember-1.1:free';
         case 'premium':
         case 'heavy':
-            return process.env.AP_OPENROUTER_PREMIUM_MODEL || process.env.AP_OPENROUTER_HEAVY_MODEL || 'openrouter/free';
+            return process.env.AP_OPENROUTER_PREMIUM_MODEL || process.env.AP_OPENROUTER_HEAVY_MODEL || 'openrouter/meta/muse-ember-1.1:free';
         default:
-            return process.env.AP_OPENROUTER_SMART_MODEL || 'openrouter/free';
+            return process.env.AP_OPENROUTER_SMART_MODEL || 'openrouter/meta/muse-ember-1.1:free';
     }
 }
 
