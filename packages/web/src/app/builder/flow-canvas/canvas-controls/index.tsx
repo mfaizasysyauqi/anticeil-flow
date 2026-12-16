@@ -135,7 +135,7 @@ const CanvasControls = ({
     >
       <div className=" absolute flex ml-2 items-center justify-center p-1.5 pointer-events-auto rounded-lg bg-background border border-sidebar-border">
         <CanvasControlButton
-          tooltip={t('Minimap' + (isMac() ? ' (⌘ + M)' : ' (Ctrl + M)'))}
+          tooltip={`${t('Minimap')} ${isMac() ? '(⌘ + M)' : '(Ctrl + M)'}`}
           icon={Map}
           active={showMinimap}
           onClick={() => setShowMinimap(!showMinimap)}

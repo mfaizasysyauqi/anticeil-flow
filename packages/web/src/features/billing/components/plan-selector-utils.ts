@@ -4,9 +4,14 @@ import i18next, { t } from 'i18next';
 
 const FREE_PLAN_ID = 'free';
 const ANNUAL_INTERVAL = 'year';
-const SALES_URL =
-  'https://wa.me/62882000221551?text=' +
-  encodeURIComponent('Halo Anticeil, saya tertarik untuk beralih ke paket Enterprise.');
+function getEnterpriseSalesUrl(): string {
+  return (
+    'https://wa.me/62882000221551?text=' +
+    encodeURIComponent(
+      t('Halo Anticeil, saya tertarik untuk beralih ke paket Enterprise.'),
+    )
+  );
+}
 
 function stripPlanInterval(name: string): string {
   return name.replace(/\s*\((annual|monthly|yearly)\)\s*/i, '').trim();
@@ -42,6 +47,9 @@ function toIdrPrice(
   }
   if (planKey === 'team') {
     return interval === ANNUAL_INTERVAL ? 29900000 : 2990000;
+  }
+  if (planKey === 'enterprise') {
+    return interval === ANNUAL_INTERVAL ? 99900000 : 9990000;
   }
   return price * 15000;
 }
@@ -93,13 +101,16 @@ function computePricing({
   apiPlan?: PurchasablePlan;
   monthlySibling?: PurchasablePlan;
 }): PlanPricing | null {
-  if (entry.key === 'enterprise') {
-    return null;
-  }
   if (entry.key === 'free') {
     return { amount: 'Rp 0' };
   }
   if (isNil(apiPlan)) {
+    if (entry.key === 'enterprise') {
+      return {
+        amount: formatIdr(9990000),
+        suffix: t('/mo'),
+      };
+    }
     return null;
   }
   const idrPrice = toIdrPrice(apiPlan.price, entry.key, apiPlan.interval);
@@ -293,7 +304,7 @@ const PLAN_CATALOG: PlanCatalogEntry[] = [
       {
         label: 'Embedding',
         tooltip:
-          'Embed Activepieces (flows/chat/connections/tables..etc) directly inside your own product.',
+          'Embed Anticeil (flows/chat/connections/tables..etc) directly inside your own product.',
       },
       {
         label: 'Piece management',
@@ -323,7 +334,10 @@ export const planSelectorUtils = {
   PLAN_CATALOG,
   FREE_PLAN_ID,
   ANNUAL_INTERVAL,
-  SALES_URL,
+  get SALES_URL() {
+    return getEnterpriseSalesUrl();
+  },
+  getSalesUrl: getEnterpriseSalesUrl,
   formatIdr,
   localizePriceDisplay,
 };

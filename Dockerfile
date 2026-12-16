@@ -16,6 +16,8 @@ COPY docker-patches-github-authn-provider.js /usr/src/app/packages/server/api/di
 COPY docker-patches-github-authn-provider.js /usr/src/app/packages/server/api/dist/src/app/authentication/federated-authn/github-authn-provider.js
 COPY docker-patches-authorize.js /usr/src/app/packages/server/api/dist/src/app/core/security/v2/authz/authorize.js
 COPY docker-patches-ai-provider-controller.js /usr/src/app/packages/server/api/dist/src/app/ai/ai-provider-controller.js
+COPY docker-patches-create-language-model.js /usr/src/app/packages/core/ai-providers/dist/src/lib/create-language-model.js
+COPY docker-patches-system-props.js /usr/src/app/packages/server/api/dist/src/app/helper/system/system-props.js
 COPY docker-patches-piece-set-controller.js /usr/src/app/packages/server/api/dist/src/app/ee/pieces/piece-set/piece-set.controller.js
 COPY docker-patches-signing-key-controller.js /usr/src/app/packages/server/api/dist/src/app/signing-key/signing-key-controller.js
 COPY docker-patches-signing-key-module.js /usr/src/app/packages/server/api/dist/src/app/signing-key/signing-key-module.js
@@ -28,8 +30,12 @@ COPY docker-patches-piece-sync-service.js /usr/src/app/packages/server/api/dist/
 COPY docker-patches-piece-bundle.js /usr/src/app/packages/server/api/dist/src/app/pieces/piece-bundle.js
 COPY docker-patches-engine-controller.js /usr/src/app/packages/server/api/dist/src/app/workers/engine-controller.js
 COPY docker-patches-community-templates-service.js /usr/src/app/packages/server/api/dist/src/app/template/community-templates.service.js
+COPY docker-patches-embed-security.js /usr/src/app/packages/server/api/dist/src/app/helper/embed-security.js
 # Layer custom Anticeil frontend build onto official stable Activepieces image
 COPY dist/packages/web/ /usr/src/app/dist/packages/web/
+
+# Tolerant AI model catalog parsing to prevent crash on new providers
+RUN sed -i 's/partialRecord(zod_1.z.enum(core_utils_1.AIProviderName)/record(zod_1.z.string()/g' /usr/src/app/packages/server/utils/dist/src/model-catalog.js 2>/dev/null || true
 
 # Layer custom Anticeil prompts onto official image
 COPY packages/server/api/src/assets/prompts/ /usr/src/app/packages/server/api/src/assets/prompts/

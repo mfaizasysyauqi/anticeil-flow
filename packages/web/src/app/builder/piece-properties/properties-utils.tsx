@@ -1,4 +1,4 @@
-import { isNil } from '@activepieces/core-utils';
+import { isNil, parseToJsonIfPossible } from '@activepieces/core-utils';
 import {
   PieceProperty,
   PiecePropertyMap,
@@ -120,7 +120,7 @@ export const selectGenericFormComponentForProperty = ({
           <FormControl>
             <Switch
               id={propertyName}
-              checked={field.value}
+              checked={parseToJsonIfPossible(field.value) === true}
               disabled={disabled}
               onCheckedChange={field.onChange}
             />
@@ -242,7 +242,7 @@ export const selectGenericFormComponentForProperty = ({
           dynamicInputModeToggled={dynamicInputModeToggled}
         >
           {isNil(dynamicPropsInfo) ? (
-            <div>Error: dynamicPropsInfo is required</div>
+            <div>{t('Error: dynamicPropsInfo is required')}</div>
           ) : (
             <DynamicDropdownPieceProperty
               refreshers={property.refreshers}
@@ -400,7 +400,7 @@ export const selectGenericFormComponentForProperty = ({
           }
         ></DynamicProperties>
       ) : (
-        <div>Error: dynamicPropsInfo is required</div>
+        <div>{t('Error: dynamicPropsInfo is required')}</div>
       );
     case PropertyType.CUSTOM_AUTH:
     case PropertyType.BASIC_AUTH:

@@ -313,7 +313,7 @@ function toConfigResponse({ row, enabledForChat }: { row: AIProviderSchema, enab
 }
 
 async function ensureManagedProviderRow({ platformId }: { platformId: PlatformId }): Promise<void> {
-    const staticKey = system.get(AppSystemProp.OPENROUTER_API_KEY) ?? ''
+    const staticKey = managedProviderKey() ?? ''
     const existing = await aiProviderRepo().findOneBy({ platformId, provider: AIProviderName.ACTIVEPIECES })
     if (existing) {
         if (staticKey) {
@@ -345,7 +345,7 @@ async function ensureManagedProviderRow({ platformId }: { platformId: PlatformId
 }
 
 async function listVisibleRows({ platformId, log }: { platformId: PlatformId, log: FastifyBaseLogger }): Promise<AIProviderSchema[]> {
-    if (flagService(log).aiCreditsEnabled() || !isNil(system.get(AppSystemProp.OPENROUTER_API_KEY))) {
+    if (flagService(log).aiCreditsEnabled() || !isNil(managedProviderKey())) {
         await ensureManagedProviderRow({ platformId })
     }
     const rows = await aiProviderRepo().findBy({ platformId })
@@ -367,7 +367,7 @@ async function findRunKeyCandidates({ platformId, provider, configId, scope, log
 }
 
 async function findEligibleRow({ platformId, provider, scope }: { platformId: PlatformId, provider: AIProviderName, scope: ProviderScope }): Promise<AIProviderSchema | null> {
-    if (provider === AIProviderName.ACTIVEPIECES && !isNil(system.get(AppSystemProp.OPENROUTER_API_KEY))) {
+    if (provider === AIProviderName.ACTIVEPIECES && !isNil(managedProviderKey())) {
         await ensureManagedProviderRow({ platformId })
     }
     const rows = await aiProviderRepo().findBy({ platformId, provider })
@@ -465,7 +465,7 @@ async function decryptRowAuth({ aiProvider, platformId }: { aiProvider: AIProvid
     if (aiProvider.provider === AIProviderName.ACTIVEPIECES) {
         const doesHaveKeys = !isNil(auth) && 'apiKey' in auth && !isNil(auth.apiKey) && auth.apiKey !== ''
         if (!doesHaveKeys) {
-            const staticKey = system.get(AppSystemProp.OPENROUTER_API_KEY)
+            const staticKey = managedProviderKey()
             if (!isNil(staticKey) && staticKey !== '') {
                 return { apiKey: staticKey, apiKeyHash: '' }
             }
@@ -479,7 +479,7 @@ async function decryptRowAuth({ aiProvider, platformId }: { aiProvider: AIProvid
 }
 
 async function findAvailableChatProviderRow({ platformId, scope, log }: { platformId: PlatformId, scope: ProviderScope, log: FastifyBaseLogger }): Promise<AIProviderSchema | null> {
-    if (flagService(log).aiCreditsEnabled() || !isNil(system.get(AppSystemProp.OPENROUTER_API_KEY))) {
+    if (flagService(log).aiCreditsEnabled() || !isNil(managedProviderKey())) {
         await ensureManagedProviderRow({ platformId })
     }
     const candidates = await aiProviderRepo().findBy([
@@ -503,10 +503,10 @@ function pickChatRow(rows: AIProviderSchema[]): AIProviderSchema | null {
 }
 
 async function isActivepiecesAiProviderHidden({ platformId, log }: { platformId: PlatformId, log: FastifyBaseLogger }): Promise<boolean> {
-    if (!flagService(log).aiCreditsEnabled() && isNil(system.get(AppSystemProp.OPENROUTER_API_KEY))) {
+    if (!flagService(log).aiCreditsEnabled() && isNil(managedProviderKey())) {
         return true
     }
-    if (!isNil(system.get(AppSystemProp.OPENROUTER_API_KEY))) {
+    if (!isNil(managedProviderKey())) {
         return false
     }
     return shouldHideActivepiecesAiProvider({ platformId, log })
@@ -537,6 +537,14 @@ function ownConfigProblem(error: unknown): string | undefined {
     }
     const { message } = error.error.params
     return typeof message === 'string' ? message : undefined
+}
+
+function managedProviderKey(): string | undefined {
+    const omnirouteKey = system.get(AppSystemProp.OMNIROUTE_API_KEY)
+    if (!isNil(omnirouteKey) && omnirouteKey.trim() !== '') {
+        return omnirouteKey.trim()
+    }
+    return system.get(AppSystemProp.OPENROUTER_API_KEY)
 }
 
 function getModelsCacheKey({ provider, auth, config }: { provider: AIProviderName, auth: AIProviderAuthConfig, config: AIProviderConfig }): string {

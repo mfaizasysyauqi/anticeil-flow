@@ -132,10 +132,14 @@ export const jobQueue = (log: FastifyBaseLogger) => ({
     async removeAllFlowRunJobs({ flowRunId, platformId, projectId }: RemoveAllFlowRunJobsParams): Promise<void> {
         const queueName = await getQueueName({ platformId, projectId, jobType: WorkerJobType.EXECUTE_FLOW }, log)
         const queue = await ensureQueueExists({ log, queueName })
-        const allJobs = await queue.getJobs(['waiting', 'delayed'])
-        const matching = allJobs.filter((j) => j.id?.startsWith(flowRunId))
-        await Promise.allSettled(matching.map((j) => j.remove()))
-        log.info({ flowRun: { id: flowRunId }, queueName, removedIds: matching.map((j) => j.id) }, '[jobQueue#removeAllFlowRunJobs] done')
+        const queuedJobIds = await queue.getRanges(['waiting', 'paused', 'delayed'], 0, -1)
+        const matchingJobIds = queuedJobIds.filter((jobId) => jobId.startsWith(flowRunId))
+        const removalResults = await Promise.allSettled(matchingJobIds.map((jobId) => queue.remove(jobId)))
+        const removedJobIds = matchingJobIds.filter((_, index) => {
+            const result = removalResults[index]
+            return result.status === 'fulfilled' && result.value === 1
+        })
+        log.info({ flowRun: { id: flowRunId }, queueName, removedIds: removedJobIds }, '[jobQueue#removeAllFlowRunJobs] done')
     },
 
     async close(): Promise<void> {

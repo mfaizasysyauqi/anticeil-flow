@@ -214,7 +214,7 @@ const HEADING_CLASSES: Record<HeadingTag, string> = {
 const INITIAL_COMPONENTS: Partial<Components> = {
   table: function TableComponent({ children }) {
     return (
-      <div className="my-4 overflow-hidden rounded-md border border-border">
+      <div className="my-4 overflow-x-auto rounded-md border border-border">
         <table className="w-full text-sm border-collapse">{children}</table>
       </div>
     );

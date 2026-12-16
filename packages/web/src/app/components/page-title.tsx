@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { flagsHooks } from '@/hooks/flags-hooks';
 
@@ -8,11 +9,13 @@ type PageTitleProps = {
 };
 
 const PageTitle = ({ title, children }: PageTitleProps) => {
+  const { t } = useTranslation();
   const websiteBranding = flagsHooks.useWebsiteBranding();
+  const translatedTitle = t(title);
 
   useEffect(() => {
-    document.title = `${title} | ${websiteBranding.websiteName}`;
-  }, [title, websiteBranding.websiteName]);
+    document.title = `${translatedTitle} | ${websiteBranding.websiteName}`;
+  }, [translatedTitle, websiteBranding.websiteName]);
 
   return children;
 };

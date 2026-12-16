@@ -1,5 +1,7 @@
 import { ActivepiecesError, AIProviderName, ErrorCode, isNil, tryCatchSync } from '@activepieces/core-utils'
 import { ACTIVEPIECES_CHAT_TIERS, AI_PROVIDER_ENTITY_TYPES, AiProviderCredentials, AiProviderModelScope, AIProviderModelType, aiProviderUtils, DEFAULT_CHAT_TIER_ID } from '@activepieces/shared'
+import { system } from '../helper/system/system'
+import { AppSystemProp } from '../helper/system/system-props'
 
 function findTier({ tierId }: { tierId: string | null }) {
     return ACTIVEPIECES_CHAT_TIERS.find((t) => t.id === tierId)
@@ -33,7 +35,9 @@ function pickAllowedModel({ provider, selectedModel, candidates, modelScope, mod
 
 function managedModelCandidates({ modelScope, modelIds }: { modelScope?: AiProviderModelScope, modelIds?: string[] }): string[] {
     const managed = aiProviderUtils.managedChatModelIds()
-    return modelScope === 'selected' && !isNil(modelIds) ? managed.filter((id) => modelIds.includes(id)) : managed
+    const preferred = preferredGatewayModelId()
+    const withPreferred = isNil(preferred) || managed.includes(preferred) ? managed : [preferred, ...managed]
+    return modelScope === 'selected' && !isNil(modelIds) ? withPreferred.filter((id) => modelIds.includes(id)) : withPreferred
 }
 
 function resolveNamedModelId({ provider, modelName, modelScope, modelIds }: { provider: AIProviderName, modelName: string, modelScope?: AiProviderModelScope, modelIds?: string[] }): string {
@@ -58,7 +62,7 @@ function resolveModelIdForProvider({ provider, selectedModel, config, modelScope
     }
     const tier = resolveTier({ tierId: selectedModel })
     if (provider === AIProviderName.ACTIVEPIECES || provider === AIProviderName.OPENROUTER) {
-        return tier.modelId
+        return preferredGatewayModelId() ?? tier.modelId
     }
     const candidates = (aiProviderUtils.getCuratedChatModels({ provider }) ?? []).map((model) => model.id)
     const preferred = selectedModel && candidates.includes(selectedModel) ? selectedModel : tier.nativeModelId
@@ -89,6 +93,11 @@ function resolveModelIdForAnalytics({ provider, selectedModel }: { provider: AIP
 
 function resolveFastModelId({ provider, config, modelScope, modelIds }: { provider: AIProviderName, config?: AiProviderCredentials['config'], modelScope?: AiProviderModelScope, modelIds?: string[] }): string {
     return resolveModelIdForProvider({ provider, selectedModel: FAST_TIER_ID, config, modelScope, modelIds })
+}
+
+function preferredGatewayModelId(): string | null {
+    const configured = system.get(AppSystemProp.OMNIROUTE_TEXT_MODEL)
+    return isNil(configured) || configured.trim() === '' ? null : configured.trim()
 }
 
 export const agentModelResolution = {

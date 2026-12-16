@@ -329,8 +329,14 @@ function PropertyPreview({ name, isIndonesian }: { name: string; isIndonesian: b
   return (
     <div className="my-4 max-w-md rounded-xl border border-border/50 bg-card p-3.5 shadow-xs">
       <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-border/40 text-[11px] text-muted-foreground">
-        <span className="font-medium text-foreground/80">{name.replace('Preview', '')} Preview</span>
-        <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-[10px]">interactive</span>
+        <span className="font-medium text-foreground/80">
+          {isIndonesian
+            ? `Pratinjau ${name.replace('Preview', '')}`
+            : `${name.replace('Preview', '')} Preview`}
+        </span>
+        <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-[10px]">
+          {isIndonesian ? 'interaktif' : 'interactive'}
+        </span>
       </div>
       {getPreviewContent()}
     </div>
@@ -550,7 +556,7 @@ export function DocsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const { theme, setTheme } = useTheme();
+  const { isDark, setTheme } = useTheme();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -573,8 +579,6 @@ export function DocsPage() {
     return p.title;
   };
 
-  // Resolved theme for icon display (system → detect actual)
-  const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const toggleTheme = () => setTheme(isDark ? 'light' : 'dark');
 
   // Extract slug from path
@@ -1480,8 +1484,8 @@ export function DocsPage() {
                   }
                 }}
                 className="opacity-0 group-hover:opacity-100 text-muted-foreground/60 hover:text-primary transition-opacity p-0.5 rounded cursor-pointer"
-                title="Salin tautan ke bagian ini"
-                aria-label={`Link to ${headingText}`}
+                title={t('docs.heading.copy_link', 'Salin tautan ke bagian ini')}
+                aria-label={t('Link to {heading}', { heading: headingText })}
               >
                 <Hash className="w-3.5 h-3.5" />
               </button>
@@ -1903,7 +1907,7 @@ export function DocsPage() {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden p-1.5 rounded-lg border border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/30"
-              aria-label="Toggle menu"
+              aria-label={t('Toggle navigation menu')}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -1939,12 +1943,12 @@ export function DocsPage() {
             <button
               onClick={() => setSearchOpen(true)}
               className="sm:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30"
-              aria-label="Search"
+              aria-label={t('Search')}
             >
               <Search className="w-4 h-4" />
             </button>
             <a
-              href="https://github.com/mfaizasysyauqi/anticeil"
+              href="https://github.com/mfaizasysyauqi/anticeil-flow"
               target="_blank"
               rel="noreferrer"
               className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors hidden lg:inline-flex items-center gap-1.5"
@@ -2345,7 +2349,7 @@ export function DocsPage() {
             </div>
             <div className="flex items-center gap-4">
               <a
-                href={`https://github.com/mfaizasysyauqi/anticeil/edit/main/docs/${currentPage.slug}.mdx`}
+                href={`https://github.com/mfaizasysyauqi/anticeil-flow/edit/main/docs/${currentPage.slug}.mdx`}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-primary transition-colors inline-flex items-center gap-1"
@@ -2354,7 +2358,7 @@ export function DocsPage() {
                 <ExternalLink className="w-3 h-3" />
               </a>
               <a
-                href="https://github.com/mfaizasysyauqi/anticeil/issues/new"
+                href="https://github.com/mfaizasysyauqi/anticeil-flow/issues/new"
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-primary transition-colors"

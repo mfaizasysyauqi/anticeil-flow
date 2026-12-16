@@ -6,6 +6,8 @@ export enum UserIdentityProvider {
     EMAIL = 'EMAIL',
     GOOGLE = 'GOOGLE',
     GITHUB = 'GITHUB',
+    MICROSOFT = 'MICROSOFT',
+    OKTA = 'OKTA',
     SAML = 'SAML',
     JWT = 'JWT',
 }

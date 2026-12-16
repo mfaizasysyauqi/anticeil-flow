@@ -122,7 +122,7 @@ const PublishFlowReminderWidget = () => {
             <Button
               size="sm"
               variant="ghost"
-              className="hover:bg-gray-300/10 text-foreground text-xs px-2 h-8 hidden sm:inline-flex"
+              className="hover:bg-accent/70 text-foreground text-xs px-2 h-8 hidden sm:inline-flex"
               onClick={() => discardChange()}
             >
               {t('Discard changes')}

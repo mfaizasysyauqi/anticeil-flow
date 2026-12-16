@@ -193,6 +193,12 @@ const systemPropValidators: {
     [AppSystemProp.GITHUB_CLIENT_SECRET]: stringValidator,
     [AppSystemProp.GOOGLE_CLIENT_ID]: stringValidator,
     [AppSystemProp.GOOGLE_CLIENT_SECRET]: stringValidator,
+    [AppSystemProp.MICROSOFT_CLIENT_ID]: stringValidator,
+    [AppSystemProp.MICROSOFT_CLIENT_SECRET]: stringValidator,
+    [AppSystemProp.MICROSOFT_TENANT_ID]: stringValidator,
+    [AppSystemProp.OKTA_CLIENT_ID]: stringValidator,
+    [AppSystemProp.OKTA_CLIENT_SECRET]: stringValidator,
+    [AppSystemProp.OKTA_DOMAIN]: stringValidator,
 
     // Cloudflare
     [AppSystemProp.CLOUDFLARE_API_TOKEN]: stringValidator,
@@ -221,6 +227,11 @@ const systemPropValidators: {
     // Canary
     [AppSystemProp.CANARY_APP_URL]: urlValidator,
     [AppSystemProp.IS_CANARY_APP]: booleanValidator,
+
+    // OmniRoute AI gateway (shared with anticeil-chat)
+    [AppSystemProp.OMNIROUTE_BASE_URL]: urlValidator,
+    [AppSystemProp.OMNIROUTE_API_KEY]: stringValidator,
+    [AppSystemProp.OMNIROUTE_TEXT_MODEL]: stringValidator,
     // SSRF protection
     [AppSystemProp.SSRF_ALLOW_LIST]: stringValidator,
 

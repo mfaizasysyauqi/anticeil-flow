@@ -321,11 +321,11 @@ const ImportTableDialog = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t(
-                      allowedFileTypes
-                        .map((t) => t.toUpperCase())
-                        .join(' or ') + ' file',
-                    )}
+                    {t('{fileTypes} file', {
+                      fileTypes: allowedFileTypes
+                        .map((ft) => ft.toUpperCase())
+                        .join(' / '),
+                    })}
                   </FormLabel>
                   <FormControl>
                     <Input

@@ -66,7 +66,7 @@ export const AddFieldPopover = ({
       >
         <div className="space-y-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Field Type</label>
+            <label className="text-sm font-medium">{t('Field Type')}</label>
             <Select
               value={fieldType}
               onValueChange={(value) =>
@@ -74,7 +74,7 @@ export const AddFieldPopover = ({
               }
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select type" />
+                <SelectValue placeholder={t('Select type')} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={AgentOutputFieldType.TEXT}>
@@ -83,7 +83,7 @@ export const AddFieldPopover = ({
                       type={AgentOutputFieldType.TEXT}
                       className="h-4 w-4 mr-2 text-muted-foreground"
                     />
-                    <span>Text</span>
+                    <span>{t('Text')}</span>
                   </div>
                 </SelectItem>
                 <SelectItem value={AgentOutputFieldType.NUMBER}>
@@ -92,7 +92,7 @@ export const AddFieldPopover = ({
                       type={AgentOutputFieldType.NUMBER}
                       className="h-4 w-4 mr-2 text-muted-foreground"
                     />
-                    <span>Number</span>
+                    <span>{t('Number')}</span>
                   </div>
                 </SelectItem>
                 <SelectItem value={AgentOutputFieldType.BOOLEAN}>
@@ -101,26 +101,28 @@ export const AddFieldPopover = ({
                       type={AgentOutputFieldType.BOOLEAN}
                       className="h-4 w-4 mr-2 text-muted-foreground"
                     />
-                    <span>Yes/No</span>
+                    <span>{t('Yes/No')}</span>
                   </div>
                 </SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Field Name</label>
+            <label className="text-sm font-medium">{t('Field Name')}</label>
             <Input
               id="field-name"
-              placeholder="Enter field name"
+              placeholder={t('Enter field name')}
               value={fieldName}
               onChange={(e) => setFieldName(e.target.value)}
             />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Field Description</label>
+            <label className="text-sm font-medium">
+              {t('Field Description')}
+            </label>
             <Input
               id="field-description"
-              placeholder="Enter field description"
+              placeholder={t('Enter field description')}
               value={fieldDescription}
               onChange={(e) => setFieldDescription(e.target.value)}
             />
@@ -133,7 +135,7 @@ export const AddFieldPopover = ({
               !fieldType || !fieldName.trim() || !fieldDescription.trim()
             }
           >
-            Add
+            {t('Add')}
           </Button>
         </div>
       </PopoverContent>

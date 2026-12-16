@@ -14,6 +14,8 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { formatUtils } from '@/lib/format-utils';
+import { SHEET_SIZES } from '@/hooks/use-responsive';
+import { cn } from '@/lib/utils';
 
 import { mcpActivityQueries } from '../mcp-activity-hooks';
 import { mcpClientDisplay } from '../mcp-client-display';
@@ -30,7 +32,7 @@ export function ActivityDetailSheet({
 }: ActivityDetailSheetProps) {
   return (
     <Sheet open={row !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="flex w-[480px] flex-col p-0 sm:max-w-[480px]">
+      <SheetContent className={cn(SHEET_SIZES.md, 'flex flex-col p-0')}>
         {row !== null && (
           <ActivityDetail
             row={row}

@@ -38,7 +38,7 @@ export const CategorySectionSkeleton = ({
           {[...Array(4)].map((_, index) => (
             <CarouselItem
               key={index}
-              className="basis-full sm:basis-1/3 lg:basis-1/4 xl:basis-1/5 min-w-[350px]"
+              className="basis-full sm:basis-1/3 lg:basis-1/4 xl:basis-1/5 min-w-[260px] sm:min-w-[350px]"
             >
               <TemplateCardSkeleton showCategoryCarouselButton={hideHeader} />
             </CarouselItem>

@@ -5,6 +5,8 @@ import { Loader2, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { UserAvatar } from '@/components/custom/user-avatar';
+import { SHEET_SIZES } from '@/hooks/use-responsive';
+import { cn } from '@/lib/utils';
 import {
   Item,
   ItemContent,
@@ -37,7 +39,7 @@ export const ProjectRoleUsersSheet = ({
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[600px] sm:max-w-[600px] flex flex-col p-0">
+      <SheetContent className={cn(SHEET_SIZES.lg, 'flex flex-col p-0')}>
         <SheetHeader className="px-6 py-4 border-b shrink-0">
           <SheetTitle className="text-base">
             {t('Users with Role {name}', {

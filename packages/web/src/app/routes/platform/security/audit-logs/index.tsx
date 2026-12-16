@@ -8,6 +8,7 @@ import {
   summarizeApplicationEvent,
 } from '@activepieces/shared';
 import { t } from 'i18next';
+import { SHEET_SIZES } from '@/hooks/use-responsive';
 import {
   Bot,
   CheckIcon,
@@ -262,7 +263,7 @@ export default function AuditLogsPage() {
           onRetry={refetch}
         />
         <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-          <SheetContent className="w-[480px] sm:max-w-[480px] flex flex-col p-0">
+          <SheetContent className={`${SHEET_SIZES.md} flex flex-col p-0`}>
             <SheetHeader className="px-6 py-4 border-b shrink-0">
               <SheetTitle className="text-base">
                 {formatUtils.convertEnumToHumanReadable(

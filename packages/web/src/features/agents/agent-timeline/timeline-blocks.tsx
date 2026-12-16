@@ -108,7 +108,7 @@ export const AgentToolBlock = ({ block, index }: AgentToolBlockProps) => {
       return (
         <img
           src={metadata.logoUrl}
-          alt="Tool logo"
+          alt={t('Tool logo')}
           className="h-4 w-4 object-contain shrink-0"
         />
       );

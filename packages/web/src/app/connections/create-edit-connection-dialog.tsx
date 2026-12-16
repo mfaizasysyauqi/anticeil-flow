@@ -20,6 +20,8 @@ import { useState } from 'react';
 import { Resolver, useForm } from 'react-hook-form';
 
 import { ApMarkdown } from '@/components/custom/markdown';
+import { DIALOG_SIZES } from '@/hooks/use-responsive';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -338,7 +340,7 @@ function ConnectionSettings({ selectedAuth, piece }: ConnectionSettingsProps) {
       );
     case PropertyType.OAUTH2:
       if (isNil(selectedAuth.grantType) || isNil(selectedAuth.oauth2App)) {
-        return <div>Error: Grant type and OAuth2 app are required</div>;
+        return <div>{t('Error: Grant type and OAuth2 app are required')}</div>;
       }
       return (
         <OAuth2ConnectionSettings
@@ -420,7 +422,7 @@ function CreateOrEditConnectionDialog({
     <Dialog open={open} onOpenChange={(open) => setOpen(open)} key={piece.name}>
       <DialogContent
         onInteractOutside={(e) => e.preventDefault()}
-        className="max-h-[70vh] px-0  min-w-[450px] max-w-[450px] lg:min-w-[650px] lg:max-w-[650px] overflow-y-auto"
+        className={cn(DIALOG_SIZES.mdLg, 'max-h-[85svh] px-0 overflow-y-auto')}
       >
         {loadingPiecesOAuth2AppsMap && hasOAuth2PieceAuth(piece) ? (
           <>

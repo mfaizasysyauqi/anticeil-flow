@@ -95,9 +95,15 @@ const federatedAuthnService = (log) => ({
                 password: crypto.randomBytes(32).toString('hex'),
                 imageUrl,
             });
-        } else if (!identity.username || identity.username.trim().length < 3) {
-            if (typeof identityService.ensureUsername === 'function') {
-                identity = await identityService.ensureUsername(identity);
+        } else {
+            if (imageUrl && identity.imageUrl !== imageUrl) {
+                await identityService.update(identity.id, { imageUrl });
+                identity.imageUrl = imageUrl;
+            }
+            if (!identity.username || identity.username.trim().length < 3) {
+                if (typeof identityService.ensureUsername === 'function') {
+                    identity = await identityService.ensureUsername(identity);
+                }
             }
         }
 
@@ -150,11 +156,9 @@ const federatedAuthnService = (log) => ({
 });
 exports.federatedAuthnService = federatedAuthnService;
 function getGoogleClientIdAndSecret() {
-    const fallbackId = ['672254808015-pqt0dkasvp8s0tfadtbde5esuv6kalvi', 'apps.googleusercontent.com'].join('.');
-    const fallbackSec = ['GOCSPX', '9YEMQ31iZFPNgqm0_qhoc0Y-sEIZ'].join('-');
     return {
-        clientId: system_1.system.get(system_props_1.AppSystemProp.GOOGLE_CLIENT_ID) || fallbackId,
-        clientSecret: system_1.system.get(system_props_1.AppSystemProp.GOOGLE_CLIENT_SECRET) || fallbackSec,
+        clientId: system_1.system.get(system_props_1.AppSystemProp.GOOGLE_CLIENT_ID) || '',
+        clientSecret: system_1.system.get(system_props_1.AppSystemProp.GOOGLE_CLIENT_SECRET) || '',
     };
 }
 function getGithubClientIdAndSecret() {

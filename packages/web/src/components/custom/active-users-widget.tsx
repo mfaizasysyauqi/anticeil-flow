@@ -46,7 +46,7 @@ export function ActiveUsersWidget({ resourceId }: ActiveUsersWidgetProps) {
             <Lock className="size-3 text-amber-500" />
             <span>{t('Multiplayer')}</span>
             <span className="text-[10px] font-semibold uppercase bg-amber-500/10 text-amber-600 dark:text-amber-400 px-1.5 py-0.2 rounded-full">
-              Plus+
+              {t('Plus+')}
             </span>
           </button>
         </TooltipTrigger>

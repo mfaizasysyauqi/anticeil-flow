@@ -1,4 +1,5 @@
 import { CheckIcon, ListFilterIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ const DataTableSelectPopover = ({
   handleFilterChange,
   facets,
 }: DataTableSelectPopoverProps) => {
+  const { t } = useTranslation();
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -60,7 +62,7 @@ const DataTableSelectPopover = ({
                     variant="accent"
                     className="rounded-sm px-1 font-normal"
                   >
-                    {selectedValues.size} selected
+                    {t('{count} selected', { count: selectedValues.size })}
                   </Badge>
                 ) : (
                   options
@@ -87,7 +89,7 @@ const DataTableSelectPopover = ({
         <Command>
           <CommandInput placeholder={title} />
           <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandEmpty>{t('No results found.')}</CommandEmpty>
 
             <CommandGroup>
               <ScrollArea viewPortClassName="max-h-[200px]">
@@ -149,7 +151,7 @@ const DataTableSelectPopover = ({
                     onSelect={() => handleFilterChange([])}
                     className="justify-center text-center"
                   >
-                    Clear filters
+                    {t('Clear filters')}
                   </CommandItem>
                 </CommandGroup>
               </>

@@ -4,6 +4,7 @@ import {
     ThirdPartyAuthnProviderEnum,
     UserIdentityProvider,
 } from '@activepieces/shared'
+import { ActivepiecesError, ErrorCode } from '@activepieces/core-utils'
 import { FastifyBaseLogger } from 'fastify'
 import { AuthenticationResult, authenticationUtils } from '../authentication-utils'
 import { authenticationService } from '../authentication.service'
@@ -15,6 +16,8 @@ import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
 import { googleAuthnProvider } from './google-authn-provider'
 import { githubAuthnProvider } from './github-authn-provider'
+import { microsoftAuthnProvider } from './microsoft-authn-provider'
+import { oktaAuthnProvider } from './okta-authn-provider'
 
 export const federatedAuthnService = (log: FastifyBaseLogger) => ({
     async login({
@@ -25,6 +28,30 @@ export const federatedAuthnService = (log: FastifyBaseLogger) => ({
             const { clientId } = getGithubClientIdAndSecret()
             const loginUrl = await githubAuthnProvider(log).getLoginUrl({
                 clientId,
+                platformId,
+            })
+            return {
+                loginUrl,
+            }
+        }
+
+        if (providerName === ThirdPartyAuthnProviderEnum.MICROSOFT) {
+            const { clientId, tenantId } = getMicrosoftClientIdAndSecret()
+            const loginUrl = await microsoftAuthnProvider(log).getLoginUrl({
+                clientId,
+                tenantId,
+                platformId,
+            })
+            return {
+                loginUrl,
+            }
+        }
+
+        if (providerName === ThirdPartyAuthnProviderEnum.OKTA) {
+            const { clientId, domain } = getOktaClientIdAndSecret()
+            const loginUrl = await oktaAuthnProvider(log).getLoginUrl({
+                clientId,
+                domain,
                 platformId,
             })
             return {
@@ -60,6 +87,26 @@ export const federatedAuthnService = (log: FastifyBaseLogger) => ({
                 platformId,
             })
             provider = UserIdentityProvider.GITHUB
+        } else if (providerName === ThirdPartyAuthnProviderEnum.MICROSOFT) {
+            const { clientId, clientSecret, tenantId } = getMicrosoftClientIdAndSecret()
+            profile = await microsoftAuthnProvider(log).authenticate({
+                clientId,
+                clientSecret,
+                tenantId,
+                authorizationCode: code,
+                platformId,
+            })
+            provider = UserIdentityProvider.MICROSOFT
+        } else if (providerName === ThirdPartyAuthnProviderEnum.OKTA) {
+            const { clientId, clientSecret, domain } = getOktaClientIdAndSecret()
+            profile = await oktaAuthnProvider(log).authenticate({
+                clientId,
+                clientSecret,
+                domain,
+                authorizationCode: code,
+                platformId,
+            })
+            provider = UserIdentityProvider.OKTA
         } else {
             const { clientId, clientSecret } = getGoogleClientIdAndSecret()
             profile = await googleAuthnProvider(log).authenticate({
@@ -96,8 +143,14 @@ export const federatedAuthnService = (log: FastifyBaseLogger) => ({
                 password: crypto.randomBytes(32).toString('hex'),
                 imageUrl,
             })
-        } else if (!identity.username || identity.username.trim().length < 3) {
-            identity = await identityService.ensureUsername(identity)
+        } else {
+            if (imageUrl && identity.imageUrl !== imageUrl) {
+                await identityService.update(identity.id, { imageUrl })
+                identity.imageUrl = imageUrl
+            }
+            if (!identity.username || identity.username.trim().length < 3) {
+                identity = await identityService.ensureUsername(identity)
+            }
         }
 
         // 2. Provision any pending invitations for this email
@@ -157,6 +210,54 @@ function getGithubClientIdAndSecret() {
     return {
         clientId: system.getOrThrow(AppSystemProp.GITHUB_CLIENT_ID),
         clientSecret: system.getOrThrow(AppSystemProp.GITHUB_CLIENT_SECRET),
+    }
+}
+
+function getMicrosoftClientIdAndSecret() {
+    const clientId = system.get(AppSystemProp.MICROSOFT_CLIENT_ID) || process.env.MICROSOFT_CLIENT_ID || process.env.AP_MICROSOFT_CLIENT_ID
+    const clientSecret = system.get(AppSystemProp.MICROSOFT_CLIENT_SECRET) || process.env.MICROSOFT_CLIENT_SECRET || process.env.AP_MICROSOFT_CLIENT_SECRET
+    const tenantId = system.get(AppSystemProp.MICROSOFT_TENANT_ID) || process.env.MICROSOFT_TENANT_ID || process.env.AP_MICROSOFT_TENANT_ID || 'common'
+
+    if (!clientId || !clientSecret) {
+        throw new ActivepiecesError(
+            {
+                code: ErrorCode.SYSTEM_PROP_INVALID,
+                params: {
+                    prop: 'MICROSOFT_CLIENT_ID / MICROSOFT_CLIENT_SECRET',
+                },
+            },
+            'Microsoft 365 OAuth credentials are not configured in environment variables (.env). Please provide AP_MICROSOFT_CLIENT_ID and AP_MICROSOFT_CLIENT_SECRET.',
+        )
+    }
+
+    return {
+        clientId,
+        clientSecret,
+        tenantId,
+    }
+}
+
+function getOktaClientIdAndSecret() {
+    const clientId = system.get(AppSystemProp.OKTA_CLIENT_ID) || process.env.OKTA_CLIENT_ID || process.env.AP_OKTA_CLIENT_ID
+    const clientSecret = system.get(AppSystemProp.OKTA_CLIENT_SECRET) || process.env.OKTA_CLIENT_SECRET || process.env.AP_OKTA_CLIENT_SECRET
+    const domain = system.get(AppSystemProp.OKTA_DOMAIN) || process.env.OKTA_DOMAIN || process.env.AP_OKTA_DOMAIN
+
+    if (!clientId || !clientSecret || !domain) {
+        throw new ActivepiecesError(
+            {
+                code: ErrorCode.SYSTEM_PROP_INVALID,
+                params: {
+                    prop: 'OKTA_CLIENT_ID / OKTA_CLIENT_SECRET / OKTA_DOMAIN',
+                },
+            },
+            'Okta SSO credentials are not configured in environment variables (.env). Please provide AP_OKTA_CLIENT_ID, AP_OKTA_CLIENT_SECRET, and AP_OKTA_DOMAIN.',
+        )
+    }
+
+    return {
+        clientId,
+        clientSecret,
+        domain,
     }
 }
 

@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 
 import { memoryRouter } from '@/app/guards';
 import { Button } from '@/components/ui/button';
+import { DIALOG_SIZES } from '@/hooks/use-responsive';
 import {
   Dialog,
   DialogContent,
@@ -88,7 +89,7 @@ export const EmbeddedMcpAuthorizeDialog = () => {
         showOverlay={false}
         onInteractOutside={(e) => e.preventDefault()}
         showCloseButton={false}
-        className="min-w-[400px] max-w-[440px]"
+        className={DIALOG_SIZES.sm}
       >
         <DialogHeader>
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">

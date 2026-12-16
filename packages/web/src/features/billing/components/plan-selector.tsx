@@ -3,7 +3,7 @@ import { PurchasablePlan } from '@activepieces/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import i18next, { t } from 'i18next';
 import { Check, Info, Minus } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -40,7 +40,7 @@ import {
   type PlanPricing,
 } from './plan-selector-utils';
 
-// Anticeil Native feature comparison table: feature rows with ✓ / — per plan
+// Anticeil Native feature comparison table: synchronized 1:1 with backend platform-plan.controller entitlement flags
 const COMPARISON_ROWS: {
   label: string;
   tooltip?: string;
@@ -69,8 +69,17 @@ const COMPARISON_ROWS: {
   { label: 'Custom Appearance & Branding', values: [false, true, true, true] },
   { label: 'Anticeil Audit Logs', values: [false, true, true, true] },
   { label: 'API Keys & Developers', values: [false, true, true, true] },
+  { label: 'Global Connections', values: [false, false, true, true] },
+  { label: 'SSO (SAML / OIDC)', values: [false, false, true, true] },
+  { label: 'Custom Roles & RBAC', values: [false, false, true, true] },
+  { label: 'Staging Environments', values: [false, false, true, true] },
+  { label: 'White-label Embedding', values: [false, false, true, true] },
+  { label: 'Piece & Template Management', values: [false, false, true, true] },
   { label: 'Secret Managers (Vault / AWS / 1Password)', values: [false, false, true, true] },
   { label: 'Priority Queue Execution', values: [false, false, true, true] },
+  { label: 'SCIM Provisioning', values: [false, false, false, true] },
+  { label: 'Event Streaming & Custom Domains', values: [false, false, false, true] },
+  { label: 'Dedicated Worker Groups', values: [false, false, false, true] },
   { label: 'Custom Invoicing & Corporate PO', values: [false, false, false, true] },
   {
     label: 'Support & SLA',
@@ -160,6 +169,30 @@ const DEFAULT_PURCHASABLE_PLANS: PurchasablePlan[] = [
     baseVariantId: null,
     includedSeats: 25,
     includedCredits: 50000,
+    creditsResetInterval: 'month',
+  },
+  {
+    id: 'enterprise-monthly',
+    name: 'Enterprise',
+    description: 'For organizations that require enterprise-grade security and compliance',
+    price: 9990000,
+    interval: 'month',
+    priceDisplay: 'Rp 9.99jt',
+    baseVariantId: null,
+    includedSeats: 100,
+    includedCredits: 1000000,
+    creditsResetInterval: 'month',
+  },
+  {
+    id: 'enterprise-annual',
+    name: 'Enterprise (annual)',
+    description: 'For organizations that require enterprise-grade security and compliance',
+    price: 99900000,
+    interval: 'year',
+    priceDisplay: 'Rp 99.9jt',
+    baseVariantId: null,
+    includedSeats: 100,
+    includedCredits: 1000000,
     creditsResetInterval: 'month',
   },
 ];
@@ -334,7 +367,16 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
   const downgradeWarning = planSelectorUtils.dropToFreeWarning(
     subscription?.additionalSeats,
   );
-  const allPlans = (plans && plans.length > 0) ? plans : DEFAULT_PURCHASABLE_PLANS;
+  const allPlans = useMemo(() => {
+    const list = plans && plans.length > 0 ? [...plans] : [...DEFAULT_PURCHASABLE_PLANS];
+    const hasEnterprise = list.some((p) => (p.name || p.id).toLowerCase().includes('enterprise'));
+    if (!hasEnterprise) {
+      list.push(
+        ...DEFAULT_PURCHASABLE_PLANS.filter((p) => (p.name || p.id).toLowerCase().includes('enterprise')),
+      );
+    }
+    return list;
+  }, [plans]);
   const currentPlan = allPlans.find((plan) => plan.id === currentPlanId);
   const hasAnnualOption = allPlans.some(
     (plan) => plan.interval === planSelectorUtils.ANNUAL_INTERVAL,
@@ -359,14 +401,6 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
     // Free: skip payment, switch directly
     if (targetPlanKey === 'free') {
       switchPlan(targetPlanKey);
-      return;
-    }
-
-    if (targetPlanKey === 'enterprise') {
-      const whatsappUrl =
-        'https://wa.me/62882000221551?text=' +
-        encodeURIComponent('Halo Anticeil, saya tertarik untuk beralih ke paket Enterprise.');
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
       return;
     }
 
@@ -395,7 +429,7 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
             await platformBillingApi.verifyMidtransPayment({ orderId });
             refreshBillingCaches(queryClient);
           } catch (e) {
-            switchPlan(targetPlanKey);
+            // Plan activates via the verified webhook once payment settles
           }
           try {
             localStorage.removeItem('anticeil_pending_order');
@@ -467,24 +501,39 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
   if (isLoading && isNil(plans)) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-5 gap-0">
-          <div />
+        {/* Mobile & Tablet loading skeleton */}
+        <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex flex-col gap-3 p-4 border-l border-border/60">
-              <Skeleton className="h-5 w-20" />
-              <Skeleton className="h-8 w-24" />
+            <div key={i} className="flex flex-col gap-3 p-4 rounded-xl border border-border/60">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-8 w-32" />
               <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
             </div>
           ))}
         </div>
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="grid grid-cols-5 gap-0 border-t border-border/40 py-2">
-            <Skeleton className="h-4 w-32" />
-            {Array.from({ length: 4 }).map((_, j) => (
-              <Skeleton key={j} className="h-4 w-8 mx-auto" />
+        {/* Desktop loading skeleton */}
+        <div className="hidden lg:flex flex-col gap-4">
+          <div className="grid grid-cols-5 gap-0">
+            <div />
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex flex-col gap-3 p-4 border-l border-border/60">
+                <Skeleton className="h-5 w-20" />
+                <Skeleton className="h-8 w-24" />
+                <Skeleton className="h-9 w-full" />
+              </div>
             ))}
           </div>
-        ))}
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="grid grid-cols-5 gap-0 border-t border-border/40 py-2">
+              <Skeleton className="h-4 w-32" />
+              {Array.from({ length: 4 }).map((_, j) => (
+                <Skeleton key={j} className="h-4 w-8 mx-auto" />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -519,16 +568,13 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
       {/* Mobile & Tablet View (< 1024px): Responsive Cards */}
       <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
         {catalogEntries.map((entry, colIdx) => {
-          const apiPlan =
-            entry.key === 'enterprise'
-              ? undefined
-              : planSelectorUtils.findPurchasablePlan({
-                  plans: allPlans,
-                  key: entry.key,
-                  cycle: entry.key === 'free' ? 'month' : billingCycle,
-                });
+          const apiPlan = planSelectorUtils.findPurchasablePlan({
+            plans: allPlans,
+            key: entry.key,
+            cycle: entry.key === 'free' ? 'month' : billingCycle,
+          });
           const monthlySibling =
-            entry.key === 'enterprise' || entry.key === 'free'
+            entry.key === 'free'
               ? undefined
               : planSelectorUtils.findPurchasablePlan({
                   plans: allPlans,
@@ -637,11 +683,11 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
                         </span>
                       )}
                     </>
-                  ) : entry.key === 'enterprise' ? (
+                  ) : (
                     <span className="text-lg font-bold text-muted-foreground">
                       {t('Custom pricing')}
                     </span>
-                  ) : null}
+                  )}
                 </div>
 
                 {/* CTA Button */}
@@ -709,16 +755,13 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
             <tr>
               <th className="w-[28%] p-0" />
               {catalogEntries.map((entry) => {
-                const apiPlan =
-                  entry.key === 'enterprise'
-                    ? undefined
-                    : planSelectorUtils.findPurchasablePlan({
-                        plans: allPlans,
-                        key: entry.key,
-                        cycle: entry.key === 'free' ? 'month' : billingCycle,
-                      });
+                const apiPlan = planSelectorUtils.findPurchasablePlan({
+                  plans: allPlans,
+                  key: entry.key,
+                  cycle: entry.key === 'free' ? 'month' : billingCycle,
+                });
                 const monthlySibling =
-                  entry.key === 'enterprise' || entry.key === 'free'
+                  entry.key === 'free'
                     ? undefined
                     : planSelectorUtils.findPurchasablePlan({
                         plans: allPlans,
@@ -806,11 +849,11 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
                               </span>
                             )}
                           </>
-                        ) : entry.key === 'enterprise' ? (
+                        ) : (
                           <span className="text-sm text-muted-foreground font-medium">
                             {t('Custom pricing')}
                           </span>
-                        ) : null}
+                        )}
                       </div>
 
                       {/* CTA */}
@@ -955,19 +998,27 @@ function PlanCta({
         </Button>
       );
     }
-    const whatsappUrl =
-      'https://wa.me/62882000221551?text=' +
-      encodeURIComponent('Halo Anticeil, saya tertarik untuk beralih ke paket Enterprise.');
+    const action = planSelectorUtils.actionFor({ currentPlanId });
     return (
-      <Button
-        asChild
-        variant="default"
-        className="w-full bg-foreground text-background hover:bg-foreground/90 font-medium shadow-xs"
-      >
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-          {t('Switch to Enterprise (Unlock All)')}
+      <div className="flex flex-col gap-1.5 w-full">
+        <Button
+          variant="default"
+          className="w-full font-semibold shadow-xs bg-foreground text-background hover:bg-foreground/90 dark:bg-white dark:text-black dark:hover:bg-white/90"
+          disabled={isPending || isSwitching}
+          loading={Boolean(checkoutPlanId && (apiPlan?.id ?? 'enterprise') === checkoutPlanId)}
+          onClick={() => onCheckout(apiPlan?.id ?? 'enterprise', action)}
+        >
+          {t('Purchase Now')}
+        </Button>
+        <a
+          href="https://wa.me/62882000221551?text=Halo%20Anticeil%2C%20saya%20tertarik%20konsultasi%20custom%20SLA%20Enterprise."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[11px] text-center text-muted-foreground hover:text-foreground hover:underline transition-colors pt-0.5"
+        >
+          {t('Custom SLA / Faktur Pajak? Hubungi Sales')}
         </a>
-      </Button>
+      </div>
     );
   }
 
@@ -1028,7 +1079,7 @@ function PlanCta({
           : 'border border-border/80 text-foreground bg-secondary/90 hover:bg-secondary hover:border-foreground/30',
       )}
       disabled={isPending || isSwitching}
-      loading={apiPlan.id === checkoutPlanId}
+      loading={Boolean(checkoutPlanId && apiPlan.id === checkoutPlanId)}
       onClick={() => onCheckout(apiPlan.id, action)}
     >
       {t('Purchase Now')}

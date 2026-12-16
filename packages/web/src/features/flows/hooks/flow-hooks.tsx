@@ -226,7 +226,9 @@ export const flowHooks = {
         if (res.length > 0) {
           toast.success(
             res.length === 1
-              ? t(`${res[0].version.displayName} has been exported.`)
+              ? t('{name} has been exported.', {
+                  name: res[0].version.displayName,
+                })
               : t('Flows have been exported.'),
             {
               duration: 3000,

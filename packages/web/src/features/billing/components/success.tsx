@@ -29,14 +29,7 @@ export const Success = () => {
   const finalizing = isIdle || isPending;
 
   useEffect(() => {
-    const rawPlan = searchParams.get('plan');
     const orderId = searchParams.get('order_id') || undefined;
-
-    let planFromOrder = rawPlan;
-    if (!planFromOrder && orderId) {
-      const match = orderId.toLowerCase().match(/(plus|team|enterprise)/);
-      if (match) planFromOrder = match[1];
-    }
 
     const verifyAndActivate = async () => {
       try {
@@ -48,12 +41,6 @@ export const Success = () => {
             finalize();
             return;
           }
-        }
-
-        if (planFromOrder && ['plus', 'team', 'enterprise'].includes(planFromOrder.toLowerCase())) {
-          await platformBillingApi.switchPlan({ plan: planFromOrder.toLowerCase() });
-          try { localStorage.removeItem('anticeil_pending_order'); } catch (e) {}
-          refreshBillingCaches(queryClient);
         }
       } catch (e) {
         // Fallback: still try to refresh subscription
