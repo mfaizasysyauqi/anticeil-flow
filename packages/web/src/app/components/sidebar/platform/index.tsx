@@ -2,6 +2,7 @@ import { ApEdition, ApFlagId } from '@activepieces/shared';
 import { t } from 'i18next';
 
 import { McpSvg } from '@/assets/img/custom/mcp';
+import { ChatSparkIcon } from '@/components/icons/chat-spark';
 import { ChartColumnBigIcon } from '@/components/icons/chart-column-big';
 import { FileHeartIcon } from '@/components/icons/file-heart';
 import { FileJson2Icon } from '@/components/icons/file-json2';
@@ -187,6 +188,11 @@ export function PlatformNav() {
             { to: '/platform/mcp', label: t('Tools'), end: true },
             { to: '/platform/mcp/activity', label: t('Activity') },
           ],
+        },
+        {
+          to: '/chat',
+          label: t('Chat'),
+          icon: ChatSparkIcon,
         },
       ],
     },
