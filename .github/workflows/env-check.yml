@@ -1,0 +1,25 @@
+name: Env check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check env in the production containers
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.ORACLE_VM_HOST }}
+          username: ${{ secrets.ORACLE_VM_USER }}
+          key: ${{ secrets.ORACLE_VM_SSH_KEY }}
+          port: ${{ secrets.ORACLE_VM_PORT || 22 }}
+          script: |
+            set -e
+            cd ~/anticeil
+            echo "--- .env file ---"
+            grep -E '^AP_(OMNIROUTE|OPENROUTER)' .env | sed -E 's/(API_KEY|PROVISION_KEY)=.*/\1=<masked>/' || echo "none in .env"
+            echo "--- app container env ---"
+            docker exec activepieces-app sh -c 'env | grep -E "^AP_(OMNIROUTE|OPENROUTER)" | sed -E "s/(API_KEY|PROVISION_KEY)=.*/\1=<masked>/"' || echo "container not running"
+            echo "--- app image created ---"
+            docker inspect -f '{{.Created}} {{.Image}}' activepieces-app || true
