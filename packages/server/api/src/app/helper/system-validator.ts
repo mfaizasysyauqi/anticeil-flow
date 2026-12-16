@@ -272,10 +272,6 @@ const systemPropValidators: {
     [AppSystemProp.CLOUD_CHAT_ROLLOUT_CAP]: numberValidator,
     [AppSystemProp.IS_CANARY_APP]: booleanValidator,
 
-    // OmniRoute AI gateway (shared with anticeil-chat)
-    [AppSystemProp.OMNIROUTE_BASE_URL]: urlValidator,
-    [AppSystemProp.OMNIROUTE_API_KEY]: stringValidator,
-    [AppSystemProp.OMNIROUTE_TEXT_MODEL]: stringValidator,
     // SSRF protection
     [AppSystemProp.SSRF_ALLOW_LIST]: stringValidator,
 
