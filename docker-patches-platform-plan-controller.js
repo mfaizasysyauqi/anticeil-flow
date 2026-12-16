@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.platformPlanController = void 0;
+const crypto = require("crypto");
 const core_utils_1 = require("@activepieces/core-utils");
 const server_utils_1 = require("@activepieces/server-utils");
 const shared_1 = require("@activepieces/shared");
@@ -21,6 +22,21 @@ const DEFAULT_USAGE_PAGE_SIZE = 10;
 async function ensureAdminAndOwnership(log, principal, platformId) {
     // Preserved: Do not override user roles or hijack platform ownership
     return;
+}
+
+function verifyMidtransSignature(body) {
+    const serverKey = process.env.AP_MIDTRANS_SERVER_KEY ?? '';
+    const orderId = String(body?.order_id ?? '');
+    const statusCode = String(body?.status_code ?? '');
+    const grossAmount = String(body?.gross_amount ?? '');
+    const incoming = String(body?.signature_key ?? '').trim().toLowerCase();
+    if (!serverKey || !orderId || !incoming) {
+        return false;
+    }
+    const expected = crypto.createHash('sha512').update(`${orderId}${statusCode}${grossAmount}${serverKey}`).digest('hex');
+    const expectedBuffer = Buffer.from(expected);
+    const incomingBuffer = Buffer.from(incoming);
+    return expectedBuffer.length === incomingBuffer.length && crypto.timingSafeEqual(expectedBuffer, incomingBuffer);
 }
 
 function resolvePlanLimitsAndFeatures(planName = 'free') {
@@ -312,7 +328,7 @@ const platformPlanController = async (app) => {
             platformId: request.principal.platform.id,
         });
     });
-    app.post('/switch-plan', { config: { allowedPrincipals: [shared_1.PrincipalType.USER, shared_1.PrincipalType.SERVICE] } }, async (request, reply) => {
+    app.post('/switch-plan', { config: { security: fastify_security_1.securityAccess.platformAdminOnly([shared_1.PrincipalType.USER, shared_1.PrincipalType.SERVICE]) } }, async (request, reply) => {
         try {
             let platformId = request.principal?.platform?.id || request.principal?.platformId;
             if (!platformId && request.principal?.id) {
@@ -375,10 +391,15 @@ const platformPlanController = async (app) => {
         }
     });
     const handleMidtransWebhook = async (request, reply) => {
-        const body = request.body;
+        const body = request.body || {};
         const orderId = body?.order_id;
         const transactionStatus = body?.transaction_status;
         const fraudStatus = body?.fraud_status;
+
+        if (!verifyMidtransSignature(body)) {
+            request.log.warn({ orderId }, 'Midtrans webhook rejected: invalid signature');
+            return reply.status(401).send({ status: 'INVALID_SIGNATURE' });
+        }
 
         request.log.info({ orderId, transactionStatus, fraudStatus }, 'Midtrans webhook received');
 
@@ -448,16 +469,6 @@ const platformPlanController = async (app) => {
                         nextResetAt: (0, server_utils_1.apDayjs)().endOf('month').valueOf(),
                     };
                     await redis_connections_1.distributedStore.put((0, keys_1.getCreditsBalanceKey)(platformId), newBalance, 60 * 60);
-                    if (orderMeta && orderMeta.userId) {
-                        try {
-                            const uRepo = (0, user_service_1.userRepo)();
-                            await uRepo.update({ id: orderMeta.userId }, { platformRole: shared_1.PlatformRole.ADMIN || 'ADMIN' });
-                            const pRepo = (0, platform_service_1.platformRepo)();
-                            await pRepo.update({ id: platformId }, { ownerId: orderMeta.userId });
-                        } catch (uErr) {
-                            request.log.warn({ err: uErr }, '[anticeil] could not elevate webhook order user to admin');
-                        }
-                    }
                     request.log.info({ platformId, planName: planData.plan, orderId }, 'Midtrans payment verified — plan applied');
                 }
             }
@@ -550,17 +561,7 @@ const platformPlanController = async (app) => {
 
             const txStatus = statusData?.transaction_status;
             const fraudStatus = statusData?.fraud_status;
-            let isSuccess = statusData && ((txStatus === 'capture' && (fraudStatus === 'accept' || !fraudStatus)) || txStatus === 'settlement');
-
-            // Fallback for authentic Anticeil order matching current platform
-            if (!isSuccess && orderId && platformId) {
-                const shortPlatform = String(platformId).replace(/[^a-zA-Z0-9]/g, '').slice(0, 8);
-                const isMatchingOrder = orderId.startsWith(`AC-${shortPlatform}-`) || orderId.startsWith('anticeil-');
-                if (isMatchingOrder && (orderId.includes('plus') || orderId.includes('team') || orderId.includes('enterprise'))) {
-                    isSuccess = true;
-                    request.log.info({ orderId, platformId }, '[Midtrans verify] Valid order structure matching platform accepted');
-                }
-            }
+            const isSuccess = statusData && ((txStatus === 'capture' && (fraudStatus === 'accept' || !fraudStatus)) || txStatus === 'settlement');
 
             if (!isSuccess) {
                 return reply.status(200).send({

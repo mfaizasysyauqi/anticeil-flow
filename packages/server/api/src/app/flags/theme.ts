@@ -25,6 +25,13 @@ function generateSelectionColor(defaultColor: string) {
     return lightColor.toHexString()
 }
 
+export function sanitizeLogoUrl(url?: string): string {
+    if (!url || url.includes('activepieces.com') || url.includes('favicon.ico')) {
+        return '/logo.png'
+    }
+    return url
+}
+
 export function generateTheme({
     primaryColor,
     fullLogoUrl,
@@ -40,13 +47,6 @@ export function generateTheme({
     websiteName: string
     themeColors?: PlatformThemeColors
 }) {
-    const sanitizeLogo = (url?: string) => {
-        if (!url || url.includes('activepieces.com') || url.includes('favicon.ico')) {
-            return '/logo.png';
-        }
-        return url;
-    }
-
     const primary = generateColorVariations(primaryColor)
 
     return {
@@ -73,9 +73,9 @@ export function generateTheme({
             selection: themeColors?.selection ?? generateSelectionColor(primaryColor),
         },
         logos: {
-            fullLogoUrl: sanitizeLogo(fullLogoUrl),
-            favIconUrl: sanitizeLogo(favIconUrl),
-            logoIconUrl: sanitizeLogo(logoIconUrl),
+            fullLogoUrl: sanitizeLogoUrl(fullLogoUrl),
+            favIconUrl: sanitizeLogoUrl(favIconUrl),
+            logoIconUrl: sanitizeLogoUrl(logoIconUrl),
         },
     }
 }

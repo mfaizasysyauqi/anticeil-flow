@@ -429,7 +429,7 @@ export function PlanSelector({ enabled, onSelected }: PlanSelectorProps) {
             await platformBillingApi.verifyMidtransPayment({ orderId });
             refreshBillingCaches(queryClient);
           } catch (e) {
-            switchPlan(targetPlanKey);
+            // Plan activates via the verified webhook once payment settles
           }
           try {
             localStorage.removeItem('anticeil_pending_order');

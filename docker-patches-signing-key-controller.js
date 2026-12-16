@@ -34,7 +34,7 @@ const signingKeyController = async (app) => {
         const platformId = req.principal.platform.id;
         (0, core_utils_1.assertNotNullOrUndefined)(platformId, 'platformId');
         const signingKey = await signing_key_service_1.signingKeyService.get({ id: req.params.id });
-        if ((0, core_utils_1.isNil)(signingKey)) {
+        if ((0, core_utils_1.isNil)(signingKey) || signingKey.platformId !== platformId) {
             throw new core_utils_1.ActivepiecesError({
                 code: core_utils_1.ErrorCode.ENTITY_NOT_FOUND,
                 params: { message: `SigningKey with id ${req.params.id} not found` },

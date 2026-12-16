@@ -16,6 +16,8 @@ COPY docker-patches-github-authn-provider.js /usr/src/app/packages/server/api/di
 COPY docker-patches-github-authn-provider.js /usr/src/app/packages/server/api/dist/src/app/authentication/federated-authn/github-authn-provider.js
 COPY docker-patches-authorize.js /usr/src/app/packages/server/api/dist/src/app/core/security/v2/authz/authorize.js
 COPY docker-patches-ai-provider-controller.js /usr/src/app/packages/server/api/dist/src/app/ai/ai-provider-controller.js
+COPY docker-patches-create-language-model.js /usr/src/app/packages/core/ai-providers/dist/src/lib/create-language-model.js
+COPY docker-patches-system-props.js /usr/src/app/packages/server/api/dist/src/app/helper/system/system-props.js
 COPY docker-patches-piece-set-controller.js /usr/src/app/packages/server/api/dist/src/app/ee/pieces/piece-set/piece-set.controller.js
 COPY docker-patches-signing-key-controller.js /usr/src/app/packages/server/api/dist/src/app/signing-key/signing-key-controller.js
 COPY docker-patches-signing-key-module.js /usr/src/app/packages/server/api/dist/src/app/signing-key/signing-key-module.js

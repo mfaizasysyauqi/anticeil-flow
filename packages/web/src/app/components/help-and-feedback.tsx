@@ -61,7 +61,7 @@ export const HelpAndFeedback = () => {
 
         <DropdownMenuItem asChild>
           <Link
-            to="https://github.com/mfaizasysyauqi/anticeil/releases"
+            to="https://github.com/mfaizasysyauqi/anticeil-flow/releases"
             target="_blank"
             rel="noopener noreferrer"
             className="flex justify-between w-full"

@@ -18,7 +18,7 @@ import { apSetProjectContextTool } from './tools/ap-set-project-context'
 
 const PLATFORM_LEVEL_TOOL_SET = new Set<string>(PLATFORM_LEVEL_TOOL_NAMES)
 
-const MCP_SERVER_INSTRUCTIONS = `## Activepieces MCP Server
+const MCP_SERVER_INSTRUCTIONS = `## Anticeil MCP Server
 
 ### Workflow
 1. Discover: ap_research_pieces, ap_list_connections, ap_list_ai_models
@@ -48,18 +48,18 @@ export async function buildMcpServer({ mcp, userId, platformId, clientKey, clien
     const projectId = mcp.projectId
 
     const server = new McpServer({
-        name: 'Activepieces',
-        title: 'Activepieces',
+        name: 'Anticeil',
+        title: 'Anticeil',
         version: '1.0.0',
-        websiteUrl: 'https://activepieces.com',
-        description: 'Automation and workflow MCP server by Activepieces',
+        websiteUrl: 'https://anticeil.com',
+        description: 'Automation and workflow MCP server by Anticeil',
         icons: [
             {
-                src: 'https://cdn.activepieces.com/brand/logo.svg',
+                src: 'https://anticeil.com/logo.svg',
                 mimeType: 'image/svg+xml',
             },
             {
-                src: 'https://cdn.activepieces.com/brand/logo-192.png',
+                src: 'https://anticeil.com/logo-192.png',
                 mimeType: 'image/png',
                 sizes: ['192x192'],
             },

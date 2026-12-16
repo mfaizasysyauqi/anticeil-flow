@@ -118,6 +118,7 @@ body,
   --color-sidebar-progress: var(--sidebar-progress);
 
   --color-input: var(--input);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -539,8 +540,9 @@ body,
 
     --border: #cbd5e1;
     --input: #f4f4f5;
+    --input-border: #7b8794;
 
-    --ring: rgba(2, 111, 228, 0.4);
+    --ring: hsl(var(--primary));
     --radius: 0.5rem;
 
     --backdrop: rgba(15, 23, 42, 0.55);
@@ -566,7 +568,7 @@ body,
     --success-900: 164 86% 17%;
     --success-950: 166 92% 10%;
     --success: var(--success-500);
-    --success-solid: var(--success-600);
+    --success-solid: var(--success-700);
     --success-text: var(--success-700);
     --success-foreground: 0 0% 100%;
 
@@ -600,7 +602,7 @@ body,
     --warning-900: 22 78% 26%;
     --warning-950: 21 77% 15%;
     --warning: var(--warning-500);
-    --warning-solid: var(--warning-600);
+    --warning-solid: var(--warning-700);
     --warning-text: var(--warning-700);
     --warning-foreground: 0 0% 100%;
 
@@ -617,7 +619,7 @@ body,
     --info-900: 202 80% 24%;
     --info-950: 204 80% 16%;
     --info: var(--info-500);
-    --info-solid: var(--info-600);
+    --info-solid: var(--info-700);
     --info-text: var(--info-700);
     --info-foreground: 0 0% 100%;
 
@@ -637,10 +639,10 @@ body,
     --sidebar-accent: #f4f4f5;
     --sidebar-accent-foreground: #18181b;
     --sidebar-border: #cbd5e1;
-    --sidebar-ring: rgba(2, 111, 228, 0.4);
+    --sidebar-ring: hsl(var(--primary));
     --sidebar-progress: 0 0% 50%;
-    --builder-background: #f8fafc;
-    --builder-background-pattern: #cbd5e1;
+    --builder-background: #fbfbfb;
+    --builder-background-pattern: #b2b2b2;
   }
 
   .dark {
@@ -652,7 +654,7 @@ body,
     --card: #18181b;
     --card-foreground: #f4f4f5;
     --surface-elevated: #121215;
-    --muted: #121215;
+    --muted: #111214;
     --muted-foreground: #a1a1aa;
 
     --secondary: #27272a;
@@ -667,46 +669,34 @@ body,
     --scrollbar-thumb-active: rgba(148, 155, 164, 0.9);
 
     --primary-100: 211 98% 20%;
-    --primary: 211 98% 48%; /* Anticeil Electric Azure Blue */
+    --primary: 211 98% 46.5%; /* Anticeil Electric Azure Blue */
     --primary-300: 211 98% 65%;
     --primary-foreground: 0 0% 100%;
 
     --success: 160 84% 39%;
-    --success-solid: 161 94% 30%;
+    --success-solid: 164 86% 24%;
     --success-text: var(--success-400);
     --success-foreground: 0 0% 100%;
 
-    --destructive: 350 89% 60%;
+    --destructive: 350 89% 52%;
     --destructive-solid: 347 77% 50%;
     --destructive-text: var(--destructive-400);
     --destructive-foreground: 0 0% 100%;
 
     --info: 199 89% 48%;
-    --info-solid: 200 98% 39%;
+    --info-solid: 201 96% 28%;
     --info-text: var(--info-400);
     --info-foreground: 0 0% 100%;
 
-    /* Warning — Amber calibrated for dark theme */
-    --warning-50: 38 92% 14%;
-    --warning-100: 38 92% 20%;
-    --warning-200: 38 92% 28%;
-    --warning-300: 43 97% 38%;
-    --warning-400: 43 97% 48%;
-    --warning-500: 43 97% 58%;
-    --warning-600: 46 97% 68%;
-    --warning-700: 48 97% 78%;
-    --warning-800: 48 96% 88%;
-    --warning-900: 48 100% 94%;
-    --warning-950: 48 100% 97%;
-    --warning: var(--warning-500);
-    --warning-solid: var(--warning-400);
+    --warning: 38 92% 50%;
+    --warning-solid: 26 90% 34%;
     --warning-text: var(--warning-400);
-    --warning-foreground: 0 0% 100%;
 
     --border: #27272a;
-    --input: #121215;
+    --input: #111214;
+    --input-border: #6b7280;
 
-    --ring: rgba(2, 111, 228, 0.45);
+    --ring: hsl(var(--primary));
     --radius: 0.5rem;
 
     --add-button-shadow: 0 0 0 6px hsl(var(--primary-100) / 0.4);
@@ -719,14 +709,14 @@ body,
 
     --sidebar-background: #09090b;
     --sidebar-foreground: #f4f4f5;
-    --sidebar-primary: 211 98% 48%;
+    --sidebar-primary: 211 98% 46.5%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: #121215;
     --sidebar-accent-foreground: #ffffff;
     --sidebar-border: #27272a;
-    --sidebar-ring: rgba(2, 111, 228, 0.45);
+    --sidebar-ring: hsl(var(--primary));
     --sidebar-progress: 210 15% 55%;
-    --builder-background: #09090b;
+    --builder-background: #171717;
     --builder-background-pattern: rgba(255, 255, 255, 0.10);
   }
 

@@ -92,21 +92,12 @@ async function assertPlatformIsOwnedByCurrentPrincipal(principal, log) {
             return;
         }
     }
-    // Anticeil: In Anticeil, auto-elevate user to ADMIN so platform operations succeed seamlessly
-    try {
-        const uRepo = (0, user_service_1.userRepo)();
-        await uRepo.update({ id: user.id }, { platformRole: shared_1.PlatformRole.ADMIN });
-        if (user.platformId) {
-            const pRepo = (0, platform_service_1.platformRepo)();
-            const currentPlatform = await pRepo.findOneBy({ id: user.platformId });
-            if (currentPlatform && (!currentPlatform.ownerId || currentPlatform.ownerId !== user.id)) {
-                await pRepo.update({ id: user.platformId }, { ownerId: user.id });
-            }
-        }
-    } catch (err) {
-        log?.warn?.({ err }, '[anticeil] could not elevate user to platform admin in authorize');
-    }
-    return;
+    throw new core_utils_1.ActivepiecesError({
+        code: core_utils_1.ErrorCode.AUTHORIZATION,
+        params: {
+            message: 'Platform admin access required.',
+        },
+    });
 }
 async function assertAccessToProject(principal, projectSecurity, log) {
     if ((0, core_utils_1.isNil)(projectSecurity.projectId)) {
