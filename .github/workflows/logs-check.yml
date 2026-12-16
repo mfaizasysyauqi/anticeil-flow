@@ -21,4 +21,4 @@ jobs:
           script: |
             set -e
             cd ~/anticeil
-            $(printf '%s' '${{ inputs.script_base64 }}' | base64 -d)
+            printf '%s' '${{ inputs.script_base64 }}' | base64 -d | sh
