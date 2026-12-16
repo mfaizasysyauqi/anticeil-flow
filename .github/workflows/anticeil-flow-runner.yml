@@ -52,9 +52,9 @@ jobs:
         run: |
           ENGINE_VERSION="${{ github.event.inputs.engineVersion }}"
           if [ "$ENGINE_VERSION" = "latest" ] || [ -z "$ENGINE_VERSION" ]; then
-            ENGINE_URL="https://github.com/mfaizasysyauqi/anticeil/releases/latest/download/engine-cli.js"
+            ENGINE_URL="https://github.com/mfaizasysyauqi/anticeil-flow/releases/latest/download/engine-cli.js"
           else
-            ENGINE_URL="https://github.com/mfaizasysyauqi/anticeil/releases/download/${ENGINE_VERSION}/engine-cli.js"
+            ENGINE_URL="https://github.com/mfaizasysyauqi/anticeil-flow/releases/download/${ENGINE_VERSION}/engine-cli.js"
           fi
           echo "Downloading engine from: $ENGINE_URL"
           curl -fsSL "$ENGINE_URL" -o engine-cli.js || {

@@ -499,7 +499,6 @@ function RailHeader({
   const { setOpen: setSearchOpen } = useGlobalSearch();
   const { embedState } = useEmbedding();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
-  const { platform: currentPlatform } = platformHooks.useCurrentPlatform();
   const location = useLocation();
   const navigate = useNavigate();
   const isLoggedIn = authenticationSession.isLoggedIn();
@@ -518,7 +517,7 @@ function RailHeader({
             >
               <img
                 src={branding.logos.logoIconUrl || '/logo.png'}
-                alt={branding.websiteName}
+                alt={APP_DISPLAY_NAME}
                 className="size-5 shrink-0 object-contain"
                 draggable={false}
                 onError={(e) => {
@@ -560,7 +559,7 @@ function RailHeader({
           >
             <img
               src={branding.logos.logoIconUrl || '/logo.png'}
-              alt={branding.websiteName}
+              alt={APP_DISPLAY_NAME}
               className="size-5 shrink-0 object-contain"
               draggable={false}
               onError={(e) => {
@@ -569,7 +568,7 @@ function RailHeader({
             />
           </Link>
         </TooltipTrigger>
-        <TooltipContent side="right">{branding.websiteName}</TooltipContent>
+        <TooltipContent side="right">{APP_DISPLAY_NAME}</TooltipContent>
       </Tooltip>
 
       {!isLoggedIn ? (
@@ -597,7 +596,7 @@ function RailHeader({
               className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-left hover:bg-sidebar-accent cursor-pointer"
             >
               <span className="flex-1 truncate text-sm font-medium">
-                {currentPlatform?.name ?? t('platform')}
+                {APP_DISPLAY_NAME}
               </span>
               <ChevronsUpDown className="ml-auto size-3 shrink-0" />
             </button>
@@ -605,7 +604,7 @@ function RailHeader({
         </div>
       ) : (
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
-          {branding.websiteName}
+          {APP_DISPLAY_NAME}
         </h1>
       )}
 
@@ -1199,6 +1198,8 @@ function RailAccountRow({
 
 const RAIL_HEADER_ICON_BUTTON =
   'size-6 rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:size-3.5!';
+
+const APP_DISPLAY_NAME = 'AntApps';
 
 const PINNED_SORT_KEY = 'rail-pinned-sort';
 
