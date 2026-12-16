@@ -158,6 +158,27 @@ describe('aiUtils.createModel on the managed Activepieces key', () => {
         expect(() => aiUtils.createModel({ credentials: managed, modelId: ACTIVEPIECES_CHAT_TIERS[0].modelId, billing: null })).not.toThrow()
     })
 
+    it('runs the gateway text model configured in the environment', () => {
+        const previous = process.env['AP_OMNIROUTE_TEXT_MODEL']
+        const previousBase = process.env['AP_OMNIROUTE_BASE_URL']
+        process.env['AP_OMNIROUTE_TEXT_MODEL'] = 'openrouter/meta/muse-ember-1.1:free'
+        delete process.env['AP_OMNIROUTE_BASE_URL']
+        try {
+            expect(() => aiUtils.createModel({ credentials: managed, modelId: 'meta/muse-ember-1.1:free', billing: null })).not.toThrow()
+        }
+        finally {
+            if (previous === undefined) {
+                delete process.env['AP_OMNIROUTE_TEXT_MODEL']
+            }
+            else {
+                process.env['AP_OMNIROUTE_TEXT_MODEL'] = previous
+            }
+            if (previousBase !== undefined) {
+                process.env['AP_OMNIROUTE_BASE_URL'] = previousBase
+            }
+        }
+    })
+
     it('refuses an image model outside the managed image tiers', () => {
         expect(() => aiUtils.createModelForImages({ credentials: managed, modelId: 'openai/gpt-5-image' }))
             .toThrow(/not available on Activepieces AI credits/)
