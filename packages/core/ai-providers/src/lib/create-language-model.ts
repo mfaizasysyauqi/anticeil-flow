@@ -18,6 +18,7 @@ const VERTEX_MAAS_SUFFIX = '-maas'
 const VERTEX_ANTHROPIC_PREFIX = 'claude'
 const MISTRAL_BASE_URL = 'https://api.mistral.ai/v1'
 const AUTHORIZATION_HEADER = 'authorization'
+const OMNIROUTE_BASE_URL_ENV = 'AP_OMNIROUTE_BASE_URL'
 
 export function createLanguageModel({ credentials, modelId, options = {} }: CreateLanguageModelParams): LanguageModel {
     const observed = spreadIfDefined('fetch', observedProviderFetch(options.onOutcome))
@@ -303,9 +304,16 @@ function createOpenRouterChatModel({ apiKey, modelId, options }: {
 }): LanguageModel {
     return createOpenRouter({
         apiKey: apiKey ?? '',
+        ...spreadIfDefined('baseURL', omnirouteBaseUrl()),
         ...spreadIfDefined('headers', options.extraHeaders),
         ...spreadIfDefined('fetch', observedProviderFetch(options.onOutcome)),
     }).chat(modelId, options.openRouterSettings) as LanguageModel
+}
+
+function omnirouteBaseUrl(): string | undefined {
+    const raw = process.env[OMNIROUTE_BASE_URL_ENV]
+    const trimmed = raw?.trim().replace(/\/+$/, '') ?? ''
+    return trimmed === '' ? undefined : trimmed
 }
 
 export function buildOpenAICompatibleHeaders({ apiKeyHeader, apiKey, defaultHeaders, extraHeaders }: {
