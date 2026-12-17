@@ -20,9 +20,13 @@ export interface MidtransSnapToken {
 }
 
 function getConfig() {
-    const serverKey = process.env.AP_MIDTRANS_SANDBOX_SERVER_KEY ?? process.env.AP_MIDTRANS_SERVER_KEY ?? ''
-    const clientKey = process.env.AP_MIDTRANS_SANDBOX_CLIENT_KEY ?? process.env.AP_MIDTRANS_CLIENT_KEY ?? ''
     const isProduction = process.env.AP_MIDTRANS_IS_PRODUCTION === 'true'
+    const serverKey = isProduction
+        ? (process.env.AP_MIDTRANS_PRODUCTION_SERVER_KEY ?? process.env.AP_MIDTRANS_SERVER_KEY ?? process.env.AP_MIDTRANS_SANDBOX_SERVER_KEY ?? '')
+        : (process.env.AP_MIDTRANS_SANDBOX_SERVER_KEY ?? process.env.AP_MIDTRANS_SERVER_KEY ?? '')
+    const clientKey = isProduction
+        ? (process.env.AP_MIDTRANS_PRODUCTION_CLIENT_KEY ?? process.env.AP_MIDTRANS_CLIENT_KEY ?? process.env.AP_MIDTRANS_SANDBOX_CLIENT_KEY ?? '')
+        : (process.env.AP_MIDTRANS_SANDBOX_CLIENT_KEY ?? process.env.AP_MIDTRANS_CLIENT_KEY ?? '')
     const snapBase = isProduction ? MIDTRANS_PROD_BASE : MIDTRANS_SANDBOX_BASE
     const coreBase = isProduction ? MIDTRANS_PROD_CORE : MIDTRANS_SANDBOX_CORE
     const auth = Buffer.from(`${serverKey}:`).toString('base64')
@@ -137,10 +141,15 @@ function getClientKey(): string {
     return getConfig().clientKey
 }
 
+function getServerKey(): string {
+    return getConfig().serverKey
+}
+
 export const midtransService = {
     createSnapToken,
     getTransactionStatus,
     isPaymentSuccess,
     getPlanPrice,
     getClientKey,
+    getServerKey,
 }

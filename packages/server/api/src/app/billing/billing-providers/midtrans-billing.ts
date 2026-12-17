@@ -8,6 +8,7 @@ import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
 import { BillingOverview, BillingProvider, ConsumablesUsage, CreditsAndAppSumoState, emptyBillingOverview, TrackFeatureParams } from '../../platform/billing-provider'
 import { platformPlanRepo, platformPlanService } from '../platform-plan.service'
+import { midtransService } from '../midtrans.service'
 
 const MIDTRANS_PLANS: PurchasablePlan[] = [
     {
@@ -152,7 +153,7 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
             return { checkoutUrl: null }
         }
 
-        const serverKey = process.env.AP_MIDTRANS_SANDBOX_SERVER_KEY || system.get(AppSystemProp.MIDTRANS_SERVER_KEY) || process.env.AP_MIDTRANS_SERVER_KEY
+        const serverKey = midtransService.getServerKey()
         if (!serverKey) {
             log.warn({ platformId }, '[Midtrans] AP_MIDTRANS_SERVER_KEY is not configured')
             return { checkoutUrl: null }

@@ -193,16 +193,31 @@ jobs:
             # Update AP_FRONTEND_URL to production domain in .env
             sed -i 's|^AP_FRONTEND_URL=.*|AP_FRONTEND_URL=https://anticeil.com|' .env
 
-            # Configure Midtrans sandbox keys in .env (values from repository secrets)
+            # Configure Midtrans keys in .env (values from repository secrets)
             MID_SRV='${{ secrets.AP_MIDTRANS_SANDBOX_SERVER_KEY }}'
             MID_CLI='${{ secrets.AP_MIDTRANS_SANDBOX_CLIENT_KEY }}'
+            MID_PROD_SRV='${{ secrets.AP_MIDTRANS_PRODUCTION_SERVER_KEY }}'
+            MID_PROD_CLI='${{ secrets.AP_MIDTRANS_PRODUCTION_CLIENT_KEY }}'
+            MID_IS_PROD='${{ secrets.AP_MIDTRANS_IS_PRODUCTION }}'
             if [ -n "$MID_SRV" ]; then
               grep -q '^AP_MIDTRANS_SANDBOX_SERVER_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_SERVER_KEY=.*|AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV|" .env || echo "AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV" >> .env
             fi
             if [ -n "$MID_CLI" ]; then
               grep -q '^AP_MIDTRANS_SANDBOX_CLIENT_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_CLIENT_KEY=.*|AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI|" .env || echo "AP_MIDTRANS_SANDBOX_CLIENT_KEY=$MID_CLI" >> .env
             fi
-            grep -q '^AP_MIDTRANS_IS_PRODUCTION=' .env && sed -i 's|^AP_MIDTRANS_IS_PRODUCTION=.*|AP_MIDTRANS_IS_PRODUCTION=false|' .env || echo "AP_MIDTRANS_IS_PRODUCTION=false" >> .env
+            if [ -n "$MID_PROD_SRV" ]; then
+              grep -q '^AP_MIDTRANS_PRODUCTION_SERVER_KEY=' .env && sed -i "s|^AP_MIDTRANS_PRODUCTION_SERVER_KEY=.*|AP_MIDTRANS_PRODUCTION_SERVER_KEY=$MID_PROD_SRV|" .env || echo "AP_MIDTRANS_PRODUCTION_SERVER_KEY=$MID_PROD_SRV" >> .env
+            fi
+            if [ -n "$MID_PROD_CLI" ]; then
+              grep -q '^AP_MIDTRANS_PRODUCTION_CLIENT_KEY=' .env && sed -i "s|^AP_MIDTRANS_PRODUCTION_CLIENT_KEY=.*|AP_MIDTRANS_PRODUCTION_CLIENT_KEY=$MID_PROD_CLI|" .env || echo "AP_MIDTRANS_PRODUCTION_CLIENT_KEY=$MID_PROD_CLI" >> .env
+            fi
+            # Same approach as anticeil-chat: run Midtrans in production when the production keys are configured
+            if [ -n "$MID_PROD_SRV" ] && [ -n "$MID_PROD_CLI" ]; then
+              MID_PROD_MODE="${MID_IS_PROD:-true}"
+            else
+              MID_PROD_MODE=false
+            fi
+            grep -q '^AP_MIDTRANS_IS_PRODUCTION=' .env && sed -i "s|^AP_MIDTRANS_IS_PRODUCTION=.*|AP_MIDTRANS_IS_PRODUCTION=$MID_PROD_MODE|" .env || echo "AP_MIDTRANS_IS_PRODUCTION=$MID_PROD_MODE" >> .env
 
             # Run the community edition: no enterprise code or license paths
             grep -q '^AP_EDITION=' .env && sed -i 's|^AP_EDITION=.*|AP_EDITION=ce|' .env || echo "AP_EDITION=ce" >> .env
