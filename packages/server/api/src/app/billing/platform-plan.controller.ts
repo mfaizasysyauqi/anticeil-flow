@@ -369,10 +369,17 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
             return { received: true }
         }
 
+        // Retrieve pending order metadata from Redis
+        const orderMeta = await distributedStore.get<{ platformId: string; planKey: string; cycle: string; snapToken?: string }>(
+            `anticeil:midtrans:order:${orderId}`,
+        )
+
         // Always re-verify via Midtrans API (never trust raw notification body alone)
         let status: any = null
         try {
-            status = await midtransService.getTransactionStatus(orderId)
+            status = !isNil(orderMeta?.snapToken)
+                ? await midtransService.getSnapTransactionStatus(orderMeta.snapToken)
+                : await midtransService.getTransactionStatus(orderId)
         } catch (err) {
             request.log.warn({ orderId, err }, 'Failed to get transaction status from Midtrans API')
         }
@@ -387,11 +394,6 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
             request.log.info({ orderId, status: status?.transaction_status || body?.transaction_status }, 'Midtrans notification: payment not successful, ignoring')
             return { received: true }
         }
-
-        // Retrieve pending order metadata from Redis
-        const orderMeta = await distributedStore.get<{ platformId: string; planKey: string; cycle: string }>(
-            `anticeil:midtrans:order:${orderId}`,
-        )
 
         let platformId = orderMeta?.platformId
         let planKey = orderMeta?.planKey
@@ -482,11 +484,17 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
                 })
             }
 
+            const orderMeta = await distributedStore.get<{ platformId: string; planKey: string; snapToken?: string }>(
+                `anticeil:midtrans:order:${orderId}`,
+            )
+
             let status: any = null
             try {
-                status = await midtransService.getTransactionStatus(orderId)
+                status = !isNil(orderMeta?.snapToken)
+                    ? await midtransService.getSnapTransactionStatus(orderMeta.snapToken)
+                    : await midtransService.getTransactionStatus(orderId)
             } catch (err) {
-                request.log.warn({ orderId, err }, 'Failed to query Midtrans getTransactionStatus')
+                request.log.warn({ orderId, err }, 'Failed to query Midtrans transaction status')
             }
 
             const isSuccess = status ? midtransService.isPaymentSuccess(status) : false
@@ -503,9 +511,6 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
 
             // Resolve plan
             let planName = 'plus'
-            const orderMeta = await distributedStore.get<{ platformId: string; planKey: string }>(
-                `anticeil:midtrans:order:${orderId}`,
-            )
             if (orderMeta?.planKey) {
                 planName = orderMeta.planKey
             } else {

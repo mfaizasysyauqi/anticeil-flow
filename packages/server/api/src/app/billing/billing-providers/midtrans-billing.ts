@@ -1,14 +1,13 @@
-import { isNil } from '@activepieces/core-utils'
 import { apDayjs } from '@activepieces/server-utils'
-import { ConsumableFeatureId, PurchasablePlan, UnconsumableFeatureId , SelfServeTrialInfo, SelfServeTrialState } from '@activepieces/shared'
+import { ConsumableFeatureId, PurchasablePlan, SelfServeTrialInfo, SelfServeTrialState, UnconsumableFeatureId } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { getBillingOverviewKey, getCreditsBalanceKey, getCustomerStateMissKey, getPlatformPlanNameKey } from '../../database/redis/keys'
 import { distributedStore } from '../../database/redis-connections'
 import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
 import { BillingOverview, BillingProvider, ConsumablesUsage, CreditsAndAppSumoState, emptyBillingOverview, TrackFeatureParams } from '../../platform/billing-provider'
-import { platformPlanRepo, platformPlanService } from '../platform-plan.service'
 import { midtransService } from '../midtrans.service'
+import { platformPlanRepo, platformPlanService } from '../platform-plan.service'
 
 const MIDTRANS_PLANS: PurchasablePlan[] = [
     {
@@ -215,6 +214,11 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
                 })
                 const snapData = (await response.json()) as { redirect_url?: string, token?: string, error_messages?: string[] }
                 if (snapData && snapData.redirect_url) {
+                    await distributedStore.put(
+                        `anticeil:midtrans:order:${orderId}`,
+                        { platformId, planKey: rawPlan, cycle: isAnnual ? 'year' : 'month', snapToken: snapData.token },
+                        MIDTRANS_ORDER_TTL_SECONDS,
+                    )
                     log.info({ platformId, orderId, redirectUrl: snapData.redirect_url, endpoint }, '[Midtrans] Snap transaction created')
                     return { checkoutUrl: snapData.redirect_url }
                 }
