@@ -194,8 +194,8 @@ jobs:
             sed -i 's|^AP_FRONTEND_URL=.*|AP_FRONTEND_URL=https://anticeil.com|' .env
 
             # Configure Midtrans sandbox keys in .env (values from repository secrets)
-            MID_SRV='${{ secrets.AP_MIDTRANS_SERVER_KEY }}'
-            MID_CLI='${{ secrets.AP_MIDTRANS_CLIENT_KEY }}'
+            MID_SRV='${{ secrets.AP_MIDTRANS_SANDBOX_SERVER_KEY }}'
+            MID_CLI='${{ secrets.AP_MIDTRANS_SANDBOX_CLIENT_KEY }}'
             if [ -n "$MID_SRV" ]; then
               grep -q '^AP_MIDTRANS_SANDBOX_SERVER_KEY=' .env && sed -i "s|^AP_MIDTRANS_SANDBOX_SERVER_KEY=.*|AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV|" .env || echo "AP_MIDTRANS_SANDBOX_SERVER_KEY=$MID_SRV" >> .env
             fi
