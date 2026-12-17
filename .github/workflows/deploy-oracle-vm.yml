@@ -267,7 +267,7 @@ jobs:
             # Fix ALL feature flags in DB for every plan tier so they match the plan table
             PG_CTR=$(docker ps -q -f name=postgres | head -1); [ -z "$PG_CTR" ] && PG_CTR=$(docker ps -q -f name=db | head -1)
             run_sql() { docker exec "$PG_CTR" psql -U postgres -d activepieces -c "$1" || docker exec "$PG_CTR" psql -U activepieces -d activepieces -c "$1" || true; }
-            run_sql "UPDATE platform_plan SET plan='team' WHERE plan IS NULL OR plan='free' OR plan='plus' OR plan='enterprise'"
+            run_sql "UPDATE platform_plan SET plan='team' WHERE plan IS NULL OR plan='enterprise'"
             run_sql "UPDATE platform_plan SET \"agentsEnabled\"=true,\"aiProvidersEnabled\"=true,\"analyticsEnabled\"=true,\"chatEnabled\"=true,\"tablesEnabled\"=true"
             run_sql "UPDATE platform_plan SET \"auditLogEnabled\"=true,\"apiKeysEnabled\"=true,\"customAppearanceEnabled\"=true,\"showPoweredBy\"=false WHERE plan IN ('plus','team','enterprise')"
             run_sql "UPDATE platform_plan SET \"globalConnectionsEnabled\"=true,\"ssoEnabled\"=true,\"customRolesEnabled\"=true,\"projectRolesEnabled\"=true,\"environmentsEnabled\"=true,\"embeddingEnabled\"=true,\"secretManagersEnabled\"=true,\"managePiecesEnabled\"=true,\"manageTemplatesEnabled\"=true,\"billedTeamProjectsLimit\"=NULL WHERE plan IN ('team','enterprise')"

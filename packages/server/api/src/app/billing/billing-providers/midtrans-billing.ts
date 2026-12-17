@@ -2,7 +2,7 @@ import { isNil } from '@activepieces/core-utils'
 import { apDayjs } from '@activepieces/server-utils'
 import { ConsumableFeatureId, PurchasablePlan, UnconsumableFeatureId , SelfServeTrialInfo, SelfServeTrialState } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
-import { getBillingOverviewKey, getPlatformPlanNameKey } from '../../database/redis/keys'
+import { getBillingOverviewKey, getCreditsBalanceKey, getCustomerStateMissKey, getPlatformPlanNameKey } from '../../database/redis/keys'
 import { distributedStore } from '../../database/redis-connections'
 import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
@@ -148,39 +148,7 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
         }
 
         if (price === 0) {
-            await platformPlanRepo().update({ platformId }, {
-                plan: 'free',
-                agentsEnabled: true,
-                aiProvidersEnabled: true,
-                chatEnabled: true,
-                tablesEnabled: true,
-                apiKeysEnabled: false,
-                billedTeamProjectsLimit: 0,
-                includedCredits: 1000,
-                usersLimit: 1,
-                projectsLimit: 1,
-                activeFlowsLimit: 5,
-                analyticsEnabled: true,
-                customRolesEnabled: false,
-                projectRolesEnabled: false,
-                ssoEnabled: false,
-                scimEnabled: false,
-                globalConnectionsEnabled: false,
-                auditLogEnabled: false,
-                environmentsEnabled: false,
-                eventStreamingEnabled: false,
-                workerGroupsEnabled: false,
-                customDomainsEnabled: false,
-                showPoweredBy: true,
-                secretManagersEnabled: false,
-                customAppearanceEnabled: false,
-                managePiecesEnabled: false,
-                manageTemplatesEnabled: false,
-                embeddingEnabled: false,
-            })
-            await distributedStore.delete(getBillingOverviewKey(platformId))
-            await distributedStore.delete(getPlatformPlanNameKey(platformId))
-            log.info({ platformId }, 'Plan reset to free')
+            await applyFreePlan({ platformId, log })
             return { checkoutUrl: null }
         }
 
@@ -270,8 +238,8 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
     setupPayment: async () => {
         return { url: null }
     },
-    cancelSubscription: async () => {
-        return
+    cancelSubscription: async ({ platformId }) => {
+        await applyFreePlan({ platformId, log })
     },
     reactivateSubscription: async () => {
         return
@@ -378,5 +346,45 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
         return { total: usage, byProject: [] }
     },
 })
+
+async function applyFreePlan({ platformId, log }: { platformId: string, log: FastifyBaseLogger }): Promise<void> {
+    await platformPlanRepo().update({ platformId }, {
+        plan: 'free',
+        agentsEnabled: true,
+        aiProvidersEnabled: true,
+        chatEnabled: true,
+        tablesEnabled: true,
+        apiKeysEnabled: false,
+        billedTeamProjectsLimit: 0,
+        includedCredits: 1000,
+        usersLimit: 1,
+        projectsLimit: 1,
+        activeFlowsLimit: 5,
+        analyticsEnabled: true,
+        customRolesEnabled: false,
+        projectRolesEnabled: false,
+        ssoEnabled: false,
+        scimEnabled: false,
+        globalConnectionsEnabled: false,
+        auditLogEnabled: false,
+        environmentsEnabled: false,
+        eventStreamingEnabled: false,
+        workerGroupsEnabled: false,
+        customDomainsEnabled: false,
+        showPoweredBy: true,
+        secretManagersEnabled: false,
+        customAppearanceEnabled: false,
+        managePiecesEnabled: false,
+        manageTemplatesEnabled: false,
+        embeddingEnabled: false,
+    })
+    await Promise.all([
+        distributedStore.delete(getBillingOverviewKey(platformId)),
+        distributedStore.delete(getPlatformPlanNameKey(platformId)),
+        distributedStore.delete(getCreditsBalanceKey(platformId)),
+        distributedStore.delete(getCustomerStateMissKey(platformId)),
+    ])
+    log.info({ platformId }, 'Plan reset to free')
+}
 
 const MIDTRANS_ORDER_TTL_SECONDS = 60 * 60 * 24
