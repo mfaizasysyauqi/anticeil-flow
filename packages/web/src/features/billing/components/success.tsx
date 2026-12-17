@@ -1,3 +1,4 @@
+import { tryCatchSync } from '@activepieces/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { Check, Clock, TrendingDown, TrendingUp } from 'lucide-react';
@@ -33,9 +34,7 @@ export const Success = () => {
       if (orderId) {
         const res = await platformBillingApi.verifyMidtransPayment({ orderId });
         if (res.success) {
-          try {
-            localStorage.removeItem('anticeil_pending_order');
-          } catch (e) {}
+          tryCatchSync(() => localStorage.removeItem('anticeil_pending_order'));
           refreshBillingCaches(queryClient);
           finalize();
           setOutcome({ kind: 'confirmed' });
@@ -50,7 +49,7 @@ export const Success = () => {
     }
     finalize();
     setOutcome({ kind: 'confirmed' });
-  }, []);
+  }, [finalize, queryClient, searchParams]);
 
   useEffect(() => {
     verifyPayment();
@@ -68,7 +67,10 @@ export const Success = () => {
     if (outcome.kind !== 'confirmed') {
       return;
     }
-    const timer = setTimeout(() => leave('/platform/billing'), REDIRECT_DELAY_MS);
+    const timer = setTimeout(
+      () => leave('/platform/billing'),
+      REDIRECT_DELAY_MS,
+    );
     return () => clearTimeout(timer);
   }, [outcome.kind, leave]);
 
