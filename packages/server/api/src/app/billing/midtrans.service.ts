@@ -118,6 +118,24 @@ async function getTransactionStatus(orderId: string): Promise<MidtransTransactio
     return res.json() as Promise<MidtransTransactionStatus>
 }
 
+async function getSnapTransactionStatus(token: string): Promise<MidtransTransactionStatus> {
+    const { snapBase, auth } = getConfig()
+
+    const res = await fetch(`${snapBase}/transactions/${encodeURIComponent(token)}/status`, {
+        headers: {
+            Accept: 'application/json',
+            Authorization: `Basic ${auth}`,
+        },
+    })
+
+    if (!res.ok) {
+        const text = await res.text()
+        throw new Error(`Midtrans getSnapTransactionStatus failed: ${res.status} ${text}`)
+    }
+
+    return res.json() as Promise<MidtransTransactionStatus>
+}
+
 function isPaymentSuccess(status: MidtransTransactionStatus): boolean {
     const { transaction_status, fraud_status } = status
     if (transaction_status === 'capture') {
@@ -148,6 +166,7 @@ function getServerKey(): string {
 export const midtransService = {
     createSnapToken,
     getTransactionStatus,
+    getSnapTransactionStatus,
     isPaymentSuccess,
     getPlanPrice,
     getClientKey,
