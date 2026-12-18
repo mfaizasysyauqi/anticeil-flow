@@ -68,7 +68,7 @@ describe('agent crud', () => {
 
         const agent = await createAgent(ctx)
 
-        expect(agent.draft.modelName).toBe('anthropic/claude-sonnet-4.6')
+        expect(agent.draft.modelName).toBe('nvidia/nemotron-3.5-super-vl:free')
         expect(agent.draft.provider).toBe(AIProviderName.OPENROUTER)
     })
 
