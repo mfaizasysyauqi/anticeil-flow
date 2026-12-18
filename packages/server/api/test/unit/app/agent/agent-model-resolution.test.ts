@@ -54,13 +54,13 @@ describe('resolveModelIdForProvider', () => {
     })
 
     it('keeps the tier model id for the activepieces provider', () => {
-        expect(resolve({ provider: AIProviderName.ACTIVEPIECES, selectedModel: 'smart' })).toBe('anthropic/claude-sonnet-4.6')
-        expect(resolve({ provider: AIProviderName.ACTIVEPIECES, selectedModel: 'fast' })).toBe('anthropic/claude-haiku-4.5')
-        expect(resolve({ provider: AIProviderName.ACTIVEPIECES, selectedModel: 'premium' })).toBe('anthropic/claude-opus-4.8')
+        expect(resolve({ provider: AIProviderName.ACTIVEPIECES, selectedModel: 'smart' })).toBe('nvidia/nemotron-3.5-super-vl:free')
+        expect(resolve({ provider: AIProviderName.ACTIVEPIECES, selectedModel: 'fast' })).toBe('nvidia/nemotron-3.5-super-vl:free')
+        expect(resolve({ provider: AIProviderName.ACTIVEPIECES, selectedModel: 'premium' })).toBe('nvidia/nemotron-3.5-super-vl:free')
     })
 
     it('keeps the tier model id for openrouter', () => {
-        expect(resolve({ provider: AIProviderName.OPENROUTER, selectedModel: 'smart' })).toBe('anthropic/claude-sonnet-4.6')
+        expect(resolve({ provider: AIProviderName.OPENROUTER, selectedModel: 'smart' })).toBe('nvidia/nemotron-3.5-super-vl:free')
     })
 
     it('honours a model the provider actually offers', () => {
@@ -110,7 +110,7 @@ describe('resolveModelIdForProvider', () => {
     it('resolves the fast round to a model the provider offers', () => {
         expect(agentModelResolution.resolveFastModelId({ provider: AIProviderName.ANTHROPIC })).toBe('claude-haiku-4-5')
         expect(agentModelResolution.resolveFastModelId({ provider: AIProviderName.OPENAI })).toBe('gpt-5.5')
-        expect(agentModelResolution.resolveFastModelId({ provider: AIProviderName.ACTIVEPIECES })).toBe('anthropic/claude-haiku-4.5')
+        expect(agentModelResolution.resolveFastModelId({ provider: AIProviderName.ACTIVEPIECES })).toBe('nvidia/nemotron-3.5-super-vl:free')
     })
 })
 
@@ -129,7 +129,7 @@ describe('resolveModelIdForAnalytics', () => {
     })
 
     it('falls back to the tier model id when the provider no longer resolves', () => {
-        expect(forAnalytics({ provider: null, selectedModel: 'smart' })).toBe('anthropic/claude-sonnet-4.6')
+        expect(forAnalytics({ provider: null, selectedModel: 'smart' })).toBe('nvidia/nemotron-3.5-super-vl:free')
         expect(forAnalytics({ provider: null, selectedModel: 'gpt-4.1-mini' })).toBe('gpt-4.1-mini')
     })
 
@@ -174,7 +174,7 @@ describe('resolveChatProviderName', () => {
 describe('defaultModelIdForProvider', () => {
     it('picks the default tier model for a provider we have a catalogue for', () => {
         expect(agentModelResolution.defaultModelIdForProvider({ provider: AIProviderName.ANTHROPIC })).toBe('claude-sonnet-4-6')
-        expect(agentModelResolution.defaultModelIdForProvider({ provider: AIProviderName.ACTIVEPIECES })).toBe('anthropic/claude-sonnet-4.6')
+        expect(agentModelResolution.defaultModelIdForProvider({ provider: AIProviderName.ACTIVEPIECES })).toBe('nvidia/nemotron-3.5-super-vl:free')
     })
 
     it('answers nothing for a provider whose models we do not know, so no invented id is ever stored', () => {

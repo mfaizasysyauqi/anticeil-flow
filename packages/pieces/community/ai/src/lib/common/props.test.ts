@@ -28,9 +28,9 @@ const publishedTiers = {
 };
 
 const bundledTierOptions = [
-  { label: 'Fast', value: 'fast' },
-  { label: 'Expert', value: 'smart' },
-  { label: 'Heavy', value: 'premium' },
+  { label: 'Low', value: 'fast' },
+  { label: 'High', value: 'smart' },
+  { label: 'Max', value: 'premium' },
 ];
 
 const catalog = [

@@ -190,7 +190,7 @@ describe('what the builder can actually reach at run time', () => {
         })
 
         expect(config.modelId).not.toBe(DEFAULT_CHAT_TIER_ID)
-        expect(config.modelId).toBe('anthropic/claude-sonnet-4.6')
+        expect(config.modelId).toBe('nvidia/nemotron-3.5-super-vl:free')
     })
 })
 

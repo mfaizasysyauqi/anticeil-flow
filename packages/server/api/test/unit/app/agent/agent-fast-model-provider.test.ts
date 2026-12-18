@@ -40,7 +40,7 @@ describe('resolveFastModel', () => {
 
         expect(mockGetChatProvider).not.toHaveBeenCalled()
         expect(mockGetConfigOrThrow).toHaveBeenCalledWith({ platformId, provider: AIProviderName.OPENROUTER, scope })
-        expect(model).toMatchObject({ credentials: { provider: AIProviderName.OPENROUTER }, modelId: 'anthropic/claude-haiku-4.5' })
+        expect(model).toMatchObject({ credentials: { provider: AIProviderName.OPENROUTER }, modelId: 'nvidia/nemotron-3.5-super-vl:free' })
     })
 
     it('asks for the pinned key when the run names one', async () => {

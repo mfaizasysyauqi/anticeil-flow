@@ -38,8 +38,10 @@ function getAllowedModelsForProvider(
 }
 
 function managedTierLabel(modelId: string): string | undefined {
-  return ACTIVEPIECES_CHAT_TIERS.find((tier) => tier.modelId === modelId)
-    ?.label;
+  const labels = ACTIVEPIECES_CHAT_TIERS.filter(
+    (tier) => tier.modelId === modelId,
+  ).map((tier) => tier.label);
+  return labels.length > 0 ? labels.join(' / ') : undefined;
 }
 
 export const aiModelHooks = {
