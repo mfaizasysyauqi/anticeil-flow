@@ -157,6 +157,7 @@ const systemPropValidators: {
     [AppSystemProp.AUDIT_LOG_RETENTION_DAYS]: auditLogRetentionDaysValidator,
     [AppSystemProp.AUDIT_LOG_RETENTION_PAUSED]: booleanValidator,
     [AppSystemProp.JWT_SECRET]: stringValidator,
+    [AppSystemProp.JWT_PUBLIC_KEY]: stringValidator,
     [AppSystemProp.DEFAULT_CONCURRENT_JOBS_LIMIT]: numberValidator,
     [AppSystemProp.PIECES_SYNC_MODE]: enumValidator(Object.values(PieceSyncMode)),
     [AppSystemProp.POSTGRES_DATABASE]: stringValidator,
