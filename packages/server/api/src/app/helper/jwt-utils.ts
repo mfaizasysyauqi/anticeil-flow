@@ -87,6 +87,21 @@ export const jwtUtils = {
             `System property AP_${AppSystemProp.JWT_SECRET} must be defined`,
         )
     },
+    getJwtPublicKey: async (): Promise<string> => {
+        const publicKey = system.get(AppSystemProp.JWT_PUBLIC_KEY) ?? null
+        if (!isNil(publicKey)) {
+            return publicKey.replace(/\\n/g, '\n')
+        }
+        throw new ActivepiecesError(
+            {
+                code: ErrorCode.SYSTEM_PROP_INVALID,
+                params: {
+                    prop: AppSystemProp.JWT_PUBLIC_KEY,
+                },
+            },
+            `System property AP_${AppSystemProp.JWT_PUBLIC_KEY} must be defined`,
+        )
+    },
     async decodeAndVerify<T>({ jwt, key, algorithm = ALGORITHM, issuer = ISSUER, audience }: VerifyParams): Promise<T> {
         const verifyOptions: VerifyOptions = {
             algorithms: [algorithm],
