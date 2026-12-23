@@ -1,9 +1,16 @@
 import { PrincipalType } from '@activepieces/shared'
+import { generateKeyPairSync } from 'crypto'
 import { FastifyBaseLogger } from 'fastify'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { jwtUtils } from '../../../../src/app/helper/jwt-utils'
+import { JwtSignAlgorithm, jwtUtils } from '../../../../src/app/helper/jwt-utils'
 
 const SECRET = 'verify-principal-test-secret'
+
+const { publicKey: PUBLIC_KEY, privateKey: PRIVATE_KEY } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+})
 
 vi.mock('../../../../src/app/user/user-service', () => ({
     userService: () => ({
@@ -43,9 +50,46 @@ const manager = accessTokenManager(mockLog)
 
 beforeAll(() => {
     vi.spyOn(jwtUtils, 'getJwtSecret').mockResolvedValue(SECRET)
+    vi.spyOn(jwtUtils, 'getJwtPublicKey').mockResolvedValue(PUBLIC_KEY)
 })
 
 describe('verifyPrincipal', () => {
+    it('accepts an RS256 token signed by chat', async () => {
+        const token = await jwtUtils.sign({
+            payload: {
+                id: 'worker-rs',
+                type: PrincipalType.WORKER,
+            },
+            key: PRIVATE_KEY,
+            algorithm: JwtSignAlgorithm.RS256,
+            expiresInSeconds: 60,
+        })
+
+        const decoded = await manager.verifyPrincipal(token)
+        expect(decoded.id).toBe('worker-rs')
+        expect(decoded.type).toBe(PrincipalType.WORKER)
+    })
+
+    it('rejects an RS256 token signed with another key', async () => {
+        const other = generateKeyPairSync('rsa', {
+            modulusLength: 2048,
+            publicKeyEncoding: { type: 'spki', format: 'pem' },
+            privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+        })
+
+        const token = await jwtUtils.sign({
+            payload: {
+                id: 'worker-x',
+                type: PrincipalType.WORKER,
+            },
+            key: other.privateKey,
+            algorithm: JwtSignAlgorithm.RS256,
+            expiresInSeconds: 60,
+        })
+
+        await expect(manager.verifyPrincipal(token)).rejects.toThrow()
+    })
+
     it('accepts a token with a valid PrincipalType', async () => {
         const token = await jwtUtils.sign({
             payload: {

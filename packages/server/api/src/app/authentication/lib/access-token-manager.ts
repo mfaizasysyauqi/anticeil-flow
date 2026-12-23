@@ -2,7 +2,7 @@ import { ActivepiecesError, apId, ErrorCode, PlatformId, ProjectId } from '@acti
 import { ALL_PRINCIPAL_TYPES, EnginePrincipal, Principal, PrincipalType, WorkerPrincipal } from '@activepieces/shared'
 import dayjs from 'dayjs'
 import { FastifyBaseLogger } from 'fastify'
-import { jwtUtils } from '../../helper/jwt-utils'
+import { jwtUtils, JwtSignAlgorithm } from '../../helper/jwt-utils'
 import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
 import { userService } from '../../user/user-service'
@@ -55,12 +55,19 @@ export const accessTokenManager = (log: FastifyBaseLogger) => ({
 
 
     async verifyPrincipal(token: string): Promise<Principal> {
-        const secret = await jwtUtils.getJwtSecret()
+        const decodedToken = jwtUtils.decode<Principal>({ jwt: token })
+        const algorithm = decodedToken?.header?.alg === JwtSignAlgorithm.RS256
+            ? JwtSignAlgorithm.RS256
+            : JwtSignAlgorithm.HS256
+        const key = algorithm === JwtSignAlgorithm.RS256
+            ? await jwtUtils.getJwtPublicKey()
+            : await jwtUtils.getJwtSecret()
 
         try {
             const decoded = await jwtUtils.decodeAndVerify<Principal>({
                 jwt: token,
-                key: secret,
+                key,
+                algorithm,
             })
             if (!ALL_PRINCIPAL_TYPES.includes(decoded.type)) {
                 throw new ActivepiecesError({
