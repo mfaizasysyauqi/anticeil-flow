@@ -51,7 +51,16 @@ export const setupServer = async (): Promise<FastifyInstance> => {
 
     if (system.isApp()) {
         await app.register(fastifySocketIO, {
-            cors: { origin: '*' },
+            cors: {
+                origin: (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
+                    if (!origin || isAllowedCorsOrigin(origin)) {
+                        cb(null, true)
+                        return
+                    }
+                    cb(null, false)
+                },
+                methods: ['GET', 'POST'],
+            },
             maxHttpBufferSize: maxSocketHttpBufferSizeBytes(system.getNumberOrThrow(AppSystemProp.MAX_FILE_SIZE_MB)),
             path: '/api/socket.io',
             ...spreadIfDefined('adapter', await getAdapter()),
@@ -200,9 +209,15 @@ async function setupBaseApp(): Promise<FastifyInstance> {
     await app.register(formBody, { parser: (str) => qs.parse(str) })
     app.setErrorHandler(errorHandler)
     await app.register(cors, {
-        origin: '*',
+        origin: (origin, cb) => {
+            if (!origin || isAllowedCorsOrigin(origin)) {
+                cb(null, true)
+                return
+            }
+            cb(null, false)
+        },
         exposedHeaders: ['*'],
-        methods: ['*'],
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     })
     // SurveyMonkey
     app.addContentTypeParser(
@@ -250,6 +265,48 @@ async function setupBaseApp(): Promise<FastifyInstance> {
     })
 
     return app
+}
+
+const DEFAULT_CORS_ORIGINS = [
+    'https://*.anticeil.com',
+    'https://anticeil.com',
+    'https://chat.anticeil.com',
+    'https://dev-chat.anticeil.com',
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'http://localhost:3005',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:3005',
+]
+
+function isAllowedCorsOrigin(origin: string): boolean {
+    const configured = system.getList(AppSystemProp.ALLOWED_EMBED_ORIGINS).filter(Boolean)
+    const frontendUrl = system.get(AppSystemProp.FRONTEND_URL)
+    const candidates = [...DEFAULT_CORS_ORIGINS, ...configured, ...(frontendUrl ? [frontendUrl] : [])]
+    return candidates.some((pattern) => matchesOriginPattern(origin, pattern.trim()))
+}
+
+function matchesOriginPattern(origin: string, pattern: string): boolean {
+    if (!pattern) return false
+    if (pattern === '*') return true
+    if (/^https?:\/\/\*\.[a-zA-Z0-9.-]+(:\d+)?$/.test(pattern)) {
+        try {
+            const originUrl = new URL(origin)
+            const suffix = pattern.replace(/^https?:\/\/\*/, '')
+            const protocol = pattern.startsWith('https://') ? 'https:' : 'http:'
+            return originUrl.protocol === protocol && (originUrl.host === suffix.slice(1) || originUrl.host.endsWith(suffix))
+        }
+        catch {
+            return false
+        }
+    }
+    try {
+        return new URL(origin).origin === new URL(pattern).origin
+    }
+    catch {
+        return origin === pattern
+    }
 }
 
 const STATIC_FILE_EXTENSIONS = new Set(['.js', '.css', '.map', '.json', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf', '.eot'])
