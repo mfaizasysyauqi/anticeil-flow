@@ -445,7 +445,11 @@ export const platformPlanController: FastifyPluginAsyncZod = async (app) => {
      * POST /midtrans-verify
      * Client-triggered payment verification using Midtrans API directly.
      */
-    app.post('/midtrans-verify', async (request, reply) => {
+    app.post('/midtrans-verify', {
+        config: {
+            security: securityAccess.publicPlatform([PrincipalType.USER, PrincipalType.SERVICE]),
+        },
+    }, async (request, reply) => {
         try {
             const body = request.body as { orderId?: string; order_id?: string }
             let orderId = body?.orderId || body?.order_id
