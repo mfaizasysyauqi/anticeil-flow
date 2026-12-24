@@ -259,6 +259,15 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    // Serve the standalone Chat app from its production origin under anticeil.com/chat.
+    // This keeps the public URL while ensuring hashed assets and SPA routes come from Chat's current deployment.
+    if (url.pathname === '/chat' || url.pathname.startsWith('/chat/')) {
+      const upstream = new URL(request.url);
+      upstream.hostname = 'app.anticeil.com';
+      upstream.port = '';
+      return fetch(new Request(upstream.toString(), request));
+    }
+
     // Handle CORS Preflight
     if (request.method === 'OPTIONS') {
       return new Response(null, {
