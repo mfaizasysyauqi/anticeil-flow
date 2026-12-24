@@ -257,6 +257,19 @@ jobs:
             upsert_env "AP_OMNIROUTE_API_KEY" '${{ secrets.AP_OMNIROUTE_API_KEY }}'
             OMNIROUTE_MODEL_VAL='${{ secrets.AP_OMNIROUTE_TEXT_MODEL }}'
             upsert_env "AP_OMNIROUTE_TEXT_MODEL" "${OMNIROUTE_MODEL_VAL:-openrouter/meta/muse-ember-1.1:free}"
+            awk '{
+              line = $0
+              sub(/\r$/, "", line)
+              if (line ~ /^-----END [A-Z ]*-----$/) { nb = 0; next }
+              if (line ~ /^[A-Za-z0-9+\/]+=*$/) { pending[++nb] = line; next }
+              for (i = 1; i <= nb; i++) print pending[i]
+              nb = 0
+              print line
+            }
+            END {
+              for (i = 1; i <= nb; i++) print pending[i]
+            }' .env > .env.clean
+            mv .env.clean .env
             JWT_PUBLIC_KEY_VAL='${{ secrets.AP_JWT_PUBLIC_KEY }}'
             JWT_PUBLIC_KEY_VAL="$(printf '%s' "$JWT_PUBLIC_KEY_VAL" | awk 'BEGIN{ORS=""} {gsub(/\r/,""); if (NR>1) print "\\n"; print}')"
             upsert_env "AP_JWT_PUBLIC_KEY" "$JWT_PUBLIC_KEY_VAL"
