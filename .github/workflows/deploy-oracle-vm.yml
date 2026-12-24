@@ -257,7 +257,9 @@ jobs:
             upsert_env "AP_OMNIROUTE_API_KEY" '${{ secrets.AP_OMNIROUTE_API_KEY }}'
             OMNIROUTE_MODEL_VAL='${{ secrets.AP_OMNIROUTE_TEXT_MODEL }}'
             upsert_env "AP_OMNIROUTE_TEXT_MODEL" "${OMNIROUTE_MODEL_VAL:-openrouter/meta/muse-ember-1.1:free}"
-            upsert_env "AP_JWT_PUBLIC_KEY" '${{ secrets.AP_JWT_PUBLIC_KEY }}'
+            JWT_PUBLIC_KEY_VAL='${{ secrets.AP_JWT_PUBLIC_KEY }}'
+            JWT_PUBLIC_KEY_VAL="$(printf '%s' "$JWT_PUBLIC_KEY_VAL" | awk 'BEGIN{ORS=""} {gsub(/\r/,""); if (NR>1) print "\\n"; print}')"
+            upsert_env "AP_JWT_PUBLIC_KEY" "$JWT_PUBLIC_KEY_VAL"
             upsert_env "AP_OPENROUTER_API_KEY" '${{ secrets.AP_OPENROUTER_API_KEY }}'
             echo "Secrets synced -> MAYAR:$(grep -c '^MAYAR_API_KEY=.' .env || echo 0) LIVEKIT:$(grep -c '^LIVEKIT_API_KEY=.' .env || echo 0) GITHUB:$(grep -c '^GITHUB_CLIENT_ID=.' .env || echo 0) OMNIROUTE:$(grep -c '^AP_OMNIROUTE_API_KEY=.' .env || echo 0) OPENROUTER:$(grep -c '^AP_OPENROUTER_API_KEY=.' .env || echo 0)"
 
