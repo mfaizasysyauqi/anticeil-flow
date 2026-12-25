@@ -205,8 +205,8 @@ jobs:
             # Pull standalone chat image if available
             docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest || true
 
-            # Update AP_FRONTEND_URL to production domain in .env
-            sed -i 's|^AP_FRONTEND_URL=.*|AP_FRONTEND_URL=https://anticeil.com|' .env
+            # Update AP_FRONTEND_URL to internal flow iframe origin in .env
+            sed -i 's|^AP_FRONTEND_URL=.*|AP_FRONTEND_URL=https://flow.anticeil.com|' .env
 
             # Configure Google OAuth keys in .env (values from repository secrets)
             if [ -n "$GOOGLE_CLIENT_ID" ]; then
