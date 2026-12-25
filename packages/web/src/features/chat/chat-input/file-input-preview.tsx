@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { FileIcon, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -15,19 +16,32 @@ export const FileInputPreview = ({
 }: FileInputPreviewProps) => {
   const isImage = file.type.startsWith('image/');
   const isVideo = file.type.startsWith('video/');
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isImage && !isVideo) {
+      setObjectUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setObjectUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [file, isImage, isVideo]);
 
   return (
     <div key={index} className="relative inline-block mr-2 mt-2 mb-3">
-      {isImage && (
+      {isImage && objectUrl && (
         <img
-          src={URL.createObjectURL(file)}
+          src={objectUrl}
           alt={file.name}
           className="w-20 h-20 object-cover rounded-xl"
         />
       )}
-      {isVideo && (
+      {isVideo && objectUrl && (
         <video
-          src={URL.createObjectURL(file)}
+          src={objectUrl}
           className="w-20 h-20 object-cover rounded-xl"
         />
       )}

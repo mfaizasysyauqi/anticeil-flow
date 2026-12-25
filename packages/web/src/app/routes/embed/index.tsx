@@ -65,10 +65,13 @@ const handleVendorNavigation = ({ projectId }: { projectId: string }) => {
     }
   };
   window.addEventListener('message', handleVendorRouteChange);
+  return () => {
+    window.removeEventListener('message', handleVendorRouteChange);
+  };
 };
 
 const handleClientNavigation = () => {
-  memoryRouter.subscribe((state) => {
+  return memoryRouter.subscribe((state) => {
     const pathNameWithoutProjectOrProjectId = state.location.pathname.replace(
       /\/projects\/[^/]+/,
       '',
@@ -105,6 +108,7 @@ const EmbedPage = React.memo(() => {
   const { setPreferenceWithoutPersisting } = useTheme();
   const { i18n } = useTranslation();
   const { checkAccess } = useAuthorization();
+  const cleanupRef = React.useRef<Array<() => void>>([]);
   const initState = (event: MessageEvent<ActivepiecesVendorInit>) => {
     if (
       event.source === parentWindow &&
@@ -169,10 +173,14 @@ const EmbedPage = React.memo(() => {
                 });
               });
               memoryRouter.navigate(initialRoute);
+              cleanupRef.current.forEach((fn) => fn());
+              cleanupRef.current = [];
               if (data.projectId) {
-                handleVendorNavigation({ projectId: data.projectId });
+                cleanupRef.current.push(
+                  handleVendorNavigation({ projectId: data.projectId }),
+                );
               }
-              handleClientNavigation();
+              cleanupRef.current.push(handleClientNavigation());
               notifyVendorPostAuthentication();
             },
             onError: (error) => {
@@ -199,6 +207,8 @@ const EmbedPage = React.memo(() => {
     window.addEventListener('message', initState);
     return () => {
       window.removeEventListener('message', initState);
+      cleanupRef.current.forEach((fn) => fn());
+      cleanupRef.current = [];
     };
   });
   return <LoadingScreen brightSpinner={embedState.useDarkBackground} />;
