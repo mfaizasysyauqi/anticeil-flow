@@ -16,8 +16,10 @@ import { platformUtils } from '../platform/platform.utils'
 import { userService } from '../user/user-service'
 import { authenticationSideEffects } from './authentication-side-effects'
 import { authenticationService } from './authentication.service'
+import { signupNames } from './lib/signup-names'
 import { turnstile } from './lib/turnstile'
 import { passwordlessAuthService } from './passwordless-auth.service'
+import { userIdentityService } from './user-identity/user-identity-service'
 
 export const authenticationController: FastifyPluginAsyncZod = async (
     app,
@@ -116,10 +118,14 @@ export const authenticationController: FastifyPluginAsyncZod = async (
         const existingPlatform = !isNil(candidatePlatformId)
             ? await platformService(request.log).getOne(candidatePlatformId)
             : null
+        const existingIdentity = await userIdentityService(request.log).getIdentityByEmail(principal.email)
+        if (!isNil(existingIdentity) && signupNames.isPlaceholderName(existingIdentity)) {
+            await userIdentityService(request.log).update(existingIdentity.id, { lastName: 'Anticeil' })
+        }
         const { response } = await authenticationService(request.log).federatedAuthn({
             email: principal.email,
             firstName: principal.email.split('@')[0],
-            lastName: '',
+            lastName: 'Anticeil',
             newsLetter: false,
             trackEvents: false,
             provider: UserIdentityProvider.JWT,
