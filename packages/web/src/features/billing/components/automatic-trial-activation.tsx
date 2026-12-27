@@ -1,7 +1,6 @@
 import { isEmpty, isNil } from '@activepieces/core-utils';
 import { ApEdition, ApFlagId } from '@activepieces/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import confetti from 'canvas-confetti';
 import { t } from 'i18next';
 import { Check, CircleX, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -18,7 +17,6 @@ import {
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
 import { userHooks } from '@/hooks/user-hooks';
-import { colorsUtils } from '@/lib/color-utils';
 import {
   determineDefaultRoute,
   TRIAL_KEY_QUERY_PARAM,
@@ -73,7 +71,6 @@ const TrialActivationScreen = ({
   const { checkAccess } = useAuthorization();
   const { data: user } = userHooks.useCurrentUser();
   const [now, setNow] = useState(Date.now());
-  const confettiCanvas = useRef<HTMLCanvasElement>(null);
   const startedAt = useRef(Date.now());
   const succeededAt = useRef<number | null>(null);
 
@@ -103,7 +100,6 @@ const TrialActivationScreen = ({
     activateLicenseKey(licenseKey, {
       onSuccess: () => {
         succeededAt.current = Date.now();
-        burstConfetti(confettiCanvas.current);
         setTimeout(returnToApp, REDIRECT_SECONDS * 1000);
       },
     });
@@ -146,11 +142,6 @@ const TrialActivationScreen = ({
         '[background-image:radial-gradient(var(--gray-5)_1px,transparent_0)] [background-size:22px_22px]',
       )}
     >
-      <canvas
-        ref={confettiCanvas}
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-[5] size-full"
-      />
       <div className="relative z-10 w-full max-w-[520px] rounded-xl border bg-gray-1 p-10 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-[240ms] fill-mode-both">
         <FullLogo className="h-6 mb-8" />
         {view === 'activating' && (
@@ -322,20 +313,6 @@ function activationLinkFor(licenseKey: string): string {
   }/?${TRIAL_KEY_QUERY_PARAM}=${encodeURIComponent(licenseKey)}`;
 }
 
-function burstConfetti(canvas: HTMLCanvasElement | null): void {
-  if (isNil(canvas)) {
-    return;
-  }
-  const colors = CONFETTI_TOKENS.flatMap((token) => {
-    const color = colorsUtils.resolveToken(token);
-    return color === null ? [] : [color];
-  });
-  confetti.create(canvas, { resize: true })({
-    ...CONFETTI_OPTIONS,
-    ...(colors.length > 0 ? { colors } : {}),
-  });
-}
-
 const TICK_MS = 250;
 const INITIAL_PROGRESS = 4;
 const PROGRESS_CEILING = 95;
@@ -349,26 +326,6 @@ const ACTIVATION_STEPS = [
   { from: 62, message: 'Applying your license' },
   { from: 84, message: 'Finishing up' },
 ];
-const CONFETTI_TOKENS = [
-  '--accent-11',
-  '--swatch-2-mark',
-  '--swatch-8-mark',
-  '--swatch-6-mark',
-  '--swatch-11-mark',
-];
-
-const CONFETTI_OPTIONS: confetti.Options = {
-  particleCount: 140,
-  spread: 360,
-  startVelocity: 34,
-  ticks: 160,
-  gravity: 0.9,
-  decay: 0.93,
-  scalar: 0.85,
-  shapes: ['square'],
-  origin: { x: 0.5, y: 0.44 },
-  disableForReducedMotion: true,
-};
 
 type TrialActivationView = 'activating' | 'success' | 'not_admin' | 'failed';
 

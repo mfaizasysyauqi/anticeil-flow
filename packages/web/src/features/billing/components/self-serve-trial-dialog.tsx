@@ -3,7 +3,6 @@ import {
   SelfServeTrialState,
   SalesLinkLocationInWebApp,
 } from '@activepieces/shared';
-import confetti from 'canvas-confetti';
 import dayjs from 'dayjs';
 import { t } from 'i18next';
 import { Check } from 'lucide-react';
@@ -62,7 +61,6 @@ export function SelfServeTrialDialog() {
     if (status.state !== SelfServeTrialState.ACTIVE) {
       return;
     }
-    celebrate();
     runPostTrialActivationCallback();
   });
   const open = !isNil(payload);
@@ -86,7 +84,6 @@ export function SelfServeTrialDialog() {
     if (busy) {
       return;
     }
-    confetti.reset();
     closeDialog();
     resetTrialStart();
   };
@@ -378,15 +375,6 @@ function dialogViewForStartResult({
     case undefined:
       return shouldOfferTrial ? DialogView.START : DialogView.LOCKED;
   }
-}
-
-function celebrate(): void {
-  confetti({
-    particleCount: 120,
-    spread: 80,
-    origin: { y: 0.6 },
-    disableForReducedMotion: true,
-  })?.catch(() => undefined);
 }
 
 enum DialogView {
