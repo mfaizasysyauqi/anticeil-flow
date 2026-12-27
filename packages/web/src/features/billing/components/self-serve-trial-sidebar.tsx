@@ -136,9 +136,9 @@ export function EnterprisePlanIndicator() {
   const salesLink = useSalesLink({
     locationInWebApp: SalesLinkLocationInWebApp.ENTERPRISE_PLAN_INDICATOR,
   });
-  const trial = platform.selfServeTrial;
+  const trial = platform?.selfServeTrial;
   const graceEndsAt = trial?.seatGraceEndsAt;
-  if (!isPlatformAdmin) {
+  if (!isPlatformAdmin || !platform) {
     return null;
   }
   if (trial?.state === SelfServeTrialState.ACTIVE) {
@@ -147,7 +147,7 @@ export function EnterprisePlanIndicator() {
   if (!isNil(graceEndsAt)) {
     return <SeatGraceIndicator endsAt={graceEndsAt} />;
   }
-  if (!platform.plan.plan?.startsWith(PlanName.ENTERPRISE)) {
+  if (!platform.plan?.plan?.startsWith(PlanName.ENTERPRISE)) {
     return null;
   }
   return (
@@ -169,14 +169,14 @@ export function SelfServeTrialSeatDialog() {
   const queryClient = useQueryClient();
   const { platform } = platformHooks.useCurrentPlatform();
   const isPlatformAdmin = useIsPlatformAdmin();
-  const graceEndsAt = platform.selfServeTrial?.seatGraceEndsAt;
+  const graceEndsAt = platform?.selfServeTrial?.seatGraceEndsAt;
   const {
     data: info,
     isError,
     refetch,
   } = billingQueries.usePlatformSubscription(
-    platform.id,
-    isPlatformAdmin && !isNil(graceEndsAt),
+    platform?.id ?? '',
+    isPlatformAdmin && !isNil(platform?.id) && !isNil(graceEndsAt),
   );
   const { isOpen, closeDialog } = billingDialogHooks.useTrialSeatDialogStore();
   const upgradeClick = useUpgradeClick();

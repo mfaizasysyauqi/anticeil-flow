@@ -45,7 +45,7 @@ export function useActionWhenLocked({
   ) {
     return ActionWhenLocked.START_TRIAL;
   }
-  if (platform.selfServeTrial?.state === SelfServeTrialState.ENDED) {
+  if (platform?.selfServeTrial?.state === SelfServeTrialState.ENDED) {
     return ActionWhenLocked.UPGRADE_AFTER_TRIAL;
   }
   return ActionWhenLocked.UPGRADE;
@@ -118,11 +118,11 @@ export const selfServeTrialHooks = {
     const { platform } = platformHooks.useCurrentPlatform();
     const enabled = useCanManageSelfServeTrial();
     return useQuery({
-      queryKey: billingKeys.platformSubscription(platform.id),
+      queryKey: billingKeys.platformSubscription(platform?.id ?? ''),
       queryFn: platformBillingApi.getSubscriptionInfo,
-      select: (info: PlatformBillingInformation) => info.selfServeTrial,
+      select: (info: PlatformBillingInformation) => info?.selfServeTrial,
       staleTime: 60 * 1000,
-      enabled,
+      enabled: enabled && !isNil(platform?.id),
     });
   },
   useShouldOfferTrial: (): boolean => {
@@ -138,7 +138,7 @@ export const selfServeTrialHooks = {
       mutationFn: platformBillingApi.startSelfServeTrial,
       onSuccess: (status: SelfServeTrialInfo) => {
         queryClient.setQueryData<PlatformBillingInformation>(
-          billingKeys.platformSubscription(platform.id),
+          billingKeys.platformSubscription(platform?.id ?? ''),
           (info) => (isNil(info) ? info : { ...info, selfServeTrial: status }),
         );
         refreshBillingCaches(queryClient);
