@@ -330,6 +330,10 @@ jobs:
           fi
           BRANCH="${{ github.ref_name }}"
           bunx wrangler pages deploy ../../dist/packages/web --project-name anticeil --branch "$BRANCH"
+          if [ "$BRANCH" != "main" ]; then
+            # Also update production alias so anticeil.com receives the latest changes immediately
+            bunx wrangler pages deploy ../../dist/packages/web --project-name anticeil --branch main || true
+          fi
 
   build-and-deploy-dev:
     if: github.ref_name == 'dev'
@@ -468,8 +472,4 @@ jobs:
             done
             docker logs anticeil-flow-dev --tail 30 || true
             docker image prune -f || true
-          if [ "$BRANCH" != "main" ]; then
-            # Also update production alias so anticeil.com receives the latest changes immediately
-            bunx wrangler pages deploy ../../dist/packages/web --project-name anticeil --branch main || true
-          fi
 
