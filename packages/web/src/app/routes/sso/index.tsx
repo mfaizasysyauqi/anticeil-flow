@@ -25,7 +25,7 @@ export function SsoPage() {
       .claimSsoToken({ token })
       .then((response) => {
         authenticationSession.saveResponse(response, false);
-        navigate('/', { replace: true });
+        window.location.replace('/');
       })
       .catch(() => {
         navigate('/sign-in', { replace: true });
