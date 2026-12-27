@@ -18,10 +18,7 @@ export const mcpPlatformController: FastifyPluginAsyncZod = async (app) => {
     app.get('/reach', GetMcpReachRoute, async (req) => {
         const userId = req.principal.id
         if (await userIdentityHelper(req.log).isUserEmbedded(userId)) {
-            throw new ActivepiecesError({
-                code: ErrorCode.AUTHORIZATION,
-                params: { message: 'Embedded users cannot list MCP reach across projects' },
-            })
+            return { projectIds: [] }
         }
         return mcpAccess.resolveReach({
             platformId: req.principal.platform.id,
