@@ -20,7 +20,7 @@ export function SsoPage() {
       navigate('/sign-in', { replace: true });
       return;
     }
-    authenticationSession.logOut();
+    authenticationSession.clearSession();
     authenticationApi
       .claimSsoToken({ token })
       .then((response) => {
