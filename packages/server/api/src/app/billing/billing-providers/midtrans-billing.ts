@@ -220,7 +220,13 @@ export const midtransBillingProvider = (log: FastifyBaseLogger): BillingProvider
                         MIDTRANS_ORDER_TTL_SECONDS,
                     )
                     log.info({ platformId, orderId, redirectUrl: snapData.redirect_url, endpoint }, '[Midtrans] Snap transaction created')
-                    return { checkoutUrl: snapData.redirect_url }
+                    return {
+                        checkoutUrl: snapData.redirect_url,
+                        snapToken: snapData.token,
+                        orderId,
+                        clientKey: midtransService.getClientKey(),
+                        isProduction: isProdConfig,
+                    }
                 }
                 log.warn({ endpoint, snapData }, '[Midtrans] Snap endpoint returned non-redirect payload')
             }

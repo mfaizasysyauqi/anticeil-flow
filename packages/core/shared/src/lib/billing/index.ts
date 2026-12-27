@@ -16,6 +16,10 @@ export type CheckoutPlanParams = z.infer<typeof CheckoutPlanParamsSchema>
 
 export const CheckoutSessionResponse = z.object({
     checkoutUrl: Nullable(z.string()),
+    snapToken: z.string().optional(),
+    orderId: z.string().optional(),
+    clientKey: z.string().optional(),
+    isProduction: z.boolean().optional(),
 })
 export type CheckoutSessionResponse = z.infer<typeof CheckoutSessionResponse>
 

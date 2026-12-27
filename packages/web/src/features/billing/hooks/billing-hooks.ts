@@ -24,6 +24,7 @@ import { t } from 'i18next';
 import { toast } from 'sonner';
 
 import { internalErrorToast } from '@/components/ui/sonner';
+import { openMidtransSnap } from '@/features/billing/lib/midtrans-snap';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
 import { api } from '@/lib/api';
@@ -138,9 +139,63 @@ export const billingMutations = {
     return useMutation({
       mutationFn: (params: CheckoutPlanParams) =>
         platformBillingApi.checkout(params),
-      onSuccess: ({ checkoutUrl }, { planId }) => {
-        if (checkoutUrl) {
-          window.location.href = checkoutUrl;
+      onSuccess: async (res, { planId }) => {
+        const { checkoutUrl, snapToken, orderId, clientKey, isProduction } = res;
+        if (checkoutUrl || snapToken) {
+          const verifyPayment = async (notifyPending = false) => {
+            try {
+              const verified = await platformBillingApi.verifyMidtransPayment(
+                orderId ? { orderId } : undefined,
+              );
+              if (verified.success) {
+                refreshBillingCaches(queryClient);
+                billingDialogHooks.usePlanSwitchSuccessDialogStore
+                  .getState()
+                  .openDialog(planId);
+                toast.success(verified.message || t('Payment verified successfully'));
+                return;
+              }
+              if (notifyPending) {
+                toast.info(
+                  verified.message ||
+                    t('Payment is pending. Complete the payment to activate your plan.'),
+                );
+              }
+            } catch {
+              if (notifyPending) {
+                toast.error(t('Failed to verify payment status'));
+              }
+            }
+          };
+
+          const mode = await openMidtransSnap({
+            snapToken,
+            redirectUrl: checkoutUrl,
+            clientKey,
+            isProduction,
+            callbacks: {
+              onSuccess: () => {
+                void verifyPayment(true);
+              },
+              onPending: () => {
+                toast.info(
+                  t('Payment pending. Please complete your payment via QRIS or Virtual Account.'),
+                );
+              },
+              onError: () => {
+                toast.error(t('Payment failed or was canceled'));
+              },
+              onClose: () => {
+                void verifyPayment(false);
+              },
+            },
+            onIframeClose: () => {
+              void verifyPayment(false);
+            },
+          });
+          if (mode === 'none') {
+            toast.error(t('Failed to open Midtrans checkout'));
+          }
         } else {
           refreshBillingCaches(queryClient);
           billingDialogHooks.usePlanSwitchSuccessDialogStore

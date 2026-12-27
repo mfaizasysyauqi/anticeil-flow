@@ -389,7 +389,13 @@ export type ActivateLicenseParams = {
 export type BillingProvider = {
     listPlans(platformId: string): Promise<PurchasablePlan[]>
     getBillingOverview(platformId: string): Promise<BillingOverview>
-    createCheckoutSession(params: CreateCheckoutSessionParams): Promise<{ checkoutUrl: string | null }>
+    createCheckoutSession(params: CreateCheckoutSessionParams): Promise<{
+        checkoutUrl: string | null
+        snapToken?: string
+        orderId?: string
+        clientKey?: string
+        isProduction?: boolean
+    }>
     getBillingPortalUrl(params: BillingPortalParams): Promise<{ url: string }>
     adjustUnconsumableFeatureQuantity(params: AdjustUnconsumableFeatureQuantityParams): Promise<{ checkoutUrl: string | null }>
     configureAutoTopUp(params: ConfigureAutoTopUpParams): Promise<void>
