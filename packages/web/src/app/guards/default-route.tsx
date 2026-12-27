@@ -13,6 +13,13 @@ import { NoProjectsState } from '../components/no-projects-state';
 import { ProjectDashboardLayout } from '../components/project-layout';
 
 export const DefaultRoute = () => {
+  const location = useLocation();
+  const ssoToken = new URLSearchParams(location.search).get('token');
+  if (ssoToken) {
+    return (
+      <Navigate to={`/sso?token=${encodeURIComponent(ssoToken)}`} replace />
+    );
+  }
   const token = authenticationSession.getToken();
   if (!token) {
     // Guest → explore templates first, login modal appears on action
