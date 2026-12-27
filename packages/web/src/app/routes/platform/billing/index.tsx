@@ -127,7 +127,7 @@ function PlanTab({ platform, info }: PlanTabProps) {
   const licenseKeyCopy = licenseKeySectionCopy({
     hasLicenseKey,
     isCloud,
-    trialRunning: platform.selfServeTrial?.state === SelfServeTrialState.ACTIVE,
+    trialRunning: platform?.selfServeTrial?.state === SelfServeTrialState.ACTIVE,
   });
 
   return (

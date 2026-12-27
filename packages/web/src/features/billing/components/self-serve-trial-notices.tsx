@@ -36,8 +36,8 @@ export function SelfServeTrialEndingAlert() {
   const { platform } = platformHooks.useCurrentPlatform();
   const isPlatformAdmin = useIsPlatformAdmin();
   const upgradeClick = useUpgradeClick();
-  const trial = platform.selfServeTrial;
-  const trialId = `${platform.id}-${authenticationSession.getCurrentUserId()}-${
+  const trial = platform?.selfServeTrial;
+  const trialId = `${platform?.id ?? ''}-${authenticationSession.getCurrentUserId()}-${
     trial?.endsAt
   }`;
   const daysLeft = isNil(trial)
@@ -146,9 +146,9 @@ export function SelfServeTrialEndedDialog() {
   const { openDialog: openSeatDialog } =
     billingDialogHooks.useTrialSeatDialogStore();
   const upgradeClick = useUpgradeClick();
-  const trial = platform.selfServeTrial;
+  const trial = platform?.selfServeTrial;
   const storageKey = `${SEEN_KEY_PREFIX}${
-    platform.id
+    platform?.id ?? ''
   }-${authenticationSession.getCurrentUserId()}-${trial?.endsAt}`;
   const { dismissed: alreadySeen, dismiss: markSeen } =
     useRememberedDismissal(storageKey);
@@ -158,14 +158,17 @@ export function SelfServeTrialEndedDialog() {
       from: trial.endsAt,
       to: Date.now(),
     }) <= SHOW_FOR_DAYS;
-  const shouldShow = isPlatformAdmin && endedRecently && !alreadySeen;
+  const shouldShow =
+    isPlatformAdmin && !isNil(platform) && endedRecently && !alreadySeen;
   const { data: info } = billingQueries.usePlatformSubscription(
-    platform.id,
+    platform?.id ?? '',
     shouldShow,
   );
   const open = shouldShow && !isNil(info);
   const graceEndsAt = trial?.seatGraceEndsAt;
-  const locked = selfServeTrialFeatures.lockedAfterTrial(platform.plan);
+  const locked = platform?.plan
+    ? selfServeTrialFeatures.lockedAfterTrial(platform.plan)
+    : [];
   const keptAfterTrial = [t('Flows, connections and data'), t('Your credits')];
 
   return (

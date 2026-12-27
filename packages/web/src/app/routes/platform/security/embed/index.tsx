@@ -62,7 +62,7 @@ const EmbedPage = () => {
   const isLoading = (isCloud && isSubdomainLoading) || isKeysLoading;
 
   const allowedEmbedOrigins = platform.allowedEmbedOrigins ?? [];
-  const trialEndsAt = platform.selfServeTrial?.endsAt;
+  const trialEndsAt = platform?.selfServeTrial?.endsAt;
   const showActivepiecesAiTrialNote =
     isCloud && !isNil(trialEndsAt) && dayjs(trialEndsAt).isAfter(dayjs());
 
