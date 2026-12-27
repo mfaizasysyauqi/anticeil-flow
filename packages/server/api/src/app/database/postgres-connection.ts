@@ -458,6 +458,7 @@ import { AddAuditLogRetentionDaysToPlatform1865000000000 } from './migration/pos
 import { AddAiSpecificModelsVisibleToPlatformConfiguration1866000000000 } from './migration/postgres/1866000000000-AddAiSpecificModelsVisibleToPlatformConfiguration'
 import { AddAgentTask1867000000000 } from './migration/postgres/1867000000000-AddAgentTask'
 import { AddProviderConfigIdToAgentConversation1868000000000 } from './migration/postgres/1868000000000-AddProviderConfigIdToAgentConversation'
+import { AddUsernameToUserIdentity1869000000001 } from './migration/postgres/1869000000001-AddUsernameToUserIdentity'
 import { DropChatRolloutUserTable1870000000000 } from './migration/postgres/1870000000000-DropChatRolloutUserTable'
 import { AddBarrierChildAttribution1871000000000 } from './migration/postgres/1871000000000-AddBarrierChildAttribution'
 import { AddPieceTranslationTable1873000000000 } from './migration/postgres/1873000000000-AddPieceTranslationTable'
@@ -956,6 +957,7 @@ export const getMigrations = (): (new () => Migration)[] => {
         AddAiSpecificModelsVisibleToPlatformConfiguration1866000000000,
         AddAgentTask1867000000000,
         AddProviderConfigIdToAgentConversation1868000000000,
+        AddUsernameToUserIdentity1869000000001,
         DropChatRolloutUserTable1870000000000,
         AddBarrierChildAttribution1871000000000,
         AddPieceTranslationTable1873000000000,
