@@ -11,6 +11,7 @@ import { rejectedPromiseHandler } from '../helper/promise-handler'
 import { system } from '../helper/system/system'
 import { AppSystemProp } from '../helper/system/system-props'
 import { telemetry } from '../helper/telemetry.utils'
+import { platformService } from '../platform/platform.service'
 import { platformUtils } from '../platform/platform.utils'
 import { userService } from '../user/user-service'
 import { authenticationSideEffects } from './authentication-side-effects'
@@ -111,6 +112,10 @@ export const authenticationController: FastifyPluginAsyncZod = async (
                 params: { message: 'The SSO token does not identify a user' },
             })
         }
+        const candidatePlatformId = principal.platform?.id ?? null
+        const existingPlatform = !isNil(candidatePlatformId)
+            ? await platformService(request.log).getOne(candidatePlatformId)
+            : null
         const { response } = await authenticationService(request.log).federatedAuthn({
             email: principal.email,
             firstName: principal.email.split('@')[0],
@@ -118,7 +123,7 @@ export const authenticationController: FastifyPluginAsyncZod = async (
             newsLetter: false,
             trackEvents: false,
             provider: UserIdentityProvider.JWT,
-            predefinedPlatformId: principal.platform?.id ?? null,
+            predefinedPlatformId: existingPlatform?.id ?? null,
         })
         return response
     })
