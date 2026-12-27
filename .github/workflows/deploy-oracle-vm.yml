@@ -8,12 +8,14 @@ on:
   push:
     branches:
       - main
+      - dev
       - 'deploy/*'
       - 'feat/*'
   workflow_dispatch:
 
 jobs:
   build-and-deploy:
+    if: github.ref_name != 'dev'
     runs-on: ubuntu-24.04
 
     steps:
@@ -328,6 +330,144 @@ jobs:
           fi
           BRANCH="${{ github.ref_name }}"
           bunx wrangler pages deploy ../../dist/packages/web --project-name anticeil --branch "$BRANCH"
+
+  build-and-deploy-dev:
+    if: github.ref_name == 'dev'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build web frontend (dev / sandbox)
+        env:
+          VITE_YOUTUBE_API_KEY: ${{ secrets.VITE_YOUTUBE_API_KEY }}
+          VITE_MIDTRANS_IS_PRODUCTION: 'false'
+        run: bun x turbo run build --filter=web
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push dev Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/arm64
+          push: true
+          cache-from: type=gha,scope=flow-dev-arm64
+          cache-to: type=gha,mode=min,scope=flow-dev-arm64
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/anticeil:dev
+            ghcr.io/${{ github.repository_owner }}/anticeil:dev-${{ github.sha }}
+
+      - name: Deploy dev-flow to Oracle VM via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          REMOTE_GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REMOTE_GHCR_ACTOR: ${{ github.actor }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+          AP_MIDTRANS_SANDBOX_SERVER_KEY: ${{ secrets.AP_MIDTRANS_SANDBOX_SERVER_KEY }}
+          AP_MIDTRANS_SANDBOX_CLIENT_KEY: ${{ secrets.AP_MIDTRANS_SANDBOX_CLIENT_KEY }}
+          AP_MIDTRANS_SERVER_KEY: ${{ secrets.AP_MIDTRANS_SERVER_KEY }}
+          AP_MIDTRANS_CLIENT_KEY: ${{ secrets.AP_MIDTRANS_CLIENT_KEY }}
+          AP_OMNIROUTE_API_KEY: ${{ secrets.AP_OMNIROUTE_API_KEY }}
+          AP_OMNIROUTE_BASE_URL: ${{ secrets.AP_OMNIROUTE_BASE_URL }}
+        with:
+          host: ${{ secrets.ORACLE_VM_HOST }}
+          username: ${{ secrets.ORACLE_VM_USER }}
+          key: ${{ secrets.ORACLE_VM_SSH_KEY }}
+          port: ${{ secrets.ORACLE_VM_PORT || 22 }}
+          envs: REMOTE_GHCR_TOKEN,REMOTE_GHCR_ACTOR,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GH_OAUTH_CLIENT_ID,GH_OAUTH_CLIENT_SECRET,AP_MIDTRANS_SANDBOX_SERVER_KEY,AP_MIDTRANS_SANDBOX_CLIENT_KEY,AP_MIDTRANS_SERVER_KEY,AP_MIDTRANS_CLIENT_KEY,AP_OMNIROUTE_API_KEY,AP_OMNIROUTE_BASE_URL
+          script: |
+            set -e
+            cd ~/anticeil
+
+            echo "$REMOTE_GHCR_TOKEN" | docker login ghcr.io -u "$REMOTE_GHCR_ACTOR" --password-stdin
+            image="ghcr.io/${{ github.repository_owner }}/anticeil:dev"
+            docker pull "$image"
+
+            PG_CTR=$(docker ps -q -f name=postgres | head -1)
+            docker exec "$PG_CTR" psql -U postgres -tc "SELECT 1 FROM pg_database WHERE datname = 'activepieces_dev'" | grep -q 1 || \
+              docker exec "$PG_CTR" psql -U postgres -c "CREATE DATABASE activepieces_dev"
+
+            cp .env .env.flow.dev
+            upsert_dev_env() {
+              local k="$1" v="$2"
+              [ -z "$v" ] && return 0
+              grep -v "^${k}=" .env.flow.dev > .env.flow.dev.tmp || true
+              printf '%s=%s\n' "$k" "$v" >> .env.flow.dev.tmp
+              mv .env.flow.dev.tmp .env.flow.dev
+            }
+
+            upsert_dev_env "AP_FRONTEND_URL" "https://dev-flow.anticeil.com"
+            upsert_dev_env "AP_INTERNAL_URL" "http://127.0.0.1"
+            upsert_dev_env "AP_POSTGRES_DATABASE" "activepieces_dev"
+            upsert_dev_env "AP_REDIS_DB" "1"
+            upsert_dev_env "AP_CONTAINER_TYPE" "WORKER_AND_APP"
+            upsert_dev_env "AP_ALLOWED_EMBED_ORIGINS" "https://dev.anticeil.com,https://anticeil.com,http://localhost:5173,http://localhost:3000,http://localhost:3005"
+            upsert_dev_env "AP_GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_ID"
+            upsert_dev_env "AP_GOOGLE_CLIENT_SECRET" "$GOOGLE_CLIENT_SECRET"
+            upsert_dev_env "GITHUB_CLIENT_ID" "$GH_OAUTH_CLIENT_ID"
+            upsert_dev_env "GITHUB_CLIENT_SECRET" "$GH_OAUTH_CLIENT_SECRET"
+
+            SANDBOX_SERVER="${AP_MIDTRANS_SANDBOX_SERVER_KEY:-$AP_MIDTRANS_SERVER_KEY}"
+            SANDBOX_CLIENT="${AP_MIDTRANS_SANDBOX_CLIENT_KEY:-$AP_MIDTRANS_CLIENT_KEY}"
+            upsert_dev_env "AP_MIDTRANS_IS_PRODUCTION" "false"
+            upsert_dev_env "AP_MIDTRANS_SERVER_KEY" "$SANDBOX_SERVER"
+            upsert_dev_env "AP_MIDTRANS_CLIENT_KEY" "$SANDBOX_CLIENT"
+            if [ -n "$AP_OMNIROUTE_API_KEY" ]; then
+              upsert_dev_env "AP_OMNIROUTE_API_KEY" "$AP_OMNIROUTE_API_KEY"
+              upsert_dev_env "AP_OMNIROUTE_BASE_URL" "${AP_OMNIROUTE_BASE_URL:-http://172.18.0.1:20129/v1}"
+            fi
+
+            mkdir -p ./cache-dev
+            docker stop anticeil-flow-dev 2>/dev/null || true
+            docker rm anticeil-flow-dev 2>/dev/null || true
+            docker run -d \
+              --name anticeil-flow-dev \
+              --network anticeil_activepieces \
+              -p 8081:80 \
+              --restart unless-stopped \
+              --memory 1536m \
+              --env-file .env.flow.dev \
+              -v "$(pwd)/cache-dev:/usr/src/app/cache" \
+              "$image"
+
+            sleep 10
+            run_dev_sql() { docker exec "$PG_CTR" psql -U postgres -d activepieces_dev -c "$1" || true; }
+            run_dev_sql "UPDATE platform_plan SET plan='team' WHERE plan IS NULL OR plan='free' OR plan='plus'"
+            run_dev_sql "UPDATE platform_plan SET \"agentsEnabled\"=true,\"aiProvidersEnabled\"=true,\"analyticsEnabled\"=true,\"chatEnabled\"=true,\"tablesEnabled\"=true"
+            run_dev_sql "UPDATE platform_plan SET \"auditLogEnabled\"=true,\"apiKeysEnabled\"=true,\"customAppearanceEnabled\"=true,\"showPoweredBy\"=false WHERE plan IN ('plus','team','enterprise')"
+            run_dev_sql "UPDATE platform_plan SET \"globalConnectionsEnabled\"=true,\"ssoEnabled\"=true,\"customRolesEnabled\"=true,\"projectRolesEnabled\"=true,\"environmentsEnabled\"=true,\"embeddingEnabled\"=true,\"secretManagersEnabled\"=true,\"managePiecesEnabled\"=true,\"manageTemplatesEnabled\"=true,\"billedTeamProjectsLimit\"=NULL WHERE plan IN ('team','enterprise')"
+
+            for i in $(seq 1 20); do
+              if curl -sf http://127.0.0.1:8081/ >/dev/null 2>&1; then
+                echo "anticeil-flow-dev is healthy on :8081"
+                break
+              fi
+              sleep 3
+            done
+            docker logs anticeil-flow-dev --tail 30 || true
+            docker image prune -f || true
           if [ "$BRANCH" != "main" ]; then
             # Also update production alias so anticeil.com receives the latest changes immediately
             bunx wrangler pages deploy ../../dist/packages/web --project-name anticeil --branch main || true
