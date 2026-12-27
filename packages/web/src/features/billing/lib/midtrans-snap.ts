@@ -62,6 +62,7 @@ export const loadMidtransSnap = (
 export const openMidtransRedirectModal = (
   redirectUrl: string,
   onClose?: () => void,
+  onFinish?: () => void,
 ): void => {
   if (typeof document === 'undefined') return;
   document.getElementById('anticeil-flow-midtrans-modal')?.remove();
@@ -96,20 +97,35 @@ export const openMidtransRedirectModal = (
   iframe.style.cssText = 'width:100%;flex:1;border:0;background:#fff;';
 
   let closed = false;
-  const close = () => {
+  const close = (completed = false) => {
     if (closed) return;
     closed = true;
     window.removeEventListener('keydown', onKeyDown);
     overlay.remove();
-    onClose?.();
+    if (completed) {
+      onFinish?.();
+    } else {
+      onClose?.();
+    }
   };
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') close(false);
   };
 
-  closeBtn.onclick = close;
+  iframe.onload = () => {
+    try {
+      const href = iframe.contentWindow?.location?.href;
+      if (href && href.startsWith(window.location.origin)) {
+        close(true);
+      }
+    } catch {
+      // Cross-origin while on Midtrans Snap
+    }
+  };
+
+  closeBtn.onclick = () => close(false);
   overlay.onclick = (e) => {
-    if (e.target === overlay) close();
+    if (e.target === overlay) close(false);
   };
   window.addEventListener('keydown', onKeyDown);
 
@@ -129,6 +145,15 @@ export const openMidtransSnap = async (opts: {
   callbacks?: SnapCallbacks;
   onIframeClose?: () => void;
 }): Promise<'snap' | 'iframe' | 'none'> => {
+  if (opts.redirectUrl) {
+    openMidtransRedirectModal(
+      opts.redirectUrl,
+      opts.onIframeClose ?? opts.callbacks?.onClose,
+      () => opts.callbacks?.onSuccess?.(),
+    );
+    return 'iframe';
+  }
+
   await loadMidtransSnap(opts.clientKey, opts.isProduction);
   const snap = getSnap();
 
@@ -137,13 +162,8 @@ export const openMidtransSnap = async (opts: {
       snap.pay(opts.snapToken, opts.callbacks);
       return 'snap';
     } catch {
-      // Fall through to in-page iframe modal
+      return 'none';
     }
-  }
-
-  if (opts.redirectUrl) {
-    openMidtransRedirectModal(opts.redirectUrl, opts.onIframeClose ?? opts.callbacks?.onClose);
-    return 'iframe';
   }
 
   return 'none';
